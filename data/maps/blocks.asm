@@ -254,9 +254,9 @@ SECTION "CherrygroveBay_BlockData", ROMX
 CherrygroveBay_BlockData:
 	INCBIN "maps/CherrygroveBay.ablk.lzp"
 
-SECTION "CherrygroveTrainTrackDual_BlockData", ROMX
-CherrygroveTrainTrackDual_BlockData:
-	INCBIN "maps/CherrygroveTrainTrackDual.ablk.lzp"
+SECTION "CherrygroveTrainTrack_BlockData", ROMX
+CherrygroveTrainTrack_BlockData:
+	INCBIN "maps/CherrygroveTrainTrack.ablk.lzp"
 
 SECTION "Route32Coast_BlockData", ROMX
 Route32Coast_BlockData:
@@ -1458,6 +1458,10 @@ SECTION "LuckyIslandHidden_BlockData", ROMX
 LuckyIslandHidden_BlockData:
 	INCBIN "maps/LuckyIslandHidden.ablk.lzp"
 
+SECTION "FuchsiaFishingSpeechHouse_BlockData", ROMX
+FuchsiaFishingSpeechHouse_BlockData:
+	INCBIN "maps/FuchsiaFishingSpeechHouse.ablk.lzp"
+
 SECTION "SafariZoneWardensHome_BlockData", ROMX
 SafariZoneWardensHome_BlockData:
 	INCBIN "maps/SafariZoneWardensHome.ablk.lzp"
@@ -1481,10 +1485,13 @@ SafariZoneWest_BlockData:
 SECTION "SafariZoneHubRestHouse_BlockData", ROMX
 SafariZoneHubRestHouse_BlockData:
 SafariZoneNorthRestHouse_BlockData:
-SafariZoneEastRestHouse_BlockData:
 SafariZoneWestRestHouse1_BlockData:
 SafariZoneWestRestHouse2_BlockData:
 	INCBIN "maps/SafariZoneRestHouse.ablk.lzp"
+
+SECTION "SafariZoneEastRestHouse_BlockData", ROMX
+SafariZoneEastRestHouse_BlockData:
+	INCBIN "maps/SafariZoneEastRestHouse.ablk.lzp"
 
 SECTION "UragaChannelEast_BlockData", ROMX
 UragaChannelEast_BlockData:
