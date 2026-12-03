@@ -2,6 +2,7 @@ Route39_MapScriptHeader:
 	def_scene_scripts
 
 	def_callbacks
+	callback MAPCALLBACK_CMDQUEUE, Route39SetUpPaletteSwap
 
 	def_warp_events
 	warp_event  2, 19, ROUTE_39_BARN, 1
@@ -41,6 +42,14 @@ Route39_MapScriptHeader:
 
 	object_const_def
 	const ROUTE39_COWGIRL
+
+Route39SetUpPaletteSwap:
+	usepaletteswap .PaletteSwap
+	endcallback
+
+.PaletteSwap:
+	paletteswap 0, 255, 0, 34, PAL_BG_WATER, OlivineCityFlagPalettes, Route39BarnRoofRoofPalettes
+	db -1 ; end
 
 TrainerPokefanmDerek1:
 	trainer POKEFANM, DEREK1, EVENT_BEAT_POKEFANM_DEREK, PokefanmDerek1SeenText, PokefanmDerek1BeatenText, 0, .Script
