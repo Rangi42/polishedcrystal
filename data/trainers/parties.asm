@@ -5240,8 +5240,8 @@ RichBoyGroup:
 	end_trainer
 
 	def_trainer GERALD, "Gerald"
-	tr_mon 42, AZUMARILL @ NUGGET
-	tr_mon 40, BLISSEY @ NUGGET
+	tr_mon 52, AZUMARILL @ NUGGET
+	tr_mon 50, BLISSEY @ NUGGET
 	end_trainer
 
 	def_trainer IRVING, "Irving"
