@@ -11,7 +11,7 @@ MagnetTunnelEast_MapScriptHeader:
 	def_bg_events
 
 	def_object_events
-	cuttree_event 19,  9, EVENT_MAGNET_TUNNEL_EAST_CUT_TREE
+	cuttree_event 17,  9, EVENT_MAGNET_TUNNEL_EAST_CUT_TREE
 	smashrock_event 12,  6
 	smashrock_event 14,  4
 	smashrock_event 12,  3
