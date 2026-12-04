@@ -5,7 +5,7 @@
 	tilecoll FLOOR, FLOOR, FLOOR, FLOOR ; 04
 	tilecoll WATER, WATER, WATER, WATER ; 05
 	tilecoll WALL, WALL, WALL, WALL ; 06
-	tilecoll WATER, BUOY, WATER, WHIRLPOOL ; 07
+	tilecoll BUOY, WATER, WHIRLPOOL, WATER ; 07
 	tilecoll WALL, WALL, WALL, WALL ; 08
 	tilecoll WALL, WALL, WALL, WALL ; 09
 	tilecoll WALL, WALL, WALL, WALL ; 0a
