@@ -92,7 +92,7 @@
 	tilecoll FLOOR, FLOOR, FLOOR, FLOOR ; 5b
 	tilecoll WALL, FLOOR, WALL, FLOOR ; 5c
 	tilecoll FLOOR, WALL, FLOOR, WALL ; 5d
-	tilecoll WALL, WALL, FLOOR, FLOOR ; 5e
+	tilecoll WALL, FLOOR, FLOOR, FLOOR ; 5e
 	tilecoll WALL, WALL, FLOOR, WALL ; 5f
 	tilecoll WATER, WATER, WALL, WALL ; 60
 	tilecoll WATER, WATER, WALL, WALL ; 61
@@ -133,7 +133,7 @@
 	tilecoll WALL, WALL, WALL, WALL ; 84
 	tilecoll WALL, WALL, DOOR, WALL ; 85
 	tilecoll WALL, WALL, WALL, WALL ; 86
-	tilecoll WALL, FLOOR, WALL, FLOOR ; 87
+	tilecoll FLOOR, WALL, FLOOR, WALL ; 87
 	tilecoll WALL, WALL, WALL, WALL ; 88
 	tilecoll WALL, WALL, WALL, WALL ; 89
 	tilecoll WALL, WALL, WALL, WALL ; 8a
@@ -170,3 +170,4 @@
 	tilecoll WALL, WALL, WALL, WALL ; a9
 	tilecoll FLOOR, LANTERN_GLOW, FLOOR, FLOOR ; aa
 	tilecoll LANTERN_GLOW, LANTERN_GLOW, FLOOR, FLOOR ; ab
+	tilecoll FLOOR, FLOOR, WALL, FLOOR ; ac
