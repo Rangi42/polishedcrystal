@@ -23,6 +23,9 @@ INCLUDE "gfx/tilesets/palette-swap/snow.pal"
 GameCornerExteriorPalettes::
 INCLUDE "gfx/tilesets/palette-swap/game-corner.pal"
 
+Route39BarnRoofRoofPalettes::
+INCLUDE "gfx/tilesets/palette-swap/barn-roof.pal"
+
 PewterCityMuseumRoofPalettes::
 INCLUDE "gfx/tilesets/palette-swap/pewter-museum.pal"
 
@@ -67,5 +70,6 @@ NuggetBridgePalettes::
 RuggedRoadSouthFlowerPalettes::
 INCLUDE "gfx/tilesets/palette-swap/nugget-bridge.pal"
 
+OlivineCityFlagPalettes::
 SeagallopFerryRoofPalettes::
 INCLUDE "gfx/tilesets/palette-swap/seagallop-ferry-roof.pal"
