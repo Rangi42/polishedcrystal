@@ -2,6 +2,7 @@ Route38_MapScriptHeader:
 	def_scene_scripts
 
 	def_callbacks
+	callback MAPCALLBACK_TILES, Route38HideLanternBlocksCallback
 
 	def_warp_events
 	warp_event 35, 10, ROUTE_38_ECRUTEAK_GATE, 1
@@ -22,6 +23,15 @@ Route38_MapScriptHeader:
 	object_event 24,  5, SPRITE_SAILOR, SPRITEMOVEDATA_SPINCOUNTERCLOCKWISE, 0, 0, -1, PAL_NPC_DARK_BLUE, OBJECTTYPE_TRAINER, 2, TrainerSailorHarry, -1
 	fruittree_event 12, 10, FRUITTREE_ROUTE_38, SITRUS_BERRY, PAL_NPC_BROWN
 	object_event  5,  7, SPRITE_BEAUTY, SPRITEMOVEDATA_SPINRANDOM_FAST, 0, 0, -1, 0, OBJECTTYPE_GENERICTRAINER, 2, GenericTrainerBeautyOlivia, -1
+
+; Ecruteak City (using the `johto_traditional` tileset) has tree+lantern blocks that don't
+; correspond to blocks in the `johto_coast` tileset, so hide them with standard tree blocks.
+; Only the left halves are visible, so it works as a substitute.
+Route38HideLanternBlocksCallback:
+	changeblock 40,  8, $00
+	changeblock 40, 12, $00
+.end
+	endcallback
 
 GenericTrainerBird_keeperToby:
 	generictrainer BIRD_KEEPER, TOBY, EVENT_BEAT_BIRD_KEEPER_TOBY, Bird_keeperTobySeenText, Bird_keeperTobyBeatenText

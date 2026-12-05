@@ -184,8 +184,8 @@
 	tilecoll FLOOR, FLOOR, WALL, WALL ; b7
 	tilecoll WATER, WATER, WATER, WATER ; b8
 	tilecoll FLOOR, FLOOR, WATER, WATER ; b9
-	tilecoll WALL, WALL, WALL, HEADBUTT_TREE ; ba
-	tilecoll WALL, HEADBUTT_TREE, WALL, WALL ; bb
+	tilecoll WALL, WALL, FLOOR, FLOOR ; ba
+	tilecoll WALL, FLOOR, WALL, FLOOR ; bb
 	tilecoll WALL, WALL, FLOOR, FLOOR ; bc
 	tilecoll FLOOR, WALL, FLOOR, WALL ; bd
 	tilecoll FLOOR, FLOOR, FLOOR, FLOOR ; be
@@ -247,9 +247,7 @@
 	tilecoll FLOOR, FLOOR, FLOOR, FLOOR ; f6
 	tilecoll FLOOR, FLOOR, FLOOR, FLOOR ; f7
 	tilecoll FLOOR, FLOOR, FLOOR, FLOOR ; f8
-	tilecoll WALL, WALL, FLOOR, FLOOR ; f9
-	tilecoll WALL, FLOOR, WALL, FLOOR ; fa
-	tilecoll FLOOR, WALL, FLOOR, WALL ; fb
-	tilecoll FLOOR, FLOOR, FLOOR, FLOOR ; fc
-	tilecoll FLOOR, FLOOR, FLOOR, FLOOR ; fd
-	tilecoll WALL, FLOOR, WALL, FLOOR ; fe
+	tilecoll FLOOR, WALL, FLOOR, WALL ; f9
+	tilecoll FLOOR, FLOOR, FLOOR, FLOOR ; fa
+	tilecoll FLOOR, FLOOR, FLOOR, FLOOR ; fb
+	tilecoll WALL, FLOOR, WALL, FLOOR ; fc
