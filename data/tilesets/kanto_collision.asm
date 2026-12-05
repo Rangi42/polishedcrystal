@@ -14,7 +14,7 @@
 	tilecoll WALL, WALL, WALL, WALL ; 0d
 	tilecoll FLOOR, FLOOR, WALL, WALL ; 0e
 	tilecoll WALL, WALL, WALL, WALL ; 0f
-	tilecoll WALL, WALL, WALL, DOOR ; 10
+	tilecoll WALL, WALL, WALL, WALL ; 10
 	tilecoll WALL, WALL, DOOR, WALL ; 11
 	tilecoll WALL, WALL, WALL, WALL ; 12
 	tilecoll WALL, WALL, WALL, WALL ; 13
@@ -249,7 +249,5 @@
 	tilecoll FLOOR, WALL, FLOOR, FLOOR ; f8
 	tilecoll FLOOR, FLOOR, TOP_WALL, TOP_WALL ; f9
 	tilecoll FLOOR, FLOOR, TOP_WALL, WALL ; fa
-	tilecoll WALL, WALL, WALL, WALL ; fb
-	tilecoll WALL, WALL, WALL, WALL ; fc
-	tilecoll FLOOR, FLOOR, LEDGE_DOWN, LEDGE_DOWN ; fd
-	tilecoll WALL, WALL, FLOOR, FLOOR ; fe
+	tilecoll FLOOR, FLOOR, LEDGE_DOWN, LEDGE_DOWN ; fb
+	tilecoll WALL, WALL, FLOOR, FLOOR ; fc

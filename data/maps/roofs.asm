@@ -44,4 +44,5 @@ MapGroupRoofs:
 	db ROOF_PARK      ; 39 (Route 35+36)
 	db ROOF_NEW_BARK  ; 40 (Route 27)
 	db -1             ; 41
+	db -1             ; 42
 	assert_table_length NUM_MAP_GROUPS + 1

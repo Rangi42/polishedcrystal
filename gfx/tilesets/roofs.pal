@@ -42,6 +42,7 @@ if !DEF(MONOCHROME)
 	RGB  31,19,24, 30,10,06,  14,07,17, 13,00,08,  25,14,18, 24,08,05  ; Route 35+36 (National Park)
 	RGB  31,12,18, 23,09,09,  17,07,14, 12,05,07,  31,10,09, 23,07,05  ; Route 16 North
 	RGB  31,31,07, 31,16,01,  16,14,10, 17,08,07,  27,21,10, 25,12,01  ; National Park
+	RGB  31,20,10, 27,14,11,  16,11,08, 14,08,09,  31,16,05, 27,12,06  ; Route 2 North
 else
 rept NUM_MAP_GROUPS + 1
 	MONOCHROME_RGB_TWO
