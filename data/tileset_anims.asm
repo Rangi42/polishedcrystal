@@ -52,12 +52,12 @@ TilesetJohtoModernAnim::
 
 TilesetJohtoCoastAnim::
 	tileframe AnimateWaterTile,               $0:14
-	tileframe AnimateFlagTiles1,              $1:c6
+	tileframe AnimateFlagTiles1,              $1:94
 	tileframe AnimateWhirlpoolTiles,          $0:30
 	tileframe AnimateRockTiles,               $0:60
 	tileframe AnimateBuoyTiles,               $1:87
 	tileframe AnimateFlowerTile,              $0:03
-	tileframe AnimateFlagTiles2,              $1:c8
+	tileframe AnimateFlagTiles2,              $1:96
 	tileframe AnimateWaterfallTiles,          $0:34
 	tileframe StandingTileFrame8
 	tileframe DoneTileAnimation
