@@ -74,7 +74,7 @@
 	tilecoll FLOOR, FLOOR, WALL, WALL ; 49
 	tilecoll FLOOR, WALL, WALL, WALL ; 4a
 	tilecoll LEDGE_DOWN, FLOOR, WALL, FLOOR ; 4b
-	tilecoll WALL, LEDGE_DOWN, WALL, FLOOR ; 4c
+	tilecoll WALL, LEDGE_DOWN, WALL, WALL ; 4c
 	tilecoll LEDGE_RIGHT, WALL, LEDGE_RIGHT, WALL ; 4d
 	tilecoll WALL, LEDGE_LEFT, WALL, LEDGE_LEFT ; 4e
 	tilecoll FLOOR, FLOOR, FLOOR, FLOOR ; 4f
