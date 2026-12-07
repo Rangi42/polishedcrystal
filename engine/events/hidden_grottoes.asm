@@ -40,6 +40,8 @@ InitializeHiddenGrotto::
 	jr z, .RandomPokemon
 	srl a
 	jr c, .RandomItem
+    xor a
+    ld b, a
 .RandomHiddenItem:
 	ld hl, HiddenGrottoHiddenItems
 	call GetHiddenGrottoTableEntry
