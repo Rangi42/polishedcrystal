@@ -23,6 +23,7 @@ GoldenrodMuseum2F_MapScriptHeader:
 	bg_event  1,  7, BGEVENT_READ, AerodactylPuzzleScript
 	bg_event  5,  6, BGEVENT_READ, HoOhPuzzleScript
 	bg_event  5,  7, BGEVENT_READ, HoOhPuzzleScript
+	bg_event 12,  5, BGEVENT_READ, PokemonJournalCynthiaScript
 	bg_event 10,  1, BGEVENT_JUMPTEXT, TowerRelicText
 	bg_event 11,  1, BGEVENT_JUMPTEXT, TowerRelicText
 	bg_event 11,  1, BGEVENT_JUMPTEXT, TowerRelicText
@@ -128,6 +129,24 @@ EmptyPuzzleText:
 
 	para "(restoration"
 	line "in progress)"
+	done
+
+PokemonJournalCynthiaScript:
+	setflag ENGINE_READ_CYNTHIA_JOURNAL
+	jumpthistext
+
+	text "#mon Journal"
+
+	para "Special Feature:"
+	line "Researcher"
+	cont "Cynthia!"
+
+	para "Cynthia is said to"
+	line "have learned many"
+
+	para "legends and myths"
+	line "from her grand-"
+	cont "mother in Sinnoh."
 	done
 
 TowerRelicText:
