@@ -13,6 +13,8 @@ PewterMuseumOfScience2F_MapScriptHeader:
 	bg_event 11,  2, BGEVENT_JUMPTEXT, Museum2FSpaceShuttleSignpostText
 	bg_event  0,  1, BGEVENT_READ, PokemonJournalStevenScript
 	bg_event  1,  1, BGEVENT_READ, PokemonJournalStevenScript
+	bg_event  4,  1, BGEVENT_READ, PokemonJournalStevenScript
+	bg_event  5,  1, BGEVENT_READ, PokemonJournalStevenScript
 
 	def_object_events
 	object_event  7,  5, SPRITE_SCIENTIST, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, PAL_NPC_GRAY, OBJECTTYPE_COMMAND, jumptextfaceplayer, Museum2FScientistText, -1
