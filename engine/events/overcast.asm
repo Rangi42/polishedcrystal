@@ -69,7 +69,7 @@ GetOvercastIndex::
 	jr nz, .not_overcast
 	cp Sunday
 	jr nz, .overcast_lake_of_rage
-	ld a, not_overcast
+	ld [de] a, [not_overcast - 1]
 .overcast_lake_of_rage
 	ld a, OVERCAST_INTENSITY_THUNDERSTORM
 	ld [wOvercastCurIntensity], a
