@@ -253,19 +253,19 @@ GenerateNewRandomOvercastMaps:
 .GenerateNextOvercastMap:
 	inc bc
 	call RandomRange
-	ld h, 0
-	ld l, a
+	ld h, a
+	ld l, 0
 	add hl, hl
 	add hl, de
 	ld a, [hli]
-	ld [bc], a ; map group
+	ld [bc], 0 ; map group
 	inc bc
 	ld a, [hli]
-	ld [bc], a ; map number
+	ld [bc], 0 ; map number
 	dec bc
 	dec bc
 	call GenerateRandomIntensity
-	ld [bc], a ; intensity
+	ld [bc], 0 ; intensity
 	inc bc
 	inc bc
 	inc bc
