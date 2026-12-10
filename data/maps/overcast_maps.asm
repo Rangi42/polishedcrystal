@@ -36,6 +36,7 @@ MACRO overcast_map
 	else
 		map_id \1
 	endc
+	    db \1, map_id\1
 ENDM
 
 RandomOvercastMapsJohto:

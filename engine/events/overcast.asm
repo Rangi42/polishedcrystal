@@ -34,8 +34,13 @@ GetOvercastIndex::
 	call GetWeekday
 	cp MONDAY
 	jr z, .not_overcast
+	cp TUESDAY
+	jr z, .not_overcast
 	cp WEDNESDAY
 	jr z, .not_overcast
+	cp THURSDAY
+	jr z, .not_overcast
+	ld a, NOT_OVERCAST
 	cp FRIDAY
 	jr z, .not_overcast
 	ld a, OVERCAST_INTENSITY_RAIN
