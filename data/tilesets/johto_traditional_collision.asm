@@ -206,8 +206,8 @@
 	tilecoll WALL, WALL, WALL, WALL ; cd
 	tilecoll FLOOR, WALL, FLOOR, FLOOR ; ce
 	tilecoll FLOOR, FLOOR, FLOOR, WALL ; cf
-	tilecoll WALL, WALL, WALL, DOOR ; d0
-	tilecoll WALL, WALL, WALL, WALL ; d1
+	tilecoll LANTERN_GLOW, FLOOR, FLOOR, FLOOR ; d0
+	tilecoll FLOOR, LANTERN_GLOW, FLOOR, FLOOR ; d1
 	tilecoll FLOOR, FLOOR, FLOOR, FLOOR ; d2
 	tilecoll FLOOR, FLOOR, FLOOR, FLOOR ; d3
 	tilecoll WALL, WALL, WALL, DOOR ; d4
@@ -252,5 +252,3 @@
 	tilecoll WALL, WALL, WALL, WALL ; fb
 	tilecoll WALL, WALL, WALL, WALL ; fc
 	tilecoll WALL, FLOOR, FLOOR, FLOOR ; fd
-	tilecoll LANTERN_GLOW, FLOOR, FLOOR, FLOOR ; fe
-	tilecoll FLOOR, LANTERN_GLOW, FLOOR, FLOOR ; ff
