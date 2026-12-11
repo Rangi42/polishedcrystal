@@ -1502,4 +1502,4 @@ wPaletteSwapNeedsReload:: db
 wPaletteSwapReloadMask:: db
 
 
-section "DEXNAV WRAM0", WRAM0
+section "Dexnav WRAM0", WRAM0
