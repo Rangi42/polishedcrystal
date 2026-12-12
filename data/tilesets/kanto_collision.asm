@@ -251,3 +251,4 @@
 	tilecoll FLOOR, FLOOR, TOP_WALL, WALL ; fa
 	tilecoll FLOOR, FLOOR, LEDGE_DOWN, LEDGE_DOWN ; fb
 	tilecoll WALL, WALL, FLOOR, FLOOR ; fc
+	tilecoll FLOOR, FLOOR, FLOOR, FLOOR ; fd
