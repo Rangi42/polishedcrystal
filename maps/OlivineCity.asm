@@ -7,6 +7,7 @@ OlivineCity_MapScriptHeader:
 	def_callbacks
 	callback MAPCALLBACK_NEWMAP, OlivineCityFlyPoint
 	callback MAPCALLBACK_TILES, OlivineCityLighthouseCallback
+	callback MAPCALLBACK_CMDQUEUE, OlivineCitySetUpPaletteSwap
 
 	def_warp_events
 	warp_event 13, 17, OLIVINE_POKECENTER_1F, 1
@@ -48,6 +49,8 @@ OlivineCity_MapScriptHeader:
 	object_event 26, 11, SPRITE_CUTE_GIRL, SPRITEMOVEDATA_SPINRANDOM_SLOW, 0, 0, (1 << MORN) | (1 << EVE), PAL_NPC_RED, OBJECTTYPE_COMMAND, jumptextfaceplayer, OlivineCityLass1Text, -1
 	object_event 28, 11, SPRITE_CAMPER, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, (1 << DAY) | (1 << NITE), 0, OBJECTTYPE_COMMAND, jumptextfaceplayer, OlivineCityYoungster2Text, -1
 	object_event  8, 21, SPRITE_CUTE_GIRL, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, (1 << MORN) | (1 << DAY) | (1 << EVE), PAL_NPC_BROWN, OBJECTTYPE_COMMAND, jumptextfaceplayer, OlivineCityLass2Text, -1
+	object_event  6, 26, SPRITE_SAILBOAT, SPRITEMOVEDATA_SAILBOAT_TOP, 0, 0, -1, 0, OBJECTTYPE_SCRIPT_SILENT, 0, OlivineCitySailboatScript, -1
+	object_event  6, 26, SPRITE_SAILBOAT, SPRITEMOVEDATA_SAILBOAT_BOTTOM, 0, 0, -1, 0, OBJECTTYPE_SCRIPT_SILENT, 0, OlivineCitySailboatScript, -1
 	smashrock_event 52, 23
 	smashrock_event 55, 26
 
@@ -81,6 +84,14 @@ OlivineCityStepDownScene:
 .Done
 	setscene SCENE_OLIVINECITY_NOOP
 	end
+
+OlivineCitySetUpPaletteSwap:
+	usepaletteswap .PaletteSwap
+	endcallback
+
+.PaletteSwap:
+	paletteswap 11, 28, 0, 6, PAL_BG_WATER, PAL_BG_WATER, OlivineCityFlagPalettes
+	db -1 ; end
 
 OlivineCityPanUpScript:
 	playsound SFX_EXIT_BUILDING
@@ -269,6 +280,19 @@ OlivineCityRivalLighthouseText:
 	para "Who knows. It may"
 	line "make you a bit"
 	cont "less weak!"
+	done
+
+OlivineCitySailboatScript:
+	readvar VAR_FACING
+	ifnotequal DOWN, .show_text
+	end
+.show_text
+	playsound SFX_READ_TEXT_2
+	waitsfx
+	jumpthistext
+
+	text "It's a sailboat"
+	line "named Gravitas."
 	done
 
 OlivineCityStandingYoungsterPokedexText:

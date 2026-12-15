@@ -138,10 +138,10 @@
 	tilecoll WALL, WALL, WALL, WALL ; 89
 	tilecoll WALL, WALL, WALL, WALL ; 8a
 	tilecoll WALL, WALL, WALL, WALL ; 8b
-	tilecoll WATER, WATER, WATER, WATER ; 8c
-	tilecoll WATER, WATER, WATER, WATER ; 8d
-	tilecoll WATER, WATER, WATER, WATER ; 8e
-	tilecoll WATER, WATER, WATER, WATER ; 8f
+	tilecoll WATER, WATER, WATER, FLOOR ; 8c
+	tilecoll WATER, WATER, FLOOR, WATER ; 8d
+	tilecoll WATER, FLOOR, WATER, WATER ; 8e
+	tilecoll FLOOR, WATER, WATER, WATER ; 8f
 	tilecoll WALL, WALL, WALL, WALL ; 90
 	tilecoll HEADBUTT_TREE, WALL, WALL, DOOR ; 91
 	tilecoll WALL, HEADBUTT_TREE, DOOR, WALL ; 92
@@ -174,8 +174,8 @@
 	tilecoll FLOOR, WALL, FLOOR, WALL ; ad
 	tilecoll FLOOR, FLOOR, WALL, FLOOR ; ae
 	tilecoll FLOOR, FLOOR, FLOOR, WALL ; af
-	tilecoll WATER, WATER, FLOOR, FLOOR ; b0
-	tilecoll FLOOR, FLOOR, WATER, WATER ; b1
+	tilecoll FLOOR, FLOOR, FLOOR, FLOOR ; b0
+	tilecoll FLOOR, FLOOR, FLOOR, FLOOR ; b1
 	tilecoll WALL, HEADBUTT_TREE, WALL, HEADBUTT_TREE ; b2
 	tilecoll HEADBUTT_TREE, WALL, HEADBUTT_TREE, WALL ; b3
 	tilecoll BOTTOM_WALL, FLOOR, CAVE, WALL ; b4
@@ -206,16 +206,16 @@
 	tilecoll WALL, WALL, WALL, WALL ; cd
 	tilecoll FLOOR, WALL, FLOOR, FLOOR ; ce
 	tilecoll FLOOR, FLOOR, FLOOR, WALL ; cf
-	tilecoll WALL, WALL, WALL, DOOR ; d0
-	tilecoll WALL, WALL, WALL, WALL ; d1
+	tilecoll LANTERN_GLOW, FLOOR, FLOOR, FLOOR ; d0
+	tilecoll FLOOR, LANTERN_GLOW, FLOOR, FLOOR ; d1
 	tilecoll FLOOR, FLOOR, FLOOR, FLOOR ; d2
 	tilecoll FLOOR, FLOOR, FLOOR, FLOOR ; d3
 	tilecoll WALL, WALL, WALL, DOOR ; d4
 	tilecoll WALL, WALL, WALL, WALL ; d5
 	tilecoll FLOOR, FLOOR, WALL, FLOOR ; d6
 	tilecoll FLOOR, FLOOR, FLOOR, WALL ; d7
-	tilecoll WALL, WALL, HEADBUTT_TREE, HEADBUTT_TREE ; d8
-	tilecoll WALL, WALL, WALL, WALL ; d9
+	tilecoll LEDGE_DOWN, LEDGE_DOWN, WALL, WALL ; d8
+	tilecoll LEDGE_DOWN, LEDGE_DOWN, WALL, WALL ; d9
 	tilecoll FLOOR, FLOOR, WALL, FLOOR ; da
 	tilecoll FLOOR, FLOOR, FLOOR, WALL ; db
 	tilecoll WALL, WALL, WALL, WALL ; dc
@@ -231,11 +231,11 @@
 	tilecoll CHERRY_LEAVES, CHERRY_LEAVES, WALL, WALL ; e6
 	tilecoll CHERRY_LEAVES, CHERRY_LEAVES, WALL, WALL ; e7
 	tilecoll FLOOR, FLOOR, FLOOR, WALL ; e8
-	tilecoll FLOOR, FLOOR, HEADBUTT_TREE, FLOOR ; e9
-	tilecoll FLOOR, FLOOR, FLOOR, HEADBUTT_TREE ; ea
-	tilecoll FLOOR, FLOOR, FLOOR, FLOOR ; eb
-	tilecoll HEADBUTT_TREE, FLOOR, FLOOR, FLOOR ; ec
-	tilecoll FLOOR, HEADBUTT_TREE, WALL, WALL ; ed
+	tilecoll FLOOR, FLOOR, FLOOR, FLOOR ; e9
+	tilecoll FLOOR, FLOOR, FLOOR, FLOOR ; ea
+	tilecoll FLOOR, HEADBUTT_TREE, WALL, WALL ; eb
+	tilecoll FLOOR, FLOOR, FLOOR, FLOOR ; ec
+	tilecoll FLOOR, WALL, FLOOR, FLOOR ; ed
 	tilecoll WALL, WALL, WALL, WALL ; ee
 	tilecoll WALL, WALL, FLOOR, WALL ; ef
 	tilecoll WALL, WALL, WALL, WALL ; f0
@@ -250,7 +250,5 @@
 	tilecoll WALL, WALL, WALL, WALL ; f9
 	tilecoll WALL, WALL, WALL, WALL ; fa
 	tilecoll WALL, WALL, WALL, WALL ; fb
-	tilecoll LANTERN_GLOW, FLOOR, FLOOR, FLOOR ; fc
-	tilecoll FLOOR, LANTERN_GLOW, FLOOR, FLOOR ; fd
-	tilecoll LEDGE_DOWN, LEDGE_DOWN, WALL, WALL ; fe
-	tilecoll LEDGE_DOWN, LEDGE_DOWN, WALL, WALL ; ff
+	tilecoll WALL, WALL, WALL, WALL ; fc
+	tilecoll WALL, FLOOR, FLOOR, FLOOR ; fd

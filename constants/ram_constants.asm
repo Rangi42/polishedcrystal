@@ -419,7 +419,7 @@ DEF DAYCARELADY_ACTIVE_F         EQU 7
 	const MR_FUJI_JOURNAL ; Lavender Town Pokémon Center
 	const PROF_WILLOW_JOURNAL ; Snowtop Mountain Pokémon Center
 	const STEVEN_JOURNAL ; Pewter Museum
-	const CYNTHIA_JOURNAL ; Pewter Museum (TODO: move to Goldenrod Museum)
+	const CYNTHIA_JOURNAL ; Goldenrod Museum
 	const WALKER_JOURNAL ; Earl's Pokémon Academy
 	const KIYO_JOURNAL ; Viridian schoolhouse
 	const PALMER_JOURNAL ; Battle Tower
