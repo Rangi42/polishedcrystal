@@ -1202,9 +1202,19 @@ QuickFeetAbility:
 	ln a, 3, 2 ; x1.5
 	jmp MultiplyAndDivide
 
-ApplyAccuracyAbilities:
+ApplyPositiveAccuracyAbilities:
+	ld hl, UserPositiveAccuracyAbilities
+	jmp UserIgnorableAbilityJumptable
+
+UserPositiveAccuracyAbilities:
+	dbw COMPOUND_EYES, CompoundEyesAbility
+	dbw -1, -1
+
+ApplyNegativeUserAccuracyAbilities:
 	ld hl, UserAccuracyAbilities
-	call UserIgnorableAbilityJumptable
+	jmp UserIgnorableAbilityJumptable
+
+ApplyNegativeOpponentAccuracyAbilities:
 	call GetOpponentIgnorableAbility
 	ld hl, TargetAccuracyAbilities
 	jmp AbilityJumptable
@@ -1221,6 +1231,7 @@ TargetAccuracyAbilities:
 	dbw TANGLED_FEET, TangledFeetAbility
 	dbw SAND_VEIL, SandVeilAbility
 	dbw SNOW_CLOAK, SnowCloakAbility
+	dbw WONDER_SKIN, WonderSkinAbility
 	dbw -1, -1
 
 CompoundEyesAbility:
@@ -1243,15 +1254,24 @@ TangledFeetAbility:
 	jmp MultiplyAndDivide
 
 WonderSkinAbility:
-; Set move accuracy to 50% if it's a status move
+; This effectively treats status moves as having 50% accuracy if above that.
+	; Is it a status move?
 	ld a, BATTLE_VARS_MOVE_CATEGORY
 	call GetBattleVar
 	cp STATUS
 	ret nz
+
+	; Does it have <=50% already?
 	ld a, BATTLE_VARS_MOVE_ACCURACY
 	call GetBattleVarAddr
-	ld [hl], 50
-	ret
+	ld a, 50
+	cp [hl]
+	ret nc
+
+	; Multiply by 50 / (move's accuracy).
+	ld b, a
+	ld c, [hl]
+	jmp MultiplyAndDivideBC
 
 SwiftSwimAbility:
 	ld b, WEATHER_RAIN
