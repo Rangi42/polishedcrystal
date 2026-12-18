@@ -773,7 +773,7 @@ ENDM
 	map_attributes LavRadioTower1F, LAV_RADIO_TOWER_1F, $0
 	map_attributes LavRadioTower2F, LAV_RADIO_TOWER_2F, $0
 	map_attributes LavRadioTower3F, LAV_RADIO_TOWER_3F, $0
-	map_attributes LavRadioTower4F, LAV_RADIO_TOWER_3F, $0
+	map_attributes LavRadioTower4F, LAV_RADIO_TOWER_4F, $0
 	map_attributes LavRadioTower5F, LAV_RADIO_TOWER_5F, $0
 	map_attributes HauntedRadioTower2F, HAUNTED_RADIO_TOWER_2F, $0
 	map_attributes HauntedRadioTower3F, HAUNTED_RADIO_TOWER_3F, $0
