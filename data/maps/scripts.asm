@@ -781,8 +781,8 @@ INCLUDE "maps/SafariZoneWest.asm"
 INCLUDE "maps/SafariZoneHubRestHouse.asm"
 INCLUDE "maps/SafariZoneNorthRestHouse.asm"
 INCLUDE "maps/SafariZoneEastRestHouse.asm"
-INCLUDE "maps/SafariZoneWestRestHouse1.asm"
-INCLUDE "maps/SafariZoneWestRestHouse2.asm"
+INCLUDE "maps/SafariZoneWestRestHouse.asm"
+INCLUDE "maps/SafariZoneWestSecretHouse.asm"
 INCLUDE "maps/SafariZoneFuchsiaGate.asm"
 
 

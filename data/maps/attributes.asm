@@ -954,8 +954,8 @@ ENDM
 	map_attributes SafariZoneHubRestHouse, SAFARI_ZONE_HUB_REST_HOUSE, $0
 	map_attributes SafariZoneEastRestHouse, SAFARI_ZONE_EAST_REST_HOUSE, $0
 	map_attributes SafariZoneNorthRestHouse, SAFARI_ZONE_NORTH_REST_HOUSE, $0
-	map_attributes SafariZoneWestRestHouse1, SAFARI_ZONE_WEST_REST_HOUSE_1, $0
-	map_attributes SafariZoneWestRestHouse2, SAFARI_ZONE_WEST_REST_HOUSE_2, $0
+	map_attributes SafariZoneWestRestHouse, SAFARI_ZONE_WEST_REST_HOUSE, $0
+	map_attributes SafariZoneWestSecretHouse, SAFARI_ZONE_WEST_SECRET_HOUSE, $0
 	map_attributes NavelRockOutside, NAVEL_ROCK_OUTSIDE, $35
 	fake_connection north, NavelRockRoof, NAVEL_ROCK_ROOF, 2.5, 2
 	map_attributes NavelRockRoof, NAVEL_ROCK_ROOF, $51

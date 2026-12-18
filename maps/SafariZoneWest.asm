@@ -10,8 +10,8 @@ SafariZoneWest_MapScriptHeader:
 	warp_event 29,  2, SAFARI_ZONE_NORTH, 4
 	warp_event 31, 24, SAFARI_ZONE_HUB, 5
 	warp_event 31, 25, SAFARI_ZONE_HUB, 6
-	warp_event 13, 13, SAFARI_ZONE_WEST_REST_HOUSE_1, 1
-	warp_event  5,  5, SAFARI_ZONE_WEST_REST_HOUSE_2, 1
+	warp_event 13, 13, SAFARI_ZONE_WEST_REST_HOUSE, 1
+	warp_event  5,  5, SAFARI_ZONE_WEST_SECRET_HOUSE, 1
 
 	def_coord_events
 

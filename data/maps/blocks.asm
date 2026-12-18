@@ -1485,13 +1485,16 @@ SafariZoneWest_BlockData:
 SECTION "SafariZoneHubRestHouse_BlockData", ROMX
 SafariZoneHubRestHouse_BlockData:
 SafariZoneNorthRestHouse_BlockData:
-SafariZoneWestRestHouse1_BlockData:
-SafariZoneWestRestHouse2_BlockData:
+SafariZoneWestRestHouse_BlockData:
 	INCBIN "maps/SafariZoneRestHouse.ablk.lzp"
 
 SECTION "SafariZoneEastRestHouse_BlockData", ROMX
 SafariZoneEastRestHouse_BlockData:
 	INCBIN "maps/SafariZoneEastRestHouse.ablk.lzp"
+
+SECTION "SafariZoneWestSecretHouse_BlockData", ROMX
+SafariZoneWestSecretHouse_BlockData:
+	INCBIN "maps/SafariZoneWestSecretHouse.ablk.lzp"
 
 SECTION "UragaChannelEast_BlockData", ROMX
 UragaChannelEast_BlockData:

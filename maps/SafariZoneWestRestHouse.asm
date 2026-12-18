@@ -1,4 +1,4 @@
-SafariZoneWestRestHouse1_MapScriptHeader:
+SafariZoneWestRestHouse_MapScriptHeader:
 	def_scene_scripts
 
 	def_callbacks
@@ -16,9 +16,9 @@ SafariZoneWestRestHouse1_MapScriptHeader:
 	bg_event  7,  1, BGEVENT_READ, PokemonJournalKogaScript
 
 	def_object_events
-	object_event  4,  2, SPRITE_PICNICKER, SPRITEMOVEDATA_STANDING_UP, 0, 0, -1, 0, OBJECTTYPE_COMMAND, jumptextfaceplayer, SafariZoneWestRestHouse1TamerText, -1
+	object_event  4,  2, SPRITE_PICNICKER, SPRITEMOVEDATA_STANDING_UP, 0, 0, -1, 0, OBJECTTYPE_COMMAND, jumptextfaceplayer, SafariZoneWestRestHouseTamerText, -1
 
-SafariZoneWestRestHouse1TamerText:
+SafariZoneWestRestHouseTamerText:
 	text "Nobody's maintain-"
 	line "ing these rest"
 	cont "houses any more,"
