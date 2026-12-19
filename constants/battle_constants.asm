@@ -305,16 +305,24 @@ DEF GUARD_MIST      EQU %11110000
 	const WEATHER_SANDSTORM
 	const WEATHER_HAIL
 
-; wAttackMissed (higher gives priority)
+; values in wAttackMissed, the one set by the battle engine earliest is kept
 	const_def 1
-	const ATKFAIL_MISSED    ; "<USER>'s attack missed!"
+	; The first four is eligible to proc Blunder Policy. They used to all be
+	; a single failure condition, but Champions added more information.
+	const ATKMISS_ACCURACY  ; "<USER>'s attack missed!"
+	const ATKMISS_USERABIL	; "<USER>'s attack missed!" + user's ability
+	const ATKMISS_OPPABIL	; "<USER>'s attack missed!" + opponent's ability
+	const ATKMISS_OPPITEM	; item animation + special message
+DEF ATKFAIL_ANY_MISSED EQU const_value - 1
+
+	const ATKFAIL_HIDDEN    ; "semi-invulnerability" or Air Balloon.
 	const ATKFAIL_PROTECT   ; "<TARGET> is protecting itself!"
 	const ATKFAIL_ABILITY   ; ability immunity, might have side effects
 	const ATKFAIL_GENERIC   ; "But it failed!"
 	const ATKFAIL_IMMUNE    ; "It doesn't affect <TARGET>!"
 	const ATKFAIL_AFFECTION ; Evaded due to high Affection
-	const ATKFAIL_ACCMISS   ; missed from accuracy
 	const ATKFAIL_CUSTOM    ; custom message
+
 
 ; wMoveState
 	const_def
