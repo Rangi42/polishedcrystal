@@ -95,8 +95,12 @@ AI_Setup:
 
 	cp EFFECT_CURSE
 	jr nz, .not_curse
+	push bc
+	push de
 	call CheckIfUserIsGhostType
-	jr nz, .checkmove
+	pop de
+	pop bc
+	jr z, .checkmove
 	jr .statup
 
 .not_curse
