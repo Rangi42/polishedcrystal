@@ -157,23 +157,19 @@ Special_BattleTower_CommitChallengeResult:
 	adc 0
 	ld [hl], a
 
-	; If this is a new record, update it.
-	ld a, [de]
-	cp [hl]
-	ld a, [hli]
-	jr nc, .no_new_hibyte_record
-	ld [de], a
+	; Subtract the current streak from the record, low byte first.
 	inc de
-	ld a, [hl]
-	ld [de], a
-
-.no_new_hibyte_record
-	inc de
+	inc hl
 	ld a, [de]
-	cp [hl]
-	ld a, [hli]
+	sub [hl]
+	dec de
+	dec hl
+	ld a, [de]
+	sbc [hl]
 	jr nc, .record_done
-	ld [de], a
+
+	ld bc, 2
+	rst CopyBytes
 
 .record_done
 	; Reset winstreak if we lost
