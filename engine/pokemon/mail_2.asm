@@ -500,7 +500,7 @@ LoadPortraitMailGFX:
 	call LovelyEonMail_PlaceIcons
 	pop hl
 	call MailGFX_PlaceMessage
-	; The portrait belongs to the letter, regardless of the selected party slot.
+
 	call IsCurPartySpeciesAPokemon
 	ret c
 
