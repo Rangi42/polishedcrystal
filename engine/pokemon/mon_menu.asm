@@ -572,8 +572,14 @@ ComposeMailMessage:
 	call _ComposeMailMessage
 	ld hl, wPlayerName
 	ld de, wTempMailAuthor
-	ld bc, NAME_LENGTH - 1
+	ld bc, wTempMailForm - wTempMailAuthor
 	rst CopyBytes
+	ld a, MON_FORM
+	call GetPartyParamLocationAndValue
+	and SPECIESFORM_MASK
+	ld [de], a
+	inc de
+	assert wTempMailForm + 1 == wTempMailAuthorID
 	ld hl, wPlayerID
 	ld bc, 2
 	rst CopyBytes
