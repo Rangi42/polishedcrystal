@@ -31,12 +31,14 @@ BattleCommand_trick:
 	call GetOpponentItem
 	pop de
 
+	; Fail if neither the user nor the opponent has an item.
 	ld a, [de]
-	ld b, [hl]
-	ld [hl], a
-	or b ; Fail only if both original item slots were empty.
+	ld b, a
+	or [hl]
 	jr z, .failed
-	ld a, b
+
+	ld a, [hl]
+	ld [hl], b
 	ld [de], a
 
 	ld hl, SwappedItemsText
