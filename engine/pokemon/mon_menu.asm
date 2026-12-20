@@ -582,6 +582,15 @@ ComposeMailMessage:
 	inc de
 	ld a, [wCurItem]
 	ld [de], a
+	cp PORTRAITMAIL
+	jr nz, .save
+	; Keep the original species and form together, even if the letter changes hands.
+	ld [wTempMailPortraitTag], a
+	ld a, MON_FORM
+	call GetPartyParamLocationAndValue
+	and SPECIESFORM_MASK
+	ld [wTempMailPortraitForm], a
+.save
 	ld a, [wCurPartyMon]
 	ld hl, sPartyMail
 	ld bc, MAIL_STRUCT_LENGTH

@@ -196,7 +196,9 @@ MACRO mailmsg
 \1Message::     ds MAIL_MSG_LENGTH
 \1MessageEnd::  db
 \1Author::      ds PLAYER_NAME_LENGTH
-\1Nationality:: dw
+\1Nationality:: ; unused after the terminated player name
+\1PortraitTag::  db
+\1PortraitForm:: db
 \1AuthorID::    dw
 \1Species::     db
 \1Type::        db
