@@ -50,7 +50,7 @@ AskResurrectFossilScript::
 	verticalmenu
 	closewindow
 	ifequalfwd $1, ResurrectHelixFossil
-	ifequalfwd $2, ResurrectOldAmber
+	ifequal $2, ResurrectOldAmber
 	sjumpfwd .maybe_later
 
 .ask_dome_amber
@@ -130,23 +130,25 @@ HelixDomeAmberMenuDataHeader:
 	db "Cancel@"
 
 ResurrectHelixFossil:
-	takeitem HELIX_FOSSIL
 	scall ResurrectAFossilScript
 	givepoke OMANYTE, 20
+	iffalse_jumpopenedtext NoRoomForFossilPokemonText
+	takeitem HELIX_FOSSIL
 	sjumpfwd FinishResurrect
 
 ResurrectDomeFossil:
-	takeitem DOME_FOSSIL
 	scall ResurrectAFossilScript
 	givepoke KABUTO, 20
+	iffalse_jumpopenedtext NoRoomForFossilPokemonText
+	takeitem DOME_FOSSIL
 	sjumpfwd FinishResurrect
 
 ResurrectOldAmber:
-	takeitem OLD_AMBER
 	scall ResurrectAFossilScript
 	givepoke AERODACTYL, 20
-FinishResurrect:
 	iffalse_jumpopenedtext NoRoomForFossilPokemonText
+	takeitem OLD_AMBER
+FinishResurrect:
 	jumpthisopenedtext
 
 	text "Take good care"
