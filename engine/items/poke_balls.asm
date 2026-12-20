@@ -43,13 +43,18 @@ GetModifiedCaptureRate:
 	xor a
 	ldh [hMultiplicand], a
 
-	; * ball bonus
+	; Heavy Ball adjusts the base rate for this throw only.
 	ld a, [wCurItem]
+	cp HEAVY_BALL
+	jr nz, .ball_bonus
+	call HeavyBallMultiplier
+	jr .got_rate
+
+.ball_bonus
 	ld hl, BallMultiplierFunctionTable
 	call BattleJumptable
-
-	; * base capture rate (might have been modified by Heavy Ball)
 	ld a, [wEnemyMonCatchRate]
+.got_rate
 	ldh [hMultiplier], a
 	farcall Multiply
 	call CheckBallOverflow
@@ -203,7 +208,6 @@ BallMultiplierFunctionTable:
 	dbw LURE_BALL,   LureBallMultiplier
 	dbw MOON_BALL,   MoonBallMultiplier
 	dbw FAST_BALL,   FastBallMultiplier
-	dbw HEAVY_BALL,  HeavyBallMultiplier
 	dbw LOVE_BALL,   LoveBallMultiplier
 	dbw PARK_BALL,   ParkBallMultiplier
 	dbw REPEAT_BALL, RepeatBallMultiplier
@@ -251,45 +255,43 @@ HeavyBallMultiplier:
 	ld b, a
 	call GetSpeciesWeight
 
-	ld b, h
-	ld hl, wEnemyMonCatchRate
-
-	ld a, b
+	ld a, h
 	cp HIGH(1024) ; 102.4 kg
 	jr c, .lightmon
 
-	ld de, .WeightsTable
+	ld b, h
+	ld hl, .WeightsTable
 .lookup
-	ld a, [de]
+	ld a, [hli]
 	cp b
-	jr nc, .heavymon
-	inc de
-	inc de
-	jr .lookup
+	ld a, [hli]
+	jr c, .lookup
 
-.heavymon
-	inc de
-	ld a, [de]
+	ld hl, wEnemyMonCatchRate
 	add [hl]
-	ld [hl], a
-	ret nc
-	ld [hl], 255
+	jr c, .maximum
+	jr z, .minimum
+	ret
+
+.maximum
+	ld a, 255
 	ret
 
 .lightmon
-	ld a, [hl]
+	ld a, [wEnemyMonCatchRate]
 	sub 20
-	ld [hl], a
-	ret nc
-	ld [hl], 1
+	jr c, .minimum
+	ret nz
+.minimum
+	ld a, 1
 	ret
 
 .WeightsTable:
-; weight factor, boost
-	db HIGH(2048),   0
-	db HIGH(3072),  20
-	db HIGH(4096),  30
-	db HIGH(65280), 40
+; inclusive upper weight limit (high byte), boost
+	db HIGH(2048 - 1),  0
+	db HIGH(3072 - 1), 20
+	db HIGH(4096 - 1), 30
+	db HIGH($ffff),    40
 
 LureBallMultiplier:
 ; multiply catch rate by 5 if this is a fishing rod battle
