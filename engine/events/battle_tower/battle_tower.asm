@@ -157,7 +157,8 @@ Special_BattleTower_CommitChallengeResult:
 	adc 0
 	ld [hl], a
 
-	; Subtract the current streak from the record, low byte first.
+	; Test whether the current streak is greater than the old record
+	; by subtracting them, low byte first.
 	inc de
 	inc hl
 	ld a, [de]
@@ -168,6 +169,7 @@ Special_BattleTower_CommitChallengeResult:
 	sbc [hl]
 	jr nc, .record_done
 
+	; If this is a new record, update it.
 	ld bc, 2
 	rst CopyBytes
 
