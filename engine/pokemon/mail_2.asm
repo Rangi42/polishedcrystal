@@ -504,7 +504,7 @@ LoadPortraitMailGFX:
 	call IsCurPartySpeciesAPokemon
 	ret c
 
-	ld hl, wTempMailPortraitForm
+	ld hl, wTempMailForm
 	bit MON_EXTSPECIES_F, [hl]
 	jr z, .got_form
 	assert HIGH(NUM_SPECIES) == 1
@@ -627,11 +627,11 @@ MailGFX_PlaceMessage:
 	call CloseSRAM
 	ld hl, wTempMailAuthor
 	ld de, wMonOrItemNameBuffer
-	ld bc, NAME_LENGTH - 1
+	ld bc, PLAYER_NAME_LENGTH
 	rst CopyBytes
 	ld a, '@'
 	ld [wTempMailAuthor], a
-	ld [wMonOrItemNameBuffer + NAME_LENGTH - 1], a
+	ld [de], a
 	ld de, wTempMailMessage
 	hlcoord 2, 7
 	rst PlaceString
