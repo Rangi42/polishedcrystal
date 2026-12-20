@@ -53,20 +53,23 @@ BattleCommand_trick:
 
 	ld a, MON_ITEM
 	call OTPartyAttr
-	ret z
 	ld a, [wEnemyMonItem]
 	ld [hl], a
 
 	; Overwrite your previous item permanently in a wild battle
 	ld a, [wBattleMode]
 	dec a
-	ret nz
+	jr nz, .acquired
 
 	; SetBackupItem doesn't work if existing backup isn't empty
 	call GetBackupItemAddr
 	ld a, [wBattleMonItem]
 	ld [hl], a
-	ret
+
+.acquired
+	farcall HandleItemAcquisition
+	call StackCallOpponentTurn
+	farjp HandleItemAcquisition
 
 .ability_failed
 	farcall BeginAndShowOpponentAbility

@@ -29,8 +29,7 @@ BattleCommand_selfdestruct:
 	jr nz, .not_unnerve
 	ld [hl], NO_ABILITY
 
-	farcall HandleLeppaBerry
-	farcall HandleHealingItems
+	farcall HandleOpponentBerries
 
 .not_unnerve
 	ld a, BATTLEANIM_PLAYER_DAMAGE
