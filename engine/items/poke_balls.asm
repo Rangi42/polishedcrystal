@@ -256,7 +256,7 @@ HeavyBallMultiplier:
 	call GetSpeciesWeight
 
 	ld a, h
-	cp HIGH(1024)
+	cp HIGH(1024) ; 102.4 kg
 	jr c, .lightmon
 
 	ld b, h
