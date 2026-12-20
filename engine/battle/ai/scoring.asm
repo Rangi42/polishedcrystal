@@ -1292,7 +1292,7 @@ AI_Smart_PriorityHit:
 	cp ARMOR_TAIL
 	jmp z, AIDiscourageMove
 
-; Dismiss this move if the player is flying or underground, and is slower.
+; Dismiss this move if the player is flying or underground, and is not slower than the AI.
 	call AICompareSpeed
 	ret c
 	ld a, [wPlayerSubStatus3]
