@@ -500,32 +500,18 @@ LoadPortraitMailGFX:
 	call LovelyEonMail_PlaceIcons
 	pop hl
 	call MailGFX_PlaceMessage
-
 	; The portrait belongs to the letter, regardless of the selected party slot.
 	call IsCurPartySpeciesAPokemon
 	ret c
-	ld b, a
-	ld hl, wTempMailPortraitTag
-	ld a, [hli] ; hl = wTempMailPortraitForm
-	cp PORTRAITMAIL
-	ld a, b
-	jr z, .tagged
 
-	; Older mail only recorded the low byte. Omit ambiguous portraits.
-	assert HIGH(NUM_SPECIES) == 1
-	cp LOW(NUM_SPECIES) + 1
-	ret c
-	ld a, PLAIN_FORM
-	jr .draw
-
-.tagged
+	ld hl, wTempMailPortraitForm
 	bit MON_EXTSPECIES_F, [hl]
 	jr z, .got_form
+	assert HIGH(NUM_SPECIES) == 1
 	cp LOW(NUM_SPECIES) + 1
 	ret nc
 .got_form
 	ld a, [hl]
-.draw
 	ld [wCurForm], a
 	hlcoord 1, 10
 	jmp PrepMonFrontpic

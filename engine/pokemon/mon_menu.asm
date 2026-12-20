@@ -585,7 +585,6 @@ ComposeMailMessage:
 	cp PORTRAITMAIL
 	jr nz, .save
 	; Keep the original species and form together, even if the letter changes hands.
-	ld [wTempMailPortraitTag], a
 	ld a, MON_FORM
 	call GetPartyParamLocationAndValue
 	and SPECIESFORM_MASK
