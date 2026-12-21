@@ -78,7 +78,7 @@ Pokémon Polished Crystal would never have been finished without the help of man
 * Avoman for Galarian Slowpoke's sprites and Crys's back sprite.
 * octorox for Galarian Rapidash and Galarian Slowking's backpics.
 * Cure for front sprites of Ursaluna, Hisuian Growlithe, and Hisuian Arcanine.
-* mauvesea for sprites and animations including Hisuian Arcanine, Hisuian Growlithe (animation and back sprite), Alolan Raticate (back), Alolan Rattata (back), Alolan Sandshrew (front, back, animation), Paldean Wooper (back), the Pokédex icon and overworld sprite, Crys's fishing sprites and DJ Mary's overworld sprite.
+* mauvesea for sprites and animations including Leafeon (back), Hisuian Arcanine, Hisuian Growlithe (animation and back sprite), Alolan Raticate (back), Alolan Rattata (back), Alolan Sandshrew (front, back, animation), Galarian Slowbro (back), Paldean Wooper (back), the Pokédex icon and overworld sprite, Crys's fishing sprites and DJ Mary's overworld sprite.
 * ShadowOne333 for Hitmonchan's and Gengar's front sprite and animations, and back sprites of Hitmonchan, Gengar, Suicune, and Alolan Grimer.
 * ShadowOne333 and mauvesea for Annihilape's and Alolan Sandslash's front and back sprites.
 * FrenchOrange for Ruins of Alph tiles, Boarder's overworld sprite, and surfing Pikachu's overworld sprite.
