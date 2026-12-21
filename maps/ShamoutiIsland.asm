@@ -100,11 +100,13 @@ ShamoutiIslandWilhomenaScript:
 .Text2:
 	text "A shiny Pikachu"
 	line "would be a real"
-	cont "Pikablu."
+	cont "“Pikablu”."
 
 	para "I've never found"
-	line "one, but I'm happy"
-	cont "with my Marill."
+	line "one, but I'm very"
+
+	para "happy with my"
+	line "little Marill."
 	done
 
 .Text1:

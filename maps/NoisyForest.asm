@@ -203,14 +203,18 @@ NoisyForestPikabluScript:
 	done
 
 .OwnerText1:
-	text "You found my"
-	line "Pikablu!"
-	cont "Thank you!"
+	text "My little Pikablu"
+	line "is safe!"
+	cont "Thank goodness!"
+
+	para "I can't thank you"
+	line "enough."
 	done
 
 .OwnerText2:
-	text "Let me give you a"
-	line "little something."
+	text "I'm so grateful…"
+	line "Please, let me"
+	cont "give you this."
 	done
 
 .OwnerText3:
@@ -221,8 +225,8 @@ NoisyForestPikabluScript:
 	para "Doesn't it look"
 	line "strange?"
 
-	para "Bye, and thanks"
-	line "again!"
+	para "Bye, and take"
+	line "care!"
 	done
 
 .OwnerText4:
