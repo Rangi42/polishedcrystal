@@ -52,12 +52,12 @@ TilesetJohtoModernAnim::
 
 TilesetJohtoCoastAnim::
 	tileframe AnimateWaterTile,               $0:14
-	tileframe AnimateRainTiles,               $0:1c
+	tileframe AnimateFlagTiles1,              $1:94
 	tileframe AnimateWhirlpoolTiles,          $0:30
 	tileframe AnimateRockTiles,               $0:60
 	tileframe AnimateBuoyTiles,               $1:87
 	tileframe AnimateFlowerTile,              $0:03
-	tileframe AnimateRainTiles,               $0:1c
+	tileframe AnimateFlagTiles2,              $1:96
 	tileframe AnimateWaterfallTiles,          $0:34
 	tileframe StandingTileFrame8
 	tileframe DoneTileAnimation
@@ -82,7 +82,7 @@ TilesetKantoNorthAnim::
 	tileframe DoNothing
 	tileframe AnimateKantoFlowerTile,         $0:03
 	tileframe DoNothing
-	tileframe AnimateWaterfallTiles,          $1:0c
+	tileframe AnimateWaterfallTiles,          $1:20
 	tileframe StandingTileFrame8
 	tileframe DoneTileAnimation
 

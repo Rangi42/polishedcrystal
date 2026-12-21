@@ -26,8 +26,10 @@ BattleCommand_lowkick:
 .loop2
 	ld a, [hli]
 	ld c, a
+	; Subtract one extra so carry means minimum weight <= de, even at zero.
+	scf
 	ld a, [hli]
-	sub e
+	sbc e
 	ld a, [hli]
 	sbc d
 	jr nc, .loop2

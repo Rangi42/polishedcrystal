@@ -9,7 +9,7 @@ ENDM
 
 RandomAliasedOvercastMapGroups:
 	const_def NUM_MAP_GROUPS + 1 ; aliased groups start after normal groups
-	overcast_area AREA_CHERRYGROVE_BAY, CHERRYGROVE_BAY, CHERRYGROVE_TRAIN_TRACK_DUAL
+	overcast_area AREA_CHERRYGROVE_BAY, CHERRYGROVE_BAY, CHERRYGROVE_TRAIN_TRACK
 	overcast_area AREA_ROUTE_32, ROUTE_32, MAGNET_TUNNEL_EAST
 	overcast_area AREA_AZALEA, AZALEA_TOWN, ROUTE_33
 	overcast_area AREA_ROUTE_34, ROUTE_34, ROUTE_34_COAST
@@ -91,11 +91,11 @@ RandomOvercastMapsKanto:
 	overcast_map INDIGO_PLATEAU
 	overcast_map LAVENDER_TOWN
 	overcast_map LUCKY_ISLAND
-	overcast_map MOUNT_MOON_SQUARE
+	; overcast_map MOUNT_MOON_SQUARE ; excluded since the cable car cutscene can't have weather
 	overcast_map PALLET_TOWN
 	overcast_map PEWTER_CITY
 	overcast_map ROUTE_1
-	overcast_map ROUTE_3
+	; overcast_map ROUTE_3 ; excluded since the cable car cutscene can't have weather
 	overcast_map ROUTE_4
 	overcast_map ROUTE_5
 	overcast_map ROUTE_6

@@ -91,11 +91,10 @@ _PrepareFrontpic:
 	ldh [rWBK], a
 	call FarDecompressInB
 	; Save decompressed size
-	swap e
-	swap d
 	ld a, d
-	and $f0
+	and $0f
 	or e
+	swap a
 	ld [wMonAnimationSize], a
 
 	pop bc
@@ -202,7 +201,7 @@ GetBackpic:
 	ld b, a
 	ldh a, [rWBK]
 	push af
-	ld a, $6
+	ld a, BANK(wDecompressScratch)
 	ldh [rWBK], a
 	push de
 	; bc = index
@@ -254,7 +253,7 @@ GetTrainerPic:
 	rst AddNTimes
 	ldh a, [rWBK]
 	push af
-	ld a, $6
+	ld a, BANK(wDecompressScratch)
 	ldh [rWBK], a
 	push de
 	ld a, BANK(TrainerPicPointers)
@@ -291,7 +290,7 @@ GetPaintingPic:
 	rst AddNTimes
 	ldh a, [rWBK]
 	push af
-	ld a, $6
+	ld a, BANK(wDecompressScratch)
 	ldh [rWBK], a
 	push de
 	ld a, BANK(PaintingPicPointers)

@@ -95,8 +95,12 @@ AI_Setup:
 
 	cp EFFECT_CURSE
 	jr nz, .not_curse
+	push bc
+	push de
 	call CheckIfUserIsGhostType
-	jr nz, .checkmove
+	pop de
+	pop bc
+	jr z, .checkmove
 	jr .statup
 
 .not_curse
@@ -329,6 +333,7 @@ AI_Smart_EffectHandlers:
 	dbw EFFECT_DESTINY_BOND,      AI_Smart_DestinyBond
 	dbw EFFECT_HEAL_BELL,         AI_Smart_HealBell
 	dbw EFFECT_PRIORITY_HIT,      AI_Smart_PriorityHit
+	dbw EFFECT_SUCKER_PUNCH,      AI_Smart_SuckerPunch
 	dbw EFFECT_MEAN_LOOK,         AI_Smart_MeanLook
 	dbw EFFECT_FLARE_BLITZ,       AI_Smart_Defrost
 	dbw EFFECT_SACRED_FIRE,       AI_Smart_Defrost
@@ -1277,11 +1282,23 @@ AI_Smart_HealBell:
 	ret nz
 	jmp AIDiscourageMove
 
+AI_Smart_SuckerPunch:
+; Dismiss this move if the player has Armor Tail, which blocks priority moves.
+; Sucker Punch has priority (see data/moves/priorities.asm) but uses its own effect constant.
+	call AIGetOpponentIgnorableAbility
+	cp ARMOR_TAIL
+	ret nz
+	jmp AIDiscourageMove
+
 AI_Smart_PriorityHit:
+; Dismiss this move if the player has Armor Tail, which blocks priority moves.
+	call AIGetOpponentIgnorableAbility
+	cp ARMOR_TAIL
+	jmp z, AIDiscourageMove
+
+; Dismiss this move if the player is flying or underground, and is not slower than the AI.
 	call AICompareSpeed
 	ret c
-
-; Dismiss this move if the player is flying or underground.
 	ld a, [wPlayerSubStatus3]
 	and 1 << SUBSTATUS_FLYING | 1 << SUBSTATUS_UNDERGROUND
 	jmp nz, AIDiscourageMove

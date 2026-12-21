@@ -190,6 +190,9 @@ NEXTU
 ; Music Player
 hMPState::  db
 hNextMPState:: db
+NEXTU
+; Cable car cutscene
+hLY:: db
 ENDU
 
 hCrashCode:: db
@@ -203,6 +206,8 @@ NEXTU
 ; ctxt
 hPlaceStringCoords:: dw
 hCompressedTextBuffer:: ds 2 ; one character and "@"
+hTextPendingChar:: db ; second character of a pair, or zero
+hTextSourceBank:: db ; source bank while reading a pair token
 ENDU
 
 hUsedWeatherSpriteIndex:: db

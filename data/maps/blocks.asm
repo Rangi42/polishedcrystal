@@ -19,7 +19,6 @@ PokeCenter2F_BlockData:
 
 ViridianPokeCenter1F_BlockData:
 PewterPokeCenter1F_BlockData:
-Route3PokeCenter1F_BlockData:
 CeruleanPokeCenter1F_BlockData:
 VermilionPokeCenter1F_BlockData:
 Route10PokeCenter1F_BlockData:
@@ -255,9 +254,9 @@ SECTION "CherrygroveBay_BlockData", ROMX
 CherrygroveBay_BlockData:
 	INCBIN "maps/CherrygroveBay.ablk.lzp"
 
-SECTION "CherrygroveTrainTrackDual_BlockData", ROMX
-CherrygroveTrainTrackDual_BlockData:
-	INCBIN "maps/CherrygroveTrainTrackDual.ablk.lzp"
+SECTION "CherrygroveTrainTrack_BlockData", ROMX
+CherrygroveTrainTrack_BlockData:
+	INCBIN "maps/CherrygroveTrainTrack.ablk.lzp"
 
 SECTION "Route32Coast_BlockData", ROMX
 Route32Coast_BlockData:
@@ -456,6 +455,11 @@ GoldenrodGameCorner_BlockData:
 SECTION "GoldenrodMagnetTrainStation_BlockData", ROMX
 GoldenrodMagnetTrainStation_BlockData:
 	INCBIN "maps/GoldenrodMagnetTrainStation.ablk.lzp"
+
+SECTION "Route3CableCarGate_BlockData", ROMX
+Route3CableCarGate_BlockData:
+MountMoonSquareCableCarGate_BlockData:
+	INCBIN "maps/CableCarGate.ablk.lzp"
 
 SECTION "DayCare_BlockData", ROMX
 DayCare_BlockData:
@@ -1454,6 +1458,10 @@ SECTION "LuckyIslandHidden_BlockData", ROMX
 LuckyIslandHidden_BlockData:
 	INCBIN "maps/LuckyIslandHidden.ablk.lzp"
 
+SECTION "FuchsiaFishingSpeechHouse_BlockData", ROMX
+FuchsiaFishingSpeechHouse_BlockData:
+	INCBIN "maps/FuchsiaFishingSpeechHouse.ablk.lzp"
+
 SECTION "SafariZoneWardensHome_BlockData", ROMX
 SafariZoneWardensHome_BlockData:
 	INCBIN "maps/SafariZoneWardensHome.ablk.lzp"
@@ -1477,10 +1485,16 @@ SafariZoneWest_BlockData:
 SECTION "SafariZoneHubRestHouse_BlockData", ROMX
 SafariZoneHubRestHouse_BlockData:
 SafariZoneNorthRestHouse_BlockData:
-SafariZoneEastRestHouse_BlockData:
-SafariZoneWestRestHouse1_BlockData:
-SafariZoneWestRestHouse2_BlockData:
+SafariZoneWestRestHouse_BlockData:
 	INCBIN "maps/SafariZoneRestHouse.ablk.lzp"
+
+SECTION "SafariZoneEastRestHouse_BlockData", ROMX
+SafariZoneEastRestHouse_BlockData:
+	INCBIN "maps/SafariZoneEastRestHouse.ablk.lzp"
+
+SECTION "SafariZoneWestSecretHouse_BlockData", ROMX
+SafariZoneWestSecretHouse_BlockData:
+	INCBIN "maps/SafariZoneWestSecretHouse.ablk.lzp"
 
 SECTION "UragaChannelEast_BlockData", ROMX
 UragaChannelEast_BlockData:

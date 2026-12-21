@@ -907,6 +907,42 @@ AnimateGameCornerTiles:
 .GameCornerTileFrames:
 INCBIN "gfx/tilesets/animations/game_corner.2bpp"
 
+AnimateFlagTiles1:
+	ld hl, sp + 0
+	ld b, h
+	ld c, l
+
+	; period 2, every 2 frames, offset to 2 tiles (32 bytes)
+	ld a, [wTileAnimationTimer]
+	maskbits 2, 1
+	swap a
+
+	add LOW(vTiles4 tile $4e)
+	ld l, a
+	adc HIGH(vTiles4 tile $4e)
+	sub l
+	ld h, a
+
+	jmp WriteTwoTilesHLToDE
+
+AnimateFlagTiles2:
+	ld hl, sp + 0
+	ld b, h
+	ld c, l
+
+	; period 2, every 2 frames, offset to 2 tiles (32 bytes)
+	ld a, [wTileAnimationTimer]
+	maskbits 2, 1
+	swap a
+
+	add LOW(vTiles4 tile $52)
+	ld l, a
+	adc HIGH(vTiles4 tile $52)
+	sub l
+	ld h, a
+
+	jmp WriteTwoTilesHLToDE
+
 AnimateFireTiles:
 	ld hl, sp + 0
 	ld b, h

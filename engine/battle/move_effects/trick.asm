@@ -31,17 +31,15 @@ BattleCommand_trick:
 	call GetOpponentItem
 	pop de
 
+	; Fail if neither the user nor the opponent has an item.
 	ld a, [de]
-	ld b, [hl]
-	ld [hl], a
-	ld a, b
-	ld [de], a
-
-	; The above is a no-op if none holds an item, so checking
-	; for this after the swap is OK. We don't want to check
-	; before the swap since this clobbers a.
-	or b
+	ld b, a
+	or [hl]
 	jr z, .failed
+
+	ld a, [hl]
+	ld [hl], b
+	ld [de], a
 
 	ld hl, SwappedItemsText
 	call StdBattleTextbox

@@ -19,6 +19,7 @@ SECTION "Special Events", ROMX
 INCLUDE "engine/events/shiny_ditto.asm"
 INCLUDE "engine/events/shuckle.asm"
 INCLUDE "engine/events/mint_tea.asm"
+INCLUDE "engine/events/eusine.asm"
 
 
 SECTION "bank2", ROMX
@@ -723,7 +724,6 @@ INCLUDE "engine/gfx/dynamic_pals.asm"
 SECTION "Weather System", ROMX
 
 INCLUDE "engine/overworld/weather.asm"
-INCLUDE "engine/events/weather.asm"
 
 
 SECTION "Exp Candy Names", ROMX
@@ -741,3 +741,13 @@ INCLUDE "audio/music/printer.asm"
 SECTION "LureMenu", ROMX
 
 INCLUDE "engine/menus/lure_menu.asm"
+
+
+SECTION "Weekday text", ROMX
+
+INCLUDE "engine/text/weekday.asm"
+
+
+SECTION "Text decoder", ROMX
+
+INCLUDE "engine/text/compressed_text.asm"

@@ -3,6 +3,7 @@ VioletOutskirts_MapScriptHeader:
 
 	def_callbacks
 	callback MAPCALLBACK_TILES, VioletOutskirtsAvalanche
+	callback MAPCALLBACK_CMDQUEUE, VioletOutskirtsSetUpPaletteSwap
 
 	def_warp_events
 	warp_event 10, 12, HIDDEN_TREE_GROTTO, 1
@@ -39,6 +40,14 @@ VioletOutskirtsAvalanche:
 	changeblock 6, -2, $0a
 .end
 	endcallback
+
+VioletOutskirtsSetUpPaletteSwap:
+	usepaletteswap .PaletteSwap
+	endcallback
+
+.PaletteSwap:
+	paletteswap 0, 255, 0, 255, PAL_BG_ROOF, PAL_BG_BROWN, PAL_BG_BROWN
+	db -1 ; end
 
 VioletOutskirtsCemeterySignText:
 	text "Violet Cemetery"

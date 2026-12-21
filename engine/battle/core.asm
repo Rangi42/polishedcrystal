@@ -1036,6 +1036,7 @@ GetPlayerSwitchTarget:
 
 	call ClearPalettes
 	call _LoadBattleFontsHPBar
+	call GetMonFrontpic ; the party status icons overwrite the enemy picture tiles
 	call CloseWindow
 	call ClearSprites
 	ld a, CGB_BATTLE_COLORS
@@ -1597,7 +1598,7 @@ GetZeroPPMove:
 	ld hl, wTempMonPP
 .loop
 	ld a, [hli]
-	and $3f ; mask out PP ups
+	and PP_MASK
 	jr z, .got_zero_pp
 	inc bc
 	dec d
@@ -1628,7 +1629,9 @@ GetNonfullPPMove:
 	jr z, .all_moves_full
 	ld hl, wTempMonPP
 	add hl, bc
-	ld e, [hl]
+	ld a, [hl]
+	and PP_MASK
+	ld e, a
 	push bc
 	push de
 	ld a, c
@@ -1679,10 +1682,12 @@ StealLeppaBerry:
 	farcall ConsumeStolenOpponentItem
 	pop bc
 LeppaRestorePP:
-	; Restore up to 10PP of move bc (0-3)
+	; Restore up to 10 PP of move bc (0-3), keeping its PP Ups.
 	ld hl, wTempMonPP
 	add hl, bc
 	ld a, [hl]
+	ld e, a
+	and PP_MASK
 	add 10
 	ld d, a
 	ld a, BOXMON
@@ -1706,7 +1711,10 @@ LeppaRestorePP:
 	ld d, a
 
 .got_pp_to_restore
-	; d: PP to restore, bc: memory offset of move
+	ld a, e
+	and PP_UP_MASK
+	or d
+	ld d, a
 	call CurItemRecoveryAnim
 	push bc
 	push de
@@ -3498,6 +3506,9 @@ HandleEntryItems:
 	jr z, .air_balloon
 	cp HELD_ROOM_SERVICE
 	ret nz
+	ld a, [wTrickRoom]
+	and a
+	ret z
 	farjp RoomServiceItem
 
 .air_balloon
@@ -5186,7 +5197,7 @@ MoveSelectionScreen:
 	call LoadTempTileMapToTileMap
 	ld a, CGB_BATTLE_COLORS
 	call GetCGBLayout
-	ld b, 2
+	ld b, MAPS_COPY_SET_DEFAULT_PALS
 	call SafeCopyTilemapAtOnce
 	xor a
 	ret

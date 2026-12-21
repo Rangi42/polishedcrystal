@@ -124,10 +124,12 @@ WhirlpoolBlockPointers:
 	dbw TILESET_JOHTO_TRADITIONAL, .johto_traditional
 	dbw TILESET_JOHTO_COAST, .johto_coast
 	dbw TILESET_JOHTO_OUTLANDS, .johto_outlands
+	dbw TILESET_JOHTO_SACRED, .johto_sacred
 	db -1
 
 .johto_traditional
 .johto_coast
 .johto_outlands
+.johto_sacred
 	db $07, $07
 	db -1
