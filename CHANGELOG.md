@@ -22,25 +22,29 @@ Changes since v3.2.3 include a fourth player character, a cable car to Mt. Moon 
 
 #### Places and people
 
-- A fourth player character, Krys, based on the prototype Kris design, with matching overworld sprites, Bag, and Pokégear graphics.
-- Daily overcast skies, rain, and thunderstorms in more areas of Johto and Kanto after the Slowpokes return to Azalea Town, plus drifting cherry blossoms in Cherrygrove.
+- A fourth player character, Krys, based on the prototype Kris design, with matching overworld sprites, Bag graphics, and Pokégear colors.
+- Daily weather changes in two areas of Johto and two of Kanto after the Slowpokes return to Azalea Town. Watch for overcast skies, rain, and thunderstorms.
+- Drifting cherry blossoms in Cherrygrove City and Cherrygrove Bay.
 - A cable car linking Route 3 to Mt. Moon Square. Move around inside or press B or Start to skip the ride. The Route 3 station replaces the Pokémon Center, and the nurse still heals your party.
-- A zoo and aquarium in Fuchsia City, including an Eject Button gift. The Fishing Guru's older brother is back, and you can fish in his backyard pond.
-- Battles with Burglar Pierce, Erik, and Sara in the Safari Zone rest houses. Look for a family of Nidoran in the east rest house.
+- A zoo and aquarium in Fuchsia City, with an Eject Button on the aquarium's second floor. The Fishing Guru's older brother is back, and you can fish in his backyard pond.
+- Battles with Burglar Pierce in the Safari Zone's Center Area rest house and the couple Erik and Sara in the north rest house. Look for a family of Nidoran in the east rest house.
+- A battle with Firebreather Dick, the burned-out trainer from Gold and Silver, on Burned Tower 1F.
 - An Eject Pack from the Hiker at Mt. Moon Square's cable car station and a Blunder Policy in the house on Route 16.
-- Fossil revival at the Ruins of Alph Research Center after catching all the Unown.
-- More trainers on Rugged Road and a campfire that lights up in the evening. Bring a Brick Piece to trade for a Punching Glove.
-- A Fly destination at the Pokémon League Gate. Fly and Teleport also work on the peaks of Mt. Silver and Navel Rock.
-- A railway path you can walk between Routes 30 and 32, plus new hidden items in Cerulean City, Vermilion City, and on Route 13.
-- A sightseer at the summit of Snowtop Mountain who offers to show you the view of Olivine City.
+- Fossil revival at the Ruins of Alph Research Center. Catch every form of Unown, talk to the scientist who gives you the Unown Doll, and finish the scene outside.
+- Five more trainers on Rugged Road and a campfire that lights up in the evening. A Hiker gives you an Oval Stone, and you can trade a Brick Piece for a Punching Glove.
+- A Fly destination at the Pokémon League Gate. Enter the gate to unlock it. When you fly there, you land just outside on Route 26. Fly and Teleport also work on the peaks of Mt. Silver and Navel Rock.
+- A path along the railway between Routes 30 and 32, with a hidden Premier Ball.
+- A Nugget, Big Mushroom, and Hyper Potion on the grounds of the Ruins of Alph. Look for a Silver Leaf in Goldenrod City and Moomoo Milk in the barn at Moomoo Farm.
+- New hidden items in Kanto, including a Rare Candy in Cerulean City, a Max Ether in Vermilion City, a Nugget in Fuchsia City, and an Oval Stone on Route 13.
+- A sightseer at the summit of Snowtop Mountain. Look closely at the view to spot the Rare Candy in Olivine City if you haven't picked it up yet.
 
 #### Menus and options
 
 - A choice of Ask, Always, or Never for nicknaming new Pokémon.
 - Choose how many items to sell to the Gourmet, Ore, and Fossil Maniacs and see the total price for your selection.
 - A "Keep fishing?" prompt to try the same rod again when nothing bites.
-- Party selection when checking happiness in Goldenrod, with more precise feedback for evolution, Return, and affection thresholds.
-- Colored status icons on the party menu in place of abbreviations. Berries and items with no effect when held also have distinct icons.
+- Choose which Pokémon to show the happiness rater in Goldenrod. Her feedback now changes at the thresholds for friendship evolution, Return's maximum power, and affection bonuses.
+- Colored party status icons in place of abbreviations. Berries and items without an applicable held effect also have distinct icons.
 - Hidden Power's actual type on the summary screen and in battle.
 
 ### Changes
@@ -48,84 +52,97 @@ Changes since v3.2.3 include a fourth player character, a cable car to Mt. Moon 
 #### Travel and exploration
 
 - Use the Underground Path between Routes 5 and 6 even before fixing the Power Plant. Cross a new bridge on Route 44 and take a wider path on Route 8.
+- Remove a whirlpool from Route 27. In Dragon's Den, the whirlpool has moved and the Dragon Shrine has a new back entrance.
 - Keep your speed when biking over ledges. Walk behind Celadon University's clock tower and more of Kanto's sloped roofs.
-- Move Karen's Pokémon Journal to Viridian City's Trainer House and Cynthia's to Goldenrod Museum 2F. All the upstairs bookshelves in Pewter Museum now feature Steven.
+- Move the Pokémon Journal featuring Karen to Viridian City's Trainer House and Cynthia's issue to Goldenrod Museum 2F. All the upstairs bookshelves in Pewter Museum now feature Steven.
 - Move Lass Rose to the northern part of Route 35 Coast and Kimono Girl Mina inside the Dragon Shrine. Raise Rich Boy Gerald's team by ten levels at the Celadon Hotel.
+- Give Pikablu's trainer in Noisy Forest a new look based on Wilhomena.
 - Give the Safari Zone's Secret House a layout based on an unused Gen I map. Restore the Celadon Dept. Store rooftop square and add a second Cut tree in Celadon City.
 - Redesign the Ruins of Alph and Sinjoh Ruins, Mt. Silver and Navel Rock peaks, Hidden Grottoes, Team Rocket's hideouts, Silph Co., the Trainer House, and the Battle Factory. Bring Faraway Island closer to its Emerald layout.
-- Add the HGSS-style platform puzzle to Azalea Gym, waterfall layout to Cianwood Gym, and switch puzzle to Goldenrod Underground.
+- Bring the moving platforms in Azalea Gym, the waterfall in Cianwood Gym, and the switch puzzle in Goldenrod Underground closer to their HeartGold and SoulSilver versions.
 - Show Goldenrod Museum's paintings before you battle the corresponding legendary Pokémon. Expand the Pokécom Center developer office and remove the unused Pokéathlon construction site.
 - Enforce the badge checks on Route 23, and let objects such as Strength boulders block trainers' line of sight.
 
 #### Graphics and sound
 
 - Refresh towns, routes, caves, buildings, and Gym interiors across both regions. Look for cobblestones in Violet City, brick paths in Ecruteak, flags and a café awning in Olivine, and snow at the Ice Path entrances.
-- Add a glow to lamps, cave entrances, aquarium tanks, lava, Game Corner signs, glass doors, and Cycling Road streetlights. Olivine Lighthouse lights up in the evening.
-- Animate water, waterfalls, buoys, fires, turbines, and signs. Walking and biking leave tracks in shallow coastal sand.
+- Add a glow to lamps, cave entrances, aquarium tanks, lava, Game Corner signs, some glass doors, and Cycling Road streetlights. Olivine Lighthouse lights up in the evening.
+- Animate water, waterfalls, buoys, fires, turbines, and signs. Some item balls now float on water. Walking and biking leave tracks in shallow coastal sand.
+- The turbines in Team Rocket's Mahogany hideout visibly shut down after you deal with the Electrode.
 - Improve overworld performance, sprite visibility, and palette transitions, including weather and lighting effects.
 - Refresh Pokémon front and back sprites, animations, shiny colors, party icons, and overworld sprites. Ho-Oh and Lugia have larger overworld sprites, and Orange Islands Arbok has a distinct hood pattern.
 - Add running poses for the player and more varied trainer and NPC palettes.
-- Refresh the title screen with hovering Unown and a more detailed crystal. Add a spotlight to evolution animations.
-- Replace the trade animation with one inspired by Japanese Crystal's mobile trades, showing the Pokémon's actual Poké Ball.
+- Refresh the title screen with hovering Unown and a more detailed crystal. The version number now ends in "F" for Faithful and "dbg" for debug builds.
+- Add a spotlight to evolution animations.
+- Replace the trade animation with one inspired by Japanese Crystal's mobile trades. It shows each Pokémon's actual Poké Ball, including when you Wonder Trade for the Spiky-eared Pichu holding a GS Ball.
 - Add new cries for later-generation Pokémon, including custom cries for Wynaut, Leafeon, Glaceon, Sylveon, and Porygon-Z.
 - Use the FireRed and LeafGreen version of Lavender Town's theme, a new cover of the X and Y Gym Leader theme, and the Ruby and Sapphire cable car music.
 - Animate the music player's keyboard and correct its song information. Remove the Megalovania bonus track and the Pokédex Show radio channel.
 
 #### Menus and dialog
 
-- Make both initial and in-game options scrollable, with descriptions. Refresh the Judge Machine to match the summary screen and show a star when modern EVs are maxed out.
+- Make both initial and in-game options scrollable, with descriptions. Refresh the Judge Machine to match the summary screen, animate its display, and show a star at the total EV limit under modern rules.
 - Improve item icons, shiny and gender indicators, HM lettering, HP-bar colors, and monochrome contrast.
 - Shorten the Magnet Train arrival wait and remove unnecessary button prompts for battle status messages.
-- Clarify NPC dialog, signs, Professor Elm's Togepi and Pokérus explanations, Sweet Honey purchases, and the FAQ's gameplay and emulator guidance.
+- Clarify NPC dialog, signs, Professor Elm's explanation of Pokérus, Sweet Honey purchases, and the FAQ's gameplay and emulator guidance.
+- Clarify that Sand Force boosts Rock-, Ground-, and Steel-type moves in a sandstorm.
 
 #### Pokémon, battles, and items
 
-- Revise many boss teams with better moves, abilities, held items, and EVs. Adjust trainer item use and add Bloodmoon Ursaluna sets to the battle facilities.
-- Replace Katy's cameo with Larry. Bugsy leads with his U-turn Scyther, Petrel uses an Imposter Ditto, and Anabel consistently uses her rematch team on the Battle Tower's second floor.
+- Revise boss teams, including their moves, abilities, held items, and EVs. Adjust trainer item use and add two Bloodmoon Ursaluna sets to the Battle Tower and Battle Factory.
+- Replace Katy's cameo in Noisy Forest with Larry at the Shamouti Tourist Center. Anabel always uses her rematch team on the Battle Tower's second floor.
+- Bugsy opens his Gym battle with a Scyther that knows U-turn. Whitney's Gym team features Milky the Miltank. Petrel adds a Ditto with Imposter to his team.
 - Long grass now favors rarer encounters, including in the new patches in Yellow Forest. It also slows down your Bicycle and prevents running.
-- Revise Silver Cave encounters, add grass on Snowtop Mountain, and remove nonexistent grass encounters from Route 17.
-- Make fishing independent of the time of day. Coastal Corsola are available all day, and Staryu can be fished on Route 41 with the Good or Super Rod.
-- Add automatic hail on Mt. Silver's peak, and overcast skies on Routes 9 and 10 until Zapdos is caught.
+- Find Orange Islands Arbok in Noisy Forest and look for Dragonair and Dragonite on Navel Rock's roof.
+- Revise Silver Cave encounters. Look for Larvitar in the first room and Sneasel on the summit, where encounters are less frequent.
+- Add grass inside Snowtop Mountain and remove unused grass encounters from Route 17. Diglett's Cave now has the same encounter rate at all times of day.
+- Remove time restrictions on fishing encounters. Fish for Corsola along the coast at any time or catch Staryu on Route 41 with the Good Rod or Super Rod.
+- Battles on Mt. Silver's peak start in hail. Zapdos's presence can bring rain to Route 9 and thunderstorms to Route 10 North.
 - Trainers with smart AI are less likely to use priority attacks such as Quick Attack or Sucker Punch when Armor Tail would block them.
-- Rework Mold Breaker interactions with switching, entry hazards, item-triggered stat changes, and Future Sight.
-- Give Meganium the hidden ability Mega Sol, which treats relevant move effects as if sunlight were active, and Kantonian Raichu the hidden ability No Guard. Sirfetch'd can have Inner Focus in Faithful.
-- Make Growth Grass-type and raise Crabhammer's accuracy to 95% in Faithful. Reduce Iron Head's flinch chance to 20% and Moonblast's chance to lower Special Attack to 10%.
+- Rework how Mold Breaker interacts with switching, entry hazards, and item-triggered stat changes. It no longer applies to Future Sight.
+- Give Meganium the hidden ability Mega Sol, which lets it use moves such as Growth and Solar Beam as if it were sunny. In Faithful, Leaf Guard becomes a regular ability.
+- Give Kantonian Raichu No Guard as its hidden ability and move Lightning Rod to a regular ability slot. In Faithful, Sirfetch'd can now have Inner Focus.
+- Make Growth Grass-type in both builds. Raise Crabhammer's accuracy from 90% to 95% in Faithful. Reduce Iron Head's flinch chance to 20% and Moonblast's chance to lower Special Attack to 10%.
 - Count Dragon Claw, Shadow Claw, and Metal Claw as slicing moves for Sharpness.
-- Replace the Chikorita line's level-up Dazzling Gleam with Growth, and Pichu's level-up Sing with Heal Bell. Galarian Weezing can learn Hyper Beam from its TM.
-- Correct Galarian Meowth's Defense, Alolan Raichu's Faithful Special Defense, and Kleavor's Attack and Special Defense.
-- Let Run Away bypass trapping when switching in Faithful too.
-- Replace Pink Bow with Fairy Feather, retaining its Fairy-type damage boost. Zap Cannon tutoring at the Power Plant no longer costs a Silver Leaf.
+- Replace the Chikorita line's level-up Dazzling Gleam with Growth and Pichu's level-up Sing with Heal Bell. Galarian Weezing can learn Hyper Beam from its TM.
+- Lower Galarian Meowth's base Defense from 65 to 55. Raise Kleavor's base Attack from 130 to 135 and lower its base Special Defense from 75 to 70. In Faithful, raise Alolan Raichu's base Special Defense from 80 to 85.
+- Allow Pokémon with Run Away to switch out of traps in Faithful too.
+- Replace Pink Bow with Fairy Feather, retaining its Fairy-type damage boost. After you restore power, the Power Plant tutor teaches Zap Cannon for free.
 - Allow releasing Eggs once the Mystery Egg has hatched.
 
 #### Non-Faithful balance
 
-- Revise many base stat distributions, drawing on Blaze Black 2/Volt White 2 Redux, including changes to early-game Pokémon, starters, and evolved Pokémon. Nidoking's Attack and Nidoqueen's Special Attack are increased.
+- The regular version changes base stats for 89 Pokémon and forms, including Galarian Meowth and Kleavor. Many of the changes draw on Blaze Black 2 and Volt White 2 Redux.
+- Nidoking's Attack rises from 102 to 112. Nidoqueen's Attack drops from 92 to 82 and its Special Attack rises from 75 to 95.
+- Raise Venonat's base experience yield from 75 to 80.
 - Make Kantonian Growlithe and Arcanine Fire/Normal, Goldeen and Seaking Water/Normal, and Kantonian Rapidash pure Fire.
-- Give Fluffy to Mareep and Flaaffy, Bad Dreams to Drowzee and Hypno, and Wind Rider to Hoppip, Skiploom, and Jumpluff.
-- Give both Sandshrew forms and Kantonian Sandslash Sharpness, Alolan Sandslash Iron Barbs, Kantonian Persian Super Luck, and Dudunsparce the hidden ability Sand Stream.
+- Give Mareep and Flaaffy Fluffy, which halves damage from contact moves and doubles damage from Fire-type moves.
+- Give Drowzee and Hypno Bad Dreams, which damages sleeping foes each turn unless they have Magic Guard.
+- Give Hoppip, Skiploom, and Jumpluff Wind Rider, which blocks wind moves and raises Attack when hit by one.
+- Give both Sandshrew forms and Kantonian Sandslash Sharpness. Alolan Sandslash gains Iron Barbs, Kantonian Persian gets Super Luck in place of Limber, and Dudunsparce's hidden ability changes to Sand Stream.
 - Give X-Scissor a high critical-hit ratio and increase Iron Tail's accuracy to 80%.
 
 ### Fixes
 
 #### Battles
 
-- Replace the v3.2.3 Flare Blitz hotfix with a broader fix for moves called by Metronome and Sleep Talk. Correct Solar Beam's charging and Power Herb use in sunlight.
+- Replace the v3.2.3 Flare Blitz hotfix with a broader fix for moves called by Metronome and Sleep Talk. Solar Beam no longer uses up a Power Herb in sunlight.
 - Fix a crash when a trainer's AI evaluates Curse, including during the rival battle in Burned Tower.
 - Correct Low Kick's power at every weight cutoff (10, 25, 50, 100, and 200 kg). Prevent a hang when Light Metal rounds a target's weight down to zero.
-- Let Mold Breaker bypass Armor Tail with priority attacks. Stop Mold Breaker from lingering after its user faints and fix its interactions with U-turn and similar moves.
-- Fix crashes and ability suppression involving Neutralizing Gas, including its interaction with Intimidate. Stop Bad Dreams from damaging Pokémon with Magic Guard.
-- Fix Infiltrator and sound moves failing to damage through Substitute, Cursed Body activating through Substitute, and False Swipe and endurance effects incorrectly affecting substitutes.
+- Let Mold Breaker bypass Armor Tail on priority attacks. Stop Mold Breaker from lingering after its user faints and correct how it works with U-turn and similar moves.
+- Correct how Neutralizing Gas suppresses abilities and how Intimidate displays the ability that blocks it.
+- Let sound moves and Pokémon with Infiltrator hit through Substitute. Hitting a substitute no longer triggers Cursed Body or uses up a Focus Sash. False Swipe can break a substitute.
 - Fix Endure, Focus Sash, Focus Band, and affection survival interactions and messages. Show an item activation animation for Focus Sash and Focus Band.
-- Fix burned Pokémon's Facade damage, Counter after taking zero damage, and Counter/Mirror Coat failure messages.
-- Fix Encore's duration and Mental Herb ending Encore without releasing the forced move.
-- Fix Lum Berry failing to cure confusion, powder moves against Sap Sipper, and Moody failing to trigger Eject Pack.
+- Stop burns from halving Facade's damage. Counter and Mirror Coat now deal at least 1 HP of damage after a qualifying hit and show different messages for failure and immunity.
+- Correct Encore's duration. When a Mental Herb ends Encore, the Pokémon can choose a different move again.
+- Let Lum Berry cure confusion, Sap Sipper block Grass-type powder moves, and Moody activate Eject Pack when it lowers a stat.
 - Let Effect Spore put a healthy attacker to sleep and interrupt a multi-hit move unless the attacker wakes up immediately.
-- Fix hail and sandstorm both damaging a Pokémon on the same turn. Binding Band's residual damage now depends on whether it was held when the trapping move landed, and Substitute no longer prevents ongoing trapping damage.
+- Prevent hail and sandstorm from both dealing damage on the same turn. Binding Band boosts trapping damage only if held when the move lands. A substitute no longer stops ongoing trapping damage.
 - Correct Heavy Ball weight brackets. A failed throw no longer changes the catch rate for later throws.
-- Fix Moon Ball bonuses, shiny-locked encounters, and the overworld effects of Pressure, Hustle, and Vital Spirit.
-- Fix move copying interactions involving Sketch and Mimic, and prevent reusing a TM or HM on an already-known move from restoring PP.
-- Show the correct ability for Trace, both abilities for Skill Swap, and the target's name for Torment. Improve Wind Rider and Mega Sol messages and avoid announcing Early Bird in Faithful when it has no visible effect.
-- Correct roaming legendary battle music, Pokémaniac Larry's battle, and Firebreather Dick's encounter music.
+- Apply the Moon Ball's 4× catch rate bonus to Nidorina, Nidorino, Clefairy, Jigglypuff, Eevee, and Ursaring.
+- Using a TM or HM for a move the Pokémon already knows no longer restores PP.
+- Show the ability copied by Trace and both abilities exchanged by Skill Swap. Torment now names its target. In Faithful, Early Bird no longer displays a message on waking up.
+- Play Suicune's battle theme for roaming Raikou and Entei.
 
 #### Items, trades, and records
 
@@ -135,38 +152,37 @@ Changes since v3.2.3 include a fourth player character, a cable car to Mt. Moon 
 - Prevent Room Service from activating on entry unless Trick Room is active.
 - Keep Battle Tower and Battle Factory streaks above 255 wins from overwriting other records. Shorter streaks can no longer raise a personal best.
 - Prevent certain Trainer IDs from corrupting party data during link play. The Trade Center no longer mistakes an ordinary held item on the last party member for Mail.
-- Fix a crash during the first Wonder Trade after the Elite Four and show the correct Poké Balls when trading for the special Pichu.
-- Record the original Pokémon's species and form on new Portrait Mail. Selecting another party member no longer changes the portrait.
+- Save the original Pokémon's species and form on new Portrait Mail. Reading a letter after selecting a different party member no longer changes the picture or crashes the game. Older letters may still show the wrong Pokémon.
 - Correct item IDs in Hidden Grottoes.
-- Prevent a full Bag from costing you gifts such as Piers' Throat Spray and Lorelei's Icy Rock. Make room and talk to the giver again.
-- Fix the shiny Ditto gift's form and move PP initialization, and clear stale PP data for the Odd Egg.
+- Fix item pickups and gifts that could disappear when the Bag was full. If you have no room for Piers' Throat Spray or Lorelei's Icy Rock, make room and talk to the giver again.
+- Set the right form for the shiny Ditto gift. Clear leftover PP data when you receive the Ditto or the Odd Egg.
 
 #### Events and exploration
 
-- Restore the use of Whirlpool in Dragon's Den.
 - Keep Eusine's farewell at Bell Tower from repeating when Ho-Oh returns. His grandfather gives you the Abra Doll after the farewell.
 - Stop Professor Elm from saying you forgot Togepi after you show him Togepi or one of its evolutions.
-- Fix Copycat and Valerie's book scripts, the fourth player's Lyra event, and the Route 32 guard's dialog when Togepi has already hatched.
-- Fix Strength boulders, Cut grass and Whirlpool tiles, shoreline and furniture collisions, rainy maps, and other map tile and connection errors, including Routes 45/46.
+- Fix Copycat's Lost Item quest and Valerie's fairy tale book. The Route 32 guard now recognizes when Togepi has already hatched.
+- Fix Strength boulders, Cut grass and Whirlpool tiles, shoreline and furniture collisions, Azalea Town in the rain, and the map connection between Routes 45 and 46.
 
 #### Menus and graphics
 
-- Fix an Egg summary animation crash, a freeze when selecting Fly destinations, and a crash when resetting the clock in the Trainer House basement.
+- Fix a freeze when selecting a Fly destination and a crash when resetting the clock in the Trainer House basement.
 - Restore missing Pokédex search options for the Undiscovered Egg Group, pink Pokémon, and the insectoid body shape.
-- Restore the opponent's picture, Substitute, or ghost after a forced switch opens the party menu.
+- Restore the opponent's picture, substitute, or ghost after a forced switch opens the party menu.
 - Fix the summary screen's experience bar, Hyper Training indicators, and icons for badly poisoned and fainted Pokémon. Hide ability-slot indicators when abilities are disabled.
-- Refresh PC previews after depositing or withdrawing Pokémon, fix invisible characters when renaming boxes, and keep Pokégear phone scrolling within the contact list.
+- Refresh PC previews after depositing or withdrawing Pokémon, fix invisible characters when renaming boxes, and distinguish different PC Box errors.
+- Keep Pokégear phone scrolling within the contact list.
 - Fix shiny and other Pokémon palettes in the Pokédex list, Name Rater, Day-Care, Hidden Grottoes, and dolls, as well as fossil display colors in Pewter Museum.
-- Fix corrupted fonts and map graphics after clock resets, map connections, and Fuchsia Gym defeats or forfeits. Fix post-capture Pokédex sprite flicker and the credits' wave effect.
+- Fix garbled text when setting the clock and graphical errors at map connections and after losing or forfeiting in Fuchsia Gym. Fix Pokédex sprite flicker after a catch and the wave effect during the credits.
 - Fix weather graphics and colors during transitions, lingering weather sprites, palette allocation for hidden objects, and graphical glitches during Fly and map transitions.
 - Keep the Snowtop Mountain sightseer visible after panning and Youngster Joey visible from the train tracks.
 - Fix scrolling during Buena's midnight radio sign-off and the display of Thunder Wave's description.
-- Fix the Trainer Card's money display near the money cap and assorted text and animation errors.
+- Correct the Trainer Card's money display near the money cap and the alignment of Blizzard's ice animation.
 
 ### Building from source
 
-- Use RGBDS 1.0.4 and a C++20 compiler. The [Windows build instructions](INSTALL.md#windows-10-or-newer) now recommend WSL.
-- Rewrite the LZP compressor in C++ and speed up decompression.
+- Use RGBDS 1.0.4 to match the official builds. The tools now require a C++20 compiler. The [Windows build instructions](INSTALL.md#windows-10-or-newer) recommend WSL.
+- Rewrite the LZP compressor in C++, add new ways to compress graphics, and speed up decompression.
 - Compress dialog with a shared Huffman table and common character pairs. Reduce the space used by music, map objects, and Pokémon animations. Improve compatibility with Crystal Tracker's audio data format.
 - Derive the title screen's copyright year from the source commit in Git checkouts. Add automated assembly optimization checks and tools for inspecting ROM space and optimizing music.
 

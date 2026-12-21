@@ -11,7 +11,7 @@ Pokémon Polished Crystal would never have been finished without the help of man
 
 ## Code
 
-* FIQ (FredrIQ) for abilities, nature-based stat changes, better AI, item and move effects, other battle engine features, and porting TPP's caught data stats screen. This includes Mega Sol, the Mold Breaker overhaul, and fixes to Effect Spore and Low Kick.
+* FIQ (FredrIQ) for abilities, nature-based stat changes, better AI, item and move effects, other battle engine features, and porting TPP's caught data stats screen. These include Mega Sol, the Mold Breaker overhaul, the Effect Spore sleep fix, and an initial correction to Low Kick's power.
 * luckytyphlosion for performance optimizations to the game engine, and a 60FPS overworld.
 * The TPP Anniversary Crystal 251 dev team for making their code publically usable (specifically: the Move Relearner, automatic box switching, Gen VI money loss, and caught data stats page code).
 * Sanqui for the music player with piano roll visualization.
@@ -31,17 +31,17 @@ Pokémon Polished Crystal would never have been finished without the help of man
 * vulcandth for implementing weather effects in the overworld, to include rain, lightning, snow, and sandstorm.
 * vulcandth for implementing the dynamic palettes for objects in the overworld.
 * vulcandth for adding compatibility to build the virtual console patches.
-* vulcandth for expanded weather and lighting, overworld performance improvements, nickname options, fishing retries, dialog compression, and map reloading after save upgrades, plus fixes to battles, menus, events, link trades, Mail, and battle facility records.
+* vulcandth for expanded weather and lighting, overworld performance improvements, nickname options, fishing retries, dialog compression, and map reloading after save upgrades. Fixes include Low Kick's zero-weight hang and power thresholds, link trades, Mail, battle facility records, and other battle, menu, and event issues.
 * VermilionCosmos for various bug fixes and improvements (including PC cursor adjustments, the TownMap_InitFlyPossible fix, making Throat Spray work for non-damaging moves, and palette fixes after swapping Pokémon).
 * Emi for the revamped summary screen.
 * Emi for data and macro migrations (Evos/Attacks) and related improvements.
 * Zumi for the revamped trade animation (originally for SourApple's Sour Crystal).
 * rofl0r for DayCare UX improvements and small bugfixes.
-* ariscop for the animated music player keyboard, audio rest handling, and interrupt improvements.
+* ariscop for the animated music player keyboard, audio rest handling, interrupt improvements, and removing redundant copies of Bag pocket names.
 * ISSOtm for the Mt. Moon cable car cutscene, the C++ LZP compressor, decompression and graphics optimizations, memory layout cleanup, and the music player's background map transfer fix.
 * aubsgp for the original fix for Trick duplicating held items, backported from PR #1388.
 * ciriousjoker for using the source commit year on the title screen.
-* ricccec for cleaning up picture loading and correcting Lavender Radio Tower's fourth-floor map attributes.
+* ricccec for replacing hard-coded bank numbers in the picture loader and correcting the fourth-floor map attributes in Lavender Radio Tower.
 * leo-petrucci for the Name Rater palette fix, party selection at the Goldenrod happiness rater, and item icon transparency fixes.
 * CiXwOw for replacing Galarian Mr. Mime's hard-coded hatch rate with the named constant.
 * TAG1Kilo, walkawayy, Penndragyn37, Phoenix (DarkPhoenix911), Super (bmwalshy), The Chosen Lalafell (ddeeringwater), and other recent contributors for smaller fixes and text tweaks.
@@ -68,7 +68,7 @@ Pokémon Polished Crystal would never have been finished without the help of man
 * Blue Emerald, solo993, Chamber, Lake, Neslug, and Pikachu25 for many sprites and icons.
 * ShadowOne333, Mia, and Quichless for Paldean Pokémon sprites and animations.
 * metalflygon08 for many Pokémon and trainer sprites.
-* JaceDeane for the Goldenrod Museum paintings, many Pokémon and trainer sprites, many overworld tiles (including Hidden Grottoes, the Ilex Forest shrine, Viridian Forest trees, and Mahogany Gym floors), type chart notebook tiles, Prof. Ivy's overworld sprite, and map name sign borders.
+* JaceDeane for the Goldenrod Museum paintings, many Pokémon and trainer sprites, the type chart notebook tiles, Prof. Ivy's overworld sprite, and map name sign borders. Overworld contributions include Hidden Grottoes, the Ilex Forest shrine, Viridian Forest trees, and Mahogany Gym floors.
 * bloodless (BloodlessNS) for sprites of Buck, Maylene, Veteran♂, Mismagius (with SoupPotato), Honchkrow, Bonsly, Mime Jr., Munchlax, Galarian Mr. Mime, some variant Pikachu, Alolan Diglett, and Alolan Dugtrio.
 * Kuroko Aizawa for sprites of Prof. Ivy, Looker, Cheryl, Officer♀, Aroma Lady, Artist, and Engineer.
 * Gmerc for sprites of Alolan Meowth, Persian, and Exeggutor.
@@ -90,7 +90,7 @@ Pokémon Polished Crystal would never have been finished without the help of man
 * mauvesea for the sideways stairs, horizontal bridge tiles, and shading on the coastal tetrapods.
 * ShadowOne333 for Hitmonchan's and Gengar's front sprite and animations, and back sprites of Hitmonchan, Gengar, Suicune, and Alolan Grimer.
 * ShadowOne333 and mauvesea for Annihilape's and Alolan Sandslash's front and back sprites.
-* FrenchOrange for Ruins of Alph tiles, Boarder's and surfing Pikachu's overworld sprites, elements of Firebreather's overworld sprite, and female Officer sprite tweaks.
+* FrenchOrange for Ruins of Alph tiles, the Boarder and surfing Pikachu overworld sprites, tweaks to the female Officer sprite, and the Firebreather overworld sprite in combination with Pokémon Prism's design.
 * spritershawn for sprites of Red, Blue, and Green.
 * isamuakai01 for sprites of Steven and Cynthia.
 * Maddalena for sprites of Imakuni and the Ghost.
@@ -100,7 +100,7 @@ Pokémon Polished Crystal would never have been finished without the help of man
 * Cesare_CBass for the Pokegear icon.
 * EeveeEe1999 for 8th gen menu icons and Lickilicky and Galarian Slowking animations.
 * trainerlass for sprites of Galarian Slowpoke and Slowbro, and Crys's back sprite.
-* Luna for sprites and tiles, including Johto's Pokémon Center and Poké Mart roofs and the cable car station graphics adapted from RSE.
+* Luna for sprites and tiles, including Johto's Pokémon Center and Poké Mart roofs and most of the cable car station graphics adapted from RSE.
 * Sage Deoxys for sprites of Dudunsparce and Galarian Mr. Mime.
 * Egg3ggEgg for sprites of Wyrdeer and Kleavor.
 * SteppoBlazer for Flying and Surfing Pikachu's mini icons.
@@ -137,7 +137,7 @@ Pokémon Polished Crystal would never have been finished without the help of man
 * Hello for correcting composers in the music player.
 * Salamandar for Battle Tower sets.
 * Drayano and AphexCubed for many non-Faithful adjusted base stat distributions.
-* CensoredHarp and Bit for initiating and developing the late-game trainer team rebalance, and NickF56 for implementing and refining it (PR #1300) and adding Bloodmoon Ursaluna battle facility sets.
+* CensoredHarp for starting the late-game trainer rebalance, Bit for most of the team changes, and NickF56 for refining and submitting them in PR #1300 and adding Bloodmoon Ursaluna sets to the Battle Tower and Battle Factory.
 * Rev3lation (KohKaiSern) for the FAQ and Windows build instructions, encounter data and sign corrections, Galarian Weezing's Hyper Beam compatibility, and Professor Elm's Pokérus explanation.
 * ricccec for moving the Pokémon Journal about Cynthia to Goldenrod Museum.
 * Rik Smeets (rik-smeets) for correcting the Ilex Forest Trainer Tips text.
