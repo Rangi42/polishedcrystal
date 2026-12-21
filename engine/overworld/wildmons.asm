@@ -156,7 +156,6 @@ TryWildEncounter::
 	call GetMapEncounterRate
 	call ApplyMusicEffectOnEncounterRate
 	call ApplyCleanseTagEffectOnEncounterRate
-	call SetBattlerLevel
 	call ApplyAbilityEffectsOnEncounterMon
 	call Random
 	cp b
@@ -452,12 +451,18 @@ CheckRepelEffect::
 	ret
 
 ApplyAbilityEffectsOnEncounterMon:
-; Consider making the abilities more useful in non-faithful
+; Keep the encounter rate in b for the handler to modify.
 	call GetLeadAbility
 	and a
 	ret z
+	push bc
 	ld hl, .AbilityEffects
-	jmp BattleJumptable
+	ld de, 3
+	call IsInArray
+	pop bc
+	ret nc
+	inc hl
+	jmp IndirectHL
 
 .AbilityEffects:
 	dbw ARENA_TRAP,    .ArenaTrap
@@ -477,7 +482,7 @@ ApplyAbilityEffectsOnEncounterMon:
 	dbw STENCH,        .Stench
 	dbw VITAL_SPIRIT,  .VitalSpirit
 	dbw WHITE_SMOKE,   .WhiteSmoke
-	dbw -1, -1
+	db -1
 
 .ArenaTrap:
 .Illuminate:
@@ -488,17 +493,24 @@ ApplyAbilityEffectsOnEncounterMon:
 	ld b, $ff
 	ret
 
+.Intimidate:
+.KeenEye:
+; Halve encounter rate if enemy is 5+ levels below leading nonfainted mon
+	call SetBattlerLevel
+	ld a, [wCurPartyLevel]
+	add 5 - 1
+	cp c
+	ret nc
+	; fallthrough
 .Infiltrator:
 .QuickFeet:
 .Stench:
 .WhiteSmoke:
-.halve_encounter_rate
-	srl b
-.avoid_rate_underflow
+; Keep a minimum rate of 1 without enabling encounters at 0.
 	ld a, b
-	and a
-	ret nz
-	ld b, 1
+	cp 2
+	ret c
+	srl b
 	ret
 
 .Hustle:
@@ -509,30 +521,26 @@ ApplyAbilityEffectsOnEncounterMon:
 	call Random
 	add a
 	ret c
-	ld a, c
+	ld a, [wBattleType]
+	cp BATTLETYPE_ROAMING
+	ret z
+	ld hl, wCurPartyLevel
+	ld a, [hl]
 	rrca
 	rrca
 	inc a ; round x.5+ up
 	rrca
 	and %11111
-	jr nz, .increased
+	jr nz, .got_increment
 	inc a
-.increased
-	cp MAX_LEVEL
-	jr c, .got_increment
-	ld a, MAX_LEVEL
 .got_increment
-	ld c, a
+	add [hl]
+	cp MAX_LEVEL
+	jr c, .store_level
+	ld a, MAX_LEVEL
+.store_level
+	ld [hl], a
 	ret
-
-.Intimidate:
-.KeenEye:
-; Halve encounter rate if enemy is 5+ levels below leading nonfainted mon
-	ld a, [wCurPartyLevel]
-	add 5
-	cp c
-	ret nc
-	jr .halve_encounter_rate
 
 .FlashFire:
 	push bc
