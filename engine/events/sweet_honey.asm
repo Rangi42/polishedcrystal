@@ -13,9 +13,8 @@ _SweetHoney:
 	farcall ChooseWildEncounter
 	jr nz, .no_battle
 
-	; This might do useless things due to improperly filled level data.
-	; This is harmless, because we only run this to deal with Magnet Pull,
-	; Static, etc.
+	; Only type attraction matters here. Honey guarantees the encounter
+	; and sets the level below.
 	farcall ApplyAbilityEffectsOnEncounterMon
 
 	; Force the mon to be the same level as the lead, not necessarily the one
