@@ -40,61 +40,62 @@ ENDM
 	ow_npc_pal_const ORANGE            ; 09
 	ow_npc_pal_const AZURE             ; 0a
 	ow_npc_pal_const WHITE             ; 0b
-	ow_npc_pal_const BLACK             ; 0c
-	ow_npc_pal_const TAN               ; 0d (necessary for mon pal nybbles)
-	ow_npc_pal_const DARK_RED          ; 0e
-	ow_npc_pal_const DARK_BLUE         ; 0f
-	ow_npc_pal_const DARK_GREEN        ; 10
-	ow_npc_pal_const DARK_PURPLE       ; 11
-	ow_npc_pal_const ENV_RED           ; 12 (for item balls)
-	ow_npc_pal_const ENV_BLUE          ; 13 (for decoration balls)
-	ow_npc_pal_const ENV_GREEN         ; 14 (for key item balls)
-	ow_npc_pal_const ENV_YELLOW        ; 15 (for tm/hm balls)
-	ow_npc_pal_const ENV_WHITE         ; 16
-	ow_npc_pal_const SAILBOAT          ; 17
-	ow_npc_pal_const RAIN              ; 18
-	ow_npc_pal_const SAND              ; 19
-	ow_npc_pal_const LEAF_GREEN        ; 1a (for Fly leaves, since COPY_BG_GREEN may be swapped)
-	ow_npc_pal_const FARAWAY_ROCK      ; 1b
+	ow_npc_pal_const LITEGRAY          ; 0c
+	ow_npc_pal_const BLACK             ; 0d
+	ow_npc_pal_const TAN               ; 0e (necessary for mon pal nybbles)
+	ow_npc_pal_const DARK_RED          ; 0f
+	ow_npc_pal_const DARK_BLUE         ; 10
+	ow_npc_pal_const DARK_GREEN        ; 11
+	ow_npc_pal_const DARK_PURPLE       ; 12
+	ow_npc_pal_const ENV_RED           ; 13 (for item balls)
+	ow_npc_pal_const ENV_BLUE          ; 14 (for decoration balls)
+	ow_npc_pal_const ENV_GREEN         ; 15 (for key item balls)
+	ow_npc_pal_const ENV_YELLOW        ; 16 (for tm/hm balls)
+	ow_npc_pal_const ENV_WHITE         ; 17
+	ow_npc_pal_const SAILBOAT          ; 18
+	ow_npc_pal_const RAIN              ; 19
+	ow_npc_pal_const SAND              ; 1a
+	ow_npc_pal_const LEAF_GREEN        ; 1b (for Fly leaves, since COPY_BG_GREEN may be swapped)
+	ow_npc_pal_const FARAWAY_ROCK      ; 1c
 DEF NUM_OW_TIME_OF_DAY_PALS EQU const_value
 ; SingleObjectPals indexes (see gfx/overworld/npc_single_object.pal)
-	ow_npc_pal_const EMOTE_GRAY        ; 1c
-	ow_npc_pal_const EMOTE_BLACK       ; 1d
-	ow_npc_pal_const EMOTE_GREEN       ; 1e
-	ow_npc_pal_const EMOTE_PURPLE      ; 1f
-	ow_npc_pal_const EMOTE_RED         ; 20
-	ow_npc_pal_const EMOTE_ORANGE      ; 21
-	ow_npc_pal_const EMOTE_BLUE        ; 22
-	ow_npc_pal_const AQUA_RED          ; 23
-	ow_npc_pal_const AQUA_BLUE         ; 24
-	ow_npc_pal_const AQUA_BROWN        ; 25
-	ow_npc_pal_const AQUA_PURPLE       ; 26
-	ow_npc_pal_const ELECTRIC_FENCE    ; 27
-	ow_npc_pal_const LIGHTNING_CRYSTAL ; 28
-	ow_npc_pal_const ROCK_CRYSTAL      ; 29
-	ow_npc_pal_const N64               ; 2a
-	ow_npc_pal_const POKECOM_SIGN      ; 2b
-	ow_npc_pal_const RANGI             ; 2c
-	ow_npc_pal_const EMI               ; 2d
-	ow_npc_pal_const MOLTRES           ; 2e
-	ow_npc_pal_const DRILL             ; 2f
-	ow_npc_pal_const PEARL             ; 30
-	ow_npc_pal_const CAMPFIRE          ; 31
-	ow_npc_pal_const CABLE_CAR         ; 32
-	ow_npc_pal_const TINY_WINDOW       ; 33
+	ow_npc_pal_const EMOTE_GRAY        ; 1d
+	ow_npc_pal_const EMOTE_BLACK       ; 1e
+	ow_npc_pal_const EMOTE_GREEN       ; 1f
+	ow_npc_pal_const EMOTE_PURPLE      ; 20
+	ow_npc_pal_const EMOTE_RED         ; 21
+	ow_npc_pal_const EMOTE_ORANGE      ; 22
+	ow_npc_pal_const EMOTE_BLUE        ; 23
+	ow_npc_pal_const AQUA_RED          ; 24
+	ow_npc_pal_const AQUA_BLUE         ; 25
+	ow_npc_pal_const AQUA_BROWN        ; 26
+	ow_npc_pal_const AQUA_PURPLE       ; 27
+	ow_npc_pal_const ELECTRIC_FENCE    ; 28
+	ow_npc_pal_const LIGHTNING_CRYSTAL ; 29
+	ow_npc_pal_const ROCK_CRYSTAL      ; 2a
+	ow_npc_pal_const N64               ; 2b
+	ow_npc_pal_const POKECOM_SIGN      ; 2c
+	ow_npc_pal_const RANGI             ; 2d
+	ow_npc_pal_const EMI               ; 2e
+	ow_npc_pal_const MOLTRES           ; 2f
+	ow_npc_pal_const DRILL             ; 30
+	ow_npc_pal_const PEARL             ; 31
+	ow_npc_pal_const CAMPFIRE          ; 32
+	ow_npc_pal_const CABLE_CAR         ; 33
+	ow_npc_pal_const TINY_WINDOW       ; 34
 DEF NUM_OW_INDIVIDUAL_PALS EQU const_value - NUM_OW_TIME_OF_DAY_PALS
 DEF FIRST_COPY_BG_PAL EQU const_value
-	ow_npc_pal_const COPY_BG_GRAY      ; 34
-	ow_npc_pal_const COPY_BG_RED       ; 35
-	ow_npc_pal_const COPY_BG_GREEN     ; 36
-	ow_npc_pal_const COPY_BG_WATER     ; 37
-	ow_npc_pal_const COPY_BG_YELLOW    ; 38
-	ow_npc_pal_const COPY_BG_BROWN     ; 39
-	ow_npc_pal_const COPY_BG_ROOF      ; 3a
-	ow_npc_pal_const COPY_BG_TEXT      ; 3b
+	ow_npc_pal_const COPY_BG_GRAY      ; 35
+	ow_npc_pal_const COPY_BG_RED       ; 36
+	ow_npc_pal_const COPY_BG_GREEN     ; 37
+	ow_npc_pal_const COPY_BG_WATER     ; 38
+	ow_npc_pal_const COPY_BG_YELLOW    ; 39
+	ow_npc_pal_const COPY_BG_BROWN     ; 3a
+	ow_npc_pal_const COPY_BG_ROOF      ; 3b
+	ow_npc_pal_const COPY_BG_TEXT      ; 3c
 DEF FIRST_COPY_SPECIAL_BG_PAL EQU const_value
-	ow_npc_pal_const COPY_BG_WHITE     ; 3c
-	ow_npc_pal_const COPY_BG_GRASS     ; 3d
+	ow_npc_pal_const COPY_BG_WHITE     ; 3d
+	ow_npc_pal_const COPY_BG_GRASS     ; 3e
 DEF NUM_OW_BG_COPY_PALS EQU const_value - NUM_OW_INDIVIDUAL_PALS
 DEF NUM_OW_PALS EQU const_value
 
@@ -113,20 +114,21 @@ MACRO ow_mon_pal_const
 ENDM
 
 	const_def (PAL_OW_TAN << 4)
-	ow_mon_pal_const RED
-	ow_mon_pal_const BLUE
-	ow_mon_pal_const GREEN
-	ow_mon_pal_const PURPLE
-	ow_mon_pal_const BROWN
-	ow_mon_pal_const GRAY
-	ow_mon_pal_const PINK
-	ow_mon_pal_const TEAL
-	ow_mon_pal_const YELLOW
-	ow_mon_pal_const ORANGE
-	ow_mon_pal_const AZURE
-	ow_mon_pal_const WHITE
-	ow_mon_pal_const BLACK
-	ow_mon_pal_const TAN
+	ow_mon_pal_const RED      ; 0
+	ow_mon_pal_const BLUE     ; 1
+	ow_mon_pal_const GREEN    ; 2
+	ow_mon_pal_const PURPLE   ; 3
+	ow_mon_pal_const BROWN    ; 4
+	ow_mon_pal_const GRAY     ; 5
+	ow_mon_pal_const PINK     ; 6
+	ow_mon_pal_const TEAL     ; 7
+	ow_mon_pal_const YELLOW   ; 8
+	ow_mon_pal_const ORANGE   ; 9
+	ow_mon_pal_const AZURE    ; a
+	ow_mon_pal_const WHITE    ; b
+	ow_mon_pal_const LITEGRAY ; c
+	ow_mon_pal_const BLACK    ; d
+	ow_mon_pal_const TAN      ; e
 DEF NUM_OW_MON_PALS EQU const_value & $0f
 assert NUM_OW_MON_PALS <= 16
 
