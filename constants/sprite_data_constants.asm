@@ -109,8 +109,7 @@ MACRO ow_mon_pal_const
 	DEF _const_value_low = const_value & $0f
 	DEF _NYB_PAL_MON_{_const_value_low} EQUS "\1"
 	const _PAL_MON_UNENCODED_\1
-	DEF PAL_MON_\1 EQU _PAL_MON_UNENCODED_\1 + 1
-	assert (_PAL_MON_UNENCODED_\1 & $0f) == PAL_OW_\1
+	assert _PAL_MON_UNENCODED_\1 & $0f == PAL_OW_\1
 ENDM
 
 	const_def (PAL_OW_TAN << 4)
@@ -129,7 +128,7 @@ ENDM
 	ow_mon_pal_const LITEGRAY ; c
 	ow_mon_pal_const BLACK    ; d
 	ow_mon_pal_const TAN      ; e
-DEF NUM_OW_MON_PALS EQU const_value & $0f
+DEF NUM_OW_MON_PALS EQU const_value - (PAL_OW_TAN << 4)
 assert NUM_OW_MON_PALS <= 16
 
 for i, NUM_OW_MON_PALS - 1
@@ -140,5 +139,3 @@ for i, NUM_OW_MON_PALS - 1
 		DEF PAL_MON_{{nyb_2}}_{{nyb_1}} EQU ((j << 4) | i) + 1
 	endr
 endr
-
-PURGE PAL_OW_YELLOW, PAL_OW_WHITE
