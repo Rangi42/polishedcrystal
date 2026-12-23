@@ -1070,6 +1070,9 @@ Script_appear:
 	; fallthrough
 
 ApplyEventActionAppearDisappear:
+; The player has no event flag. Older saves can have stale map object data.
+	and a ; cp PLAYER
+	ret z
 	push bc
 	call GetMapObject
 	ld hl, MAPOBJECT_EVENT_FLAG
