@@ -66,25 +66,18 @@ StartMap:
 EnterMap:
 	call SetUpFiveStepWildEncounterCooldown
 	farcall RunMapSetupScript
+	call DisableEvents
+
 	ldh a, [hMapEntryMethod]
 	cp MAPSETUP_CONNECTION
-	jr nz, .not_connection
-	; If only VBlank2 ran during the connection, hJoypadDown is stale.
-	; Don't let VBlank interrupt the read of rJOYP.
-	di
-	call Joypad
-	ei
-	call EnableEvents
-	jr .done
+	call z, EnableEvents
 
-.not_connection
+	ldh a, [hMapEntryMethod]
 	cp MAPSETUP_RELOADMAP
-	jr nz, .disable_events
+	jr nz, .dontresetpoison
 	xor a
 	ld [wPoisonStepCount], a
-.disable_events
-	call DisableEvents
-.done
+.dontresetpoison
 
 	xor a ; end map entry
 	ldh [hMapEntryMethod], a
