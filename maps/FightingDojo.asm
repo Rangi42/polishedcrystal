@@ -280,14 +280,15 @@ MACRO rematch_script
 	end
 ENDM
 
+; Use the sprites chosen on entry, even if the weekday changed since then.
 FightingDojoRematch1Script:
-	readvar VAR_WEEKDAY
-	ifequalfwd MONDAY, .Falkner
-	ifequalfwd TUESDAY, .Pryce
-	ifequalfwd WEDNESDAY, .Brock
-	ifequalfwd THURSDAY, .Bugsy
-	ifequalfwd FRIDAY, .Surge
-	ifequalfwd SATURDAY, .Whitney
+	readmem wVariableSprites + FIGHTINGDOJO_REMATCH_VARSPRITE_1 - SPRITE_VARS
+	ifequalfwd SPRITE_FALKNER, .Falkner
+	ifequalfwd SPRITE_PRYCE, .Pryce
+	ifequalfwd SPRITE_BROCK, .Brock
+	ifequalfwd SPRITE_BUGSY, .Bugsy
+	ifequalfwd SPRITE_SURGE, .Surge
+	ifequalfwd SPRITE_WHITNEY, .Whitney
 
 .Jasmine
 	rematch_script Jasmine, JASMINE, 1
@@ -311,13 +312,13 @@ FightingDojoRematch1Script:
 	rematch_script Whitney, WHITNEY, 1
 
 FightingDojoRematch2Script:
-	readvar VAR_WEEKDAY
-	ifequalfwd MONDAY, .Janine
-	ifequalfwd TUESDAY, .Blaine
-	ifequalfwd WEDNESDAY, .Misty
-	ifequalfwd THURSDAY, .Morty
-	ifequalfwd FRIDAY, .Clair
-	ifequalfwd SATURDAY, .Chuck
+	readmem wVariableSprites + FIGHTINGDOJO_REMATCH_VARSPRITE_2 - SPRITE_VARS
+	ifequalfwd SPRITE_JANINE, .Janine
+	ifequalfwd SPRITE_BLAINE, .Blaine
+	ifequalfwd SPRITE_MISTY, .Misty
+	ifequalfwd SPRITE_MORTY, .Morty
+	ifequalfwd SPRITE_CLAIR, .Clair
+	ifequalfwd SPRITE_CHUCK, .Chuck
 
 .Erika
 	rematch_script Erika, ERIKA, 2
@@ -341,13 +342,13 @@ FightingDojoRematch2Script:
 	rematch_script Chuck, CHUCK, 2
 
 FightingDojoRematch3Script:
-	readvar VAR_WEEKDAY
-	ifequalfwd MONDAY, .Walker
-	ifequalfwd TUESDAY, .Lorelei
-	ifequalfwd WEDNESDAY, .Blue
-	ifequalfwd THURSDAY, .Palmer
-	ifequalfwd FRIDAY, .Yellow
-	ifequalfwd SATURDAY, .Agatha
+	readmem wVariableSprites + FIGHTINGDOJO_REMATCH_VARSPRITE_3 - SPRITE_VARS
+	ifequalfwd SPRITE_WALKER, .Walker
+	ifequalfwd SPRITE_LORELEI, .Lorelei
+	ifequalfwd SPRITE_BLUE, .Blue
+	ifequalfwd SPRITE_PALMER, .Palmer
+	ifequalfwd SPRITE_YELLOW, .Yellow
+	ifequalfwd SPRITE_AGATHA, .Agatha
 
 .Sabrina
 	rematch_script Sabrina, SABRINA, 3
