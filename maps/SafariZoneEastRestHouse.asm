@@ -16,10 +16,10 @@ SafariZoneEastRestHouse_MapScriptHeader:
 	bg_event  7,  1, BGEVENT_READ, PokemonJournalKogaScript
 
 	def_object_events
-	pokemon_event  3,  1, NIDORINA, SPRITEMOVEDATA_POKEMON, -1, PAL_MON_TEAL, SafariZoneEastRestHouseNidorinaText, -1
-	pokemon_event  2,  2, NIDORINO, SPRITEMOVEDATA_POKEMON, -1, PAL_MON_PURPLE, SafariZoneEastRestHouseNidorinoText, -1
-	pokemon_event  2,  4, NIDORAN_F, SPRITEMOVEDATA_POKEMON, -1, PAL_MON_TEAL, SafariZoneEastRestHouseNidoranFText, -1
-	pokemon_event  5,  5, NIDORAN_M, SPRITEMOVEDATA_POKEMON, -1, PAL_MON_PURPLE, SafariZoneEastRestHouseNidoranMText, -1
+	pokemon_event  3,  1, NIDORINA, SPRITEMOVEDATA_POKEMON, -1, PAL_MON_WHITE_AZURE, SafariZoneEastRestHouseNidorinaText, -1
+	pokemon_event  2,  2, NIDORINO, SPRITEMOVEDATA_POKEMON, -1, PAL_MON_WHITE_PURPLE, SafariZoneEastRestHouseNidorinoText, -1
+	pokemon_event  2,  4, NIDORAN_F, SPRITEMOVEDATA_POKEMON, -1, PAL_MON_WHITE_AZURE, SafariZoneEastRestHouseNidoranFText, -1
+	pokemon_event  5,  5, NIDORAN_M, SPRITEMOVEDATA_POKEMON, -1, PAL_MON_WHITE_PURPLE, SafariZoneEastRestHouseNidoranMText, -1
 
 SafariZoneEastRestHouseNidorinaText:
 	text "Nidorina: Gyaan!"

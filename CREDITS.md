@@ -31,7 +31,7 @@ Pokémon Polished Crystal would never have been finished without the help of man
 * vulcandth for implementing weather effects in the overworld, to include rain, lightning, snow, and sandstorm.
 * vulcandth for implementing the dynamic palettes for objects in the overworld.
 * vulcandth for adding compatibility to build the virtual console patches.
-* vulcandth for expanded weather and lighting, overworld performance improvements, nickname options, fishing retries, dialog compression, and map reloading after save upgrades. Fixes include Low Kick's zero-weight hang and power thresholds, link trades, Mail, battle facility records, and other battle, menu, and event issues.
+* vulcandth for expanded weather and lighting, overworld performance improvements, nickname options, fishing retries, dialog compression, and map reloading after save upgrades. Fixes include Low Kick's zero-weight hang and power thresholds, wild encounter abilities, link trades, Mail, battle facility records, and other battle, menu, and event issues.
 * VermilionCosmos for various bug fixes and improvements (including PC cursor adjustments, the TownMap_InitFlyPossible fix, making Throat Spray work for non-damaging moves, and palette fixes after swapping Pokémon).
 * Emi for the revamped summary screen.
 * Emi for data and macro migrations (Evos/Attacks) and related improvements.
@@ -86,7 +86,7 @@ Pokémon Polished Crystal would never have been finished without the help of man
 * Avoman for Galarian Slowpoke's sprites and Crys's back sprite.
 * octorox for Galarian Rapidash and Galarian Slowking's backpics.
 * Cure for front sprites of Ursaluna, Hisuian Growlithe, and Hisuian Arcanine.
-* mauvesea for sprites and animations including Hisuian Arcanine, Hisuian Growlithe (animation and back sprite), Alolan Raticate (back), Alolan Rattata (back), Alolan Sandshrew (front, back, animation), Paldean Wooper (back), the Pokédex icon and overworld sprite, Crys's fishing sprites and DJ Mary's overworld sprite.
+* mauvesea for sprites and animations including Leafeon (back), Hisuian Arcanine, Hisuian Growlithe (animation and back sprite), Alolan Raticate (back), Alolan Rattata (back), Alolan Sandshrew (front, back, animation), Galarian Slowbro (back), Paldean Wooper (back), the Pokédex icon and overworld sprite, Crys's fishing sprites and DJ Mary's overworld sprite.
 * mauvesea for the sideways stairs, horizontal bridge tiles, and shading on the coastal tetrapods.
 * ShadowOne333 for Hitmonchan's and Gengar's front sprite and animations, and back sprites of Hitmonchan, Gengar, Suicune, and Alolan Grimer.
 * ShadowOne333 and mauvesea for Annihilape's and Alolan Sandslash's front and back sprites.

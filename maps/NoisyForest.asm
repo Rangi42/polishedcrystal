@@ -20,7 +20,7 @@ NoisyForest_MapScriptHeader:
 
 	def_object_events
 	object_event 19, 36, SPRITE_AROMA_LADY, SPRITEMOVEDATA_STANDING_RIGHT, 0, 0, -1, PAL_NPC_GREEN, OBJECTTYPE_SCRIPT, 0, ObjectEvent, EVENT_TOLD_ABOUT_PIKABLU
-	object_event 24, 31, SPRITE_MON_ICON, SPRITEMOVEDATA_POKEMON, 0, MARILL, -1, PAL_MON_BLUE, OBJECTTYPE_SCRIPT, NO_FORM, NoisyForestPikabluScript, EVENT_NOISY_FOREST_PIKABLU
+	object_event 24, 31, SPRITE_MON_ICON, SPRITEMOVEDATA_POKEMON, 0, MARILL, -1, PAL_MON_WHITE_BLUE, OBJECTTYPE_SCRIPT, NO_FORM, NoisyForestPikabluScript, EVENT_NOISY_FOREST_PIKABLU
 	object_event 10, 15, SPRITE_BIRD_KEEPER, SPRITEMOVEDATA_STANDING_RIGHT, 0, 0, -1, 0, OBJECTTYPE_GENERICTRAINER, 4, GenericTrainerBird_keeperTrent, -1
 	object_event 20,  4, SPRITE_BUG_MANIAC, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, 0, OBJECTTYPE_GENERICTRAINER, 3, GenericTrainerBug_maniacPierre, -1
 	object_event  4, 27, SPRITE_BUG_MANIAC, SPRITEMOVEDATA_STANDING_RIGHT, 0, 0, -1, 0, OBJECTTYPE_GENERICTRAINER, 1, GenericTrainerBug_maniacDylan, -1
@@ -203,14 +203,18 @@ NoisyForestPikabluScript:
 	done
 
 .OwnerText1:
-	text "You found my"
-	line "Pikablu!"
-	cont "Thank you!"
+	text "My little Pikablu"
+	line "is safe!"
+	cont "Thank goodness!"
+
+	para "I can't thank you"
+	line "enough."
 	done
 
 .OwnerText2:
-	text "Let me give you a"
-	line "little something."
+	text "I'm so grateful…"
+	line "Please, let me"
+	cont "give you this."
 	done
 
 .OwnerText3:
@@ -221,8 +225,8 @@ NoisyForestPikabluScript:
 	para "Doesn't it look"
 	line "strange?"
 
-	para "Bye, and thanks"
-	line "again!"
+	para "Bye, and take"
+	line "care!"
 	done
 
 .OwnerText4:

@@ -18,7 +18,7 @@ EcruteakShrineOutside_MapScriptHeader:
 
 	def_object_events
 	object_event  8,  6, SPRITE_SCHOOLGIRL, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, 0, OBJECTTYPE_COMMAND, jumptextfaceplayer, EcruteakShrineOutsideTwinText, -1
-	pokemon_event  9,  6, HOOTHOOT, SPRITEMOVEDATA_POKEMON, -1, PAL_MON_BROWN, EcruteakShrineOutsideHoothootText, -1
+	pokemon_event  9,  6, HOOTHOOT, SPRITEMOVEDATA_POKEMON, -1, PAL_MON_WHITE_BROWN, EcruteakShrineOutsideHoothootText, -1
 	object_event  2, 12, SPRITE_SAGE, SPRITEMOVEDATA_WALK_LEFT_RIGHT, 0, 1, -1, 0, OBJECTTYPE_COMMAND, jumptextfaceplayer, EcruteakShrineOutsideSageText, -1
 	object_event  4, 14, SPRITE_CAMPFIRE, SPRITEMOVEDATA_ARCH_TREE_LEFT, 0, 0, -1, PAL_NPC_COPY_BG_GREEN, OBJECTTYPE_COMMAND, end, NULL, -1
 	object_event  7, 14, SPRITE_CAMPFIRE, SPRITEMOVEDATA_ARCH_TREE_RIGHT, 0, 0, -1, PAL_NPC_COPY_BG_GREEN, OBJECTTYPE_COMMAND, end, NULL, -1

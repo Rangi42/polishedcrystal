@@ -56,7 +56,7 @@ Changes since v3.2.3 include a fourth player character, a cable car to Mt. Moon 
 - Keep your speed when biking over ledges. Walk behind Celadon University's clock tower and more of Kanto's sloped roofs.
 - Move the Pokémon Journal featuring Karen to Viridian City's Trainer House and Cynthia's issue to Goldenrod Museum 2F. All the upstairs bookshelves in Pewter Museum now feature Steven.
 - Move Lass Rose to the northern part of Route 35 Coast and Kimono Girl Mina inside the Dragon Shrine. Raise Rich Boy Gerald's team by ten levels at the Celadon Hotel.
-- Give Pikablu's trainer in Noisy Forest a new look based on Wilhomena.
+- Update Pikablu's trainer in Noisy Forest with a new look and dialogue inspired by Wilhomena.
 - Give the Safari Zone's Secret House a layout based on an unused Gen I map. Restore the Celadon Dept. Store rooftop square and add a second Cut tree in Celadon City.
 - Redesign the Ruins of Alph and Sinjoh Ruins, Mt. Silver and Navel Rock peaks, Hidden Grottoes, Team Rocket's hideouts, Silph Co., the Trainer House, and the Battle Factory. Bring Faraway Island closer to its Emerald layout.
 - Bring the moving platforms in Azalea Gym, the waterfall in Cianwood Gym, and the switch puzzle in Goldenrod Underground closer to their HeartGold and SoulSilver versions.
@@ -65,12 +65,13 @@ Changes since v3.2.3 include a fourth player character, a cable car to Mt. Moon 
 
 #### Graphics and sound
 
-- Refresh towns, routes, caves, buildings, and Gym interiors across both regions. Look for cobblestones in Violet City, brick paths in Ecruteak, flags and a café awning in Olivine, and snow at the Ice Path entrances.
+- Refresh towns, routes, caves, buildings, and Gym interiors across both regions. Look for cobblestones in Violet City, brick paths in Ecruteak, flags and a café awning in Olivine, and snow at the Ice Path entrances. Restore a missing shoreline tile in Kanto.
 - Add a glow to lamps, cave entrances, aquarium tanks, lava, Game Corner signs, some glass doors, and Cycling Road streetlights. Olivine Lighthouse lights up in the evening.
 - Animate water, waterfalls, buoys, fires, turbines, and signs. Some item balls now float on water. Walking and biking leave tracks in shallow coastal sand.
 - The turbines in Team Rocket's Mahogany hideout visibly shut down after you deal with the Electrode.
 - Improve overworld performance, sprite visibility, and palette transitions, including weather and lighting effects.
-- Refresh Pokémon front and back sprites, animations, shiny colors, party icons, and overworld sprites. Ho-Oh and Lugia have larger overworld sprites, and Orange Islands Arbok has a distinct hood pattern.
+- Refresh Pokémon sprites, animations, and shiny colors. Leafeon and Galarian Slowbro have new back sprites, Ho-Oh and Lugia have larger overworld sprites, and Orange Islands Arbok has a distinct hood pattern.
+- Update party icon colors across species and regional forms. Give the Slowpokes missing their tails their own overworld palette.
 - Add running poses for the player and more varied trainer and NPC palettes.
 - Refresh the title screen with hovering Unown and a more detailed crystal. The version number now ends in "F" for Faithful and "dbg" for debug builds.
 - Add a spotlight to evolution animations.
@@ -159,6 +160,8 @@ Changes since v3.2.3 include a fourth player character, a cable car to Mt. Moon 
 
 #### Events and exploration
 
+- Apply the lead Pokémon's Ability to wild encounter rates. For example, No Guard doubles the rate and Infiltrator halves it. Intimidate and Keen Eye halve it when the wild Pokémon is at least five levels below the lead.
+- Give Hustle, Pressure, and Vital Spirit a 50% chance to raise a wild Pokémon's level by about one eighth, with a minimum increase of one and a cap of level 100. Roaming Pokémon keep their level.
 - Keep Eusine's farewell at Bell Tower from repeating when Ho-Oh returns. His grandfather gives you the Abra Doll after the farewell.
 - Stop Professor Elm from saying you forgot Togepi after you show him Togepi or one of its evolutions.
 - Fix Copycat's Lost Item quest and Valerie's fairy tale book. The Route 32 guard now recognizes when Togepi has already hatched.

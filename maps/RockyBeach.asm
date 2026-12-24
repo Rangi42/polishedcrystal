@@ -185,16 +185,23 @@ RockyBeachWilhomenaScript:
 .Text1
 	text "Oh, no. Oh, no…"
 
-	para "My poor Pikablu"
-	line "is missing."
+	para "My poor little"
+	line "Pikablu is miss-"
+	cont "ing."
 
 	para "No… It couldn't"
 	line "have gone into"
 	cont "Noisy Forest."
 
-	para "I'll never find"
-	line "it in the trees…"
+	para "It could wander"
+	line "around for weeks"
+
+	para "and never find its"
+	line "way home…"
 
 	para "Oh, what should I"
 	line "do…?"
+
+	para "Sob… Sob…"
+	line "Waaaaah!"
 	done
