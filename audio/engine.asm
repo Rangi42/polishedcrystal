@@ -581,6 +581,7 @@ LoadNote:
 	add hl, bc
 	bit SOUND_PITCH_SLIDE, [hl]
 	ret z
+	res SOUND_PITCH_SLIDE_DIR, [hl] ; assume decreasing
 	; get note duration
 	ld hl, wChannel1NoteDuration - wChannel1
 	add hl, bc
@@ -603,60 +604,26 @@ LoadNote:
 	ld a, [hli]
 	ld d, [hl]
 	ld e, a
-	; get direction of pitch wheel
+	; Subtract the target frequency, carrying the borrow into the high byte.
 	ld hl, wChannel1PitchWheelTarget - wChannel1
 	add hl, bc
 	ld a, e
 	sub [hl]
 	ld e, a
-	sbc a
-	add d
+	inc hl
+	ld a, d
+	sbc [hl]
 	ld d, a
-	ld hl, wChannel1PitchWheelTarget + 1 - wChannel1
-	add hl, bc
-	sub [hl]
-	jr nc, .greater_than
+	jr nc, .resume
+	; For an increasing slide, negate de to get the distance to the target.
 	ld hl, wChannel1Flags2 - wChannel1
 	add hl, bc
 	set SOUND_PITCH_SLIDE_DIR, [hl]
-	; get frequency
-	ld hl, wChannel1Frequency - wChannel1
-	add hl, bc
-	ld a, [hli]
-	ld d, [hl]
-	ld e, a
-	ld hl, wChannel1PitchWheelTarget - wChannel1
-	add hl, bc
-	ld a, [hli]
+	xor a
 	sub e
 	ld e, a
 	sbc a
-	add d
-	ld d, a
-	ld a, [hl]
 	sub d
-	ld d, a
-	jr .resume
-
-.greater_than
-	ld hl, wChannel1Flags2 - wChannel1
-	add hl, bc
-	res SOUND_PITCH_SLIDE_DIR, [hl]
-	; get frequency
-	ld hl, wChannel1Frequency - wChannel1
-	add hl, bc
-	ld a, [hli]
-	ld d, [hl]
-	; get distance from pitch wheel target
-	ld hl, wChannel1PitchWheelTarget - wChannel1
-	add hl, bc
-	sub [hl]
-	ld e, a
-	sbc a
-	add d
-	ld d, a
-	inc hl
-	sub [hl]
 	ld d, a
 .resume
 	; de = x * [wCurNoteDuration] + y
