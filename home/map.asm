@@ -1413,12 +1413,13 @@ GetBlockLocation::
 	add 6
 	ld c, a
 	ld b, 0
-	ld hl, wOverworldMapBlocks + 1
-	add hl, bc
+	; Coordinates include 4 tiles of padding, but the buffer has 6.
+	; Add the difference before halving so -5 and -6 use the outermost block.
+	ld hl, wOverworldMapBlocks
 	ld a, e
+	add 2
 	srl a
 	jr z, .nope
-	and a
 .loop
 	srl a
 	jr nc, .ok
@@ -1432,6 +1433,8 @@ GetBlockLocation::
 
 .nope
 	ld c, d
+	inc c
+	inc c
 	srl c
 	ld b, 0
 	add hl, bc

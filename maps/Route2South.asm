@@ -19,6 +19,8 @@ Route2South_MapScriptHeader:
 	cuttree_event 15, 16, EVENT_ROUTE_2_CUT_TREE_3
 	cuttree_event 16, 24, EVENT_ROUTE_2_CUT_TREE_4
 	cuttree_event 16, 30, EVENT_ROUTE_2_CUT_TREE_5
+	object_event 12, 41, SPRITE_GRAMPS, SPRITEMOVEDATA_WANDER, 2, 2, -1, 0, OBJECTTYPE_SCRIPT, 0, ObjectEvent, -1
+	cuttree_event  8, 40, EVENT_VIRIDIAN_CITY_CUT_TREE_1
 
 GenericTrainerBug_maniacRob:
 	generictrainer BUG_MANIAC, ROB, EVENT_BEAT_BUG_MANIAC_ROB, Bug_maniacRobSeenText, Bug_maniacRobBeatenText
