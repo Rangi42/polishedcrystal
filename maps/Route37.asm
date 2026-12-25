@@ -22,6 +22,7 @@ Route37_MapScriptHeader:
 	fruittree_event 13,  5, FRUITTREE_ROUTE_37_1, RED_APRICORN, PAL_NPC_RED
 	fruittree_event 16,  5, FRUITTREE_ROUTE_37_2, BLU_APRICORN, PAL_NPC_BLUE
 	fruittree_event 15,  7, FRUITTREE_ROUTE_37_3, BLK_APRICORN, PAL_NPC_BLACK
+	fruittree_event  1, 24, FRUITTREE_ROUTE_36, RAWST_BERRY, PAL_NPC_TEAL
 
 	object_const_def
 	const ROUTE37_SUNNY

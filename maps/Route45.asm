@@ -31,6 +31,7 @@ Route45_MapScriptHeader:
 	itemball_event  7, 24, ELIXIR, 1, EVENT_ROUTE_45_ELIXIR
 	itemball_event 15, 36, MAX_POTION, 1, EVENT_ROUTE_45_MAX_POTION
 	object_event  4, 74, SPRITE_CAMPER, SPRITEMOVEDATA_SPINRANDOM_SLOW, 0, 0, -1, 0, OBJECTTYPE_GENERICTRAINER, 2, GenericTrainerCamperQuentin, -1
+	object_event -5, 91, SPRITE_HIKER, SPRITEMOVEDATA_SPINCLOCKWISE, 0, 0, -1, 0, OBJECTTYPE_SCRIPT, 0, ObjectEvent, -1
 
 	object_const_def
 	const ROUTE45_DRAGON_TAMER

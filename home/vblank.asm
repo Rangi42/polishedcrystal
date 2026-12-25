@@ -200,13 +200,19 @@ VBlank0::
 	call Joypad
 	; fallthrough
 
-VBlank2::
 VBlankUpdateSound::
 ; sound only
 	ei
 	ld a, BANK(_UpdateSound)
 	rst Bankswitch
 	jmp _UpdateSound ; far-ok
+
+VBlank2::
+	; A map connection can finish without a normal VBlank to read the joypad.
+	ldh a, [hMapEntryMethod]
+	cp MAPSETUP_CONNECTION
+	call z, Joypad
+	jr VBlankUpdateSound
 
 VBlank6::
 ; palettes

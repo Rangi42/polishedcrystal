@@ -165,10 +165,14 @@ Changes since v3.2.3 include a fourth player character, a cable car to Mt. Moon 
 - Keep Eusine's farewell at Bell Tower from repeating when Ho-Oh returns. His grandfather gives you the Abra Doll after the farewell.
 - Stop Professor Elm from saying you forgot Togepi after you show him Togepi or one of its evolutions.
 - Fix Copycat's Lost Item quest and Valerie's fairy tale book. The Route 32 guard now recognizes when Togepi has already hatched.
+- In the Fighting Dojo, battle the trainer you see even if midnight passes while you're inside.
+- Keep trainers and other NPCs from jumping back to their starting tiles when you cross between connected maps. Show nearby objects, including the sleeping Snorlax, as you approach the boundary.
+- Prevent an extra step if you release the D-pad while crossing a map boundary.
 - Fix Strength boulders, Cut grass and Whirlpool tiles, shoreline and furniture collisions, Azalea Town in the rain, and the map connection between Routes 45 and 46.
 
-#### Menus and graphics
+#### Menus, graphics, and sound
 
+- Fix a crash that could occur while healing at a Pokémon Center after changing the pitch with GBC Sounds.
 - Fix a freeze when selecting a Fly destination and a crash when resetting the clock in the Trainer House basement.
 - Restore missing Pokédex search options for the Undiscovered Egg Group, pink Pokémon, and the insectoid body shape.
 - Restore the opponent's picture, substitute, or ghost after a forced switch opens the party menu.

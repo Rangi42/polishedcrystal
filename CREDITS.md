@@ -31,7 +31,7 @@ Pokémon Polished Crystal would never have been finished without the help of man
 * vulcandth for implementing weather effects in the overworld, to include rain, lightning, snow, and sandstorm.
 * vulcandth for implementing the dynamic palettes for objects in the overworld.
 * vulcandth for adding compatibility to build the virtual console patches.
-* vulcandth for expanded weather and lighting, overworld performance improvements, nickname options, fishing retries, dialog compression, and map reloading after save upgrades. Fixes include Low Kick's zero-weight hang and power thresholds, wild encounter abilities, link trades, Mail, battle facility records, and other battle, menu, and event issues.
+* vulcandth for expanded weather and lighting, overworld performance improvements, nickname options, fishing retries, dialog compression, and map reloading after save upgrades. Fixes include Low Kick's zero-weight hang and power thresholds, wild encounter abilities, link trades, Mail, battle facility records, GBC Sounds pitch slides, Fighting Dojo rematches, and NPC movement across connected maps.
 * VermilionCosmos for various bug fixes and improvements (including PC cursor adjustments, the TownMap_InitFlyPossible fix, making Throat Spray work for non-damaging moves, and palette fixes after swapping Pokémon).
 * Emi for the revamped summary screen.
 * Emi for data and macro migrations (Evos/Attacks) and related improvements.
