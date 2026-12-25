@@ -62,10 +62,20 @@ BattleCommand_bounceback:
 	; Invert who went first
 	call InvertMoveUser
 
-	; Do the move
+	; Run the reflected move while the sides are still reversed.
 	call UpdateMoveData
 	call BattleCommand_lowersub
+	call CheckUserIsCharging
+	push af
 	call ResetTurn
+	call RunMoveEffects
+	; Let the original command loop read the same terminator.
+	call SetMoveScript
+
+	; The reflector may still have its own move to use this turn.
+	call GetUserChargingAddr
+	pop af
+	ld [hl], a
 
 	; Restore old data
 	call InvertMoveUser

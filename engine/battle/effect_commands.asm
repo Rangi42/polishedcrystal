@@ -126,12 +126,16 @@ DoMove:
 	; such as with items like Power Herb, or moves like Metronome.
 	; Otherwise, they would nest move execution, which caused problems.
 	call InitializeMove
-.ReadMoveEffectCommand:
-	call ReadMoveScriptByte
+	call RunMoveEffects
+	call CheckEndMoveEffects
+	call CheckThroatSpray
+	jmp CheckPowerHerb
 
-	; endturn_command (-2) is used to terminate branches without ending the read cycle
+RunMoveEffects:
+; Return hl pointing at the endturn or endmove that stopped the script.
+	call ReadMoveScriptByte
 	cp endturn_command
-	jr nc, .endturn_herb
+	ret nc
 
 	; The rest of the commands (fd and below) are read from BattleCommandPointers
 	push bc
@@ -148,12 +152,7 @@ DoMove:
 
 	call _hl_
 
-	jr .ReadMoveEffectCommand
-
-.endturn_herb
-	call CheckEndMoveEffects
-	call CheckThroatSpray
-	jmp CheckPowerHerb
+	jr RunMoveEffects
 
 ReadMoveScriptByte:
 	ld hl, wBattleScriptBufferLoc
@@ -196,7 +195,8 @@ InitializeMove:
 	; Increase move usage counter if applicable
 	call IncreaseMetronomeCount
 	call GetMoveScript
-
+	; fallthrough
+SetMoveScript:
 	ld a, l
 	ld [wBattleScriptBufferLoc], a
 	ld a, h
@@ -629,18 +629,20 @@ ResetTurn:
 	ld a, 1
 _ResetTurn:
 	push af
-	ldh a, [hBattleTurn]
-	and a
-	ld hl, wPlayerCharging
-	jr z, .player
-	ld hl, wEnemyCharging
-
-.player
+	call GetUserChargingAddr
 	pop af
 	ld [hl], a
 	xor a
 	ld [wAlreadyDisobeyed], a
 	jmp InitializeMove
+
+GetUserChargingAddr:
+	ldh a, [hBattleTurn]
+	and a
+	ld hl, wPlayerCharging
+	ret z
+	ld hl, wEnemyCharging
+	ret
 
 MoveDisabled:
 	; Make sure any charged moves fail
@@ -6675,11 +6677,7 @@ BattleCommandJump:
 	; c = 2: skip to command after
 	inc hl
 .jump_done
-	ld a, l
-	ld [wBattleScriptBufferLoc], a
-	ld a, h
-	ld [wBattleScriptBufferLoc + 1], a
-	ret
+	jmp SetMoveScript
 
 GetMoveScript:
 	ld a, BATTLE_VARS_MOVE_EFFECT
