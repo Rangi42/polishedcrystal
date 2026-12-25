@@ -1447,7 +1447,8 @@ HarvestAbility:
 	call RegainItemByAbility
 
 	; For the player, update backup items. Even in trainer battles.
-	jmp SetBackupItem
+	call SetBackupItem
+	jr ActivateRegainedItem
 
 PickupAbility:
 ; At end of turn, pickup consumed opponent items if we don't have any
@@ -1489,8 +1490,10 @@ PickupAbility:
 	; In wild battles, update backup items.
 	ld a, [wBattleMode]
 	dec a
-	ret nz
-	jmp SetBackupItem
+	call z, SetBackupItem
+	; fallthrough
+ActivateRegainedItem:
+	farjp HandleItemAcquisition
 
 RegainItemByAbility:
 	; Update party struct if applicable

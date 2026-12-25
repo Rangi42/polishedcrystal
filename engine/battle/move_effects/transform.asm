@@ -180,7 +180,15 @@ BattleCommand_transform:
 	ld a, NEUTRALIZING_GAS + 1 ; since we decrease a immediately
 .no_gas
 	dec a
-	ld [hl], a
+	ld b, a
+	ld a, [hl]
+	ld [hl], b
+	cp UNNERVE
+	ld a, b
+	jr nz, .check_imposter
+	farcall HandleOpponentBerries
+	call GetTrueUserAbility
+.check_imposter
 	cp IMPOSTER
 	ret z ; avoid infinite loop
 

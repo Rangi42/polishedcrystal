@@ -3557,11 +3557,12 @@ CheckWhiteHerbEjectPack:
 	ld a, b
 	pop bc
 	cp HELD_WHITE_HERB
-	jr z, .item_valid
+	jr z, CheckUserStatDropItem
 	cp HELD_EJECT_PACK
 	ret nz
-
-.item_valid
+	; fallthrough
+CheckUserStatDropItem:
+; Only White Herb can activate on acquisition. Eject Pack needs the move user in b.
 	push bc
 	call HasUserFainted
 	pop bc

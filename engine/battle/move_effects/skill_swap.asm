@@ -41,7 +41,18 @@ BattleCommand_skillswap:
 	farcall RunEntryAbilitiesInner_SkillSwap
 	call SwitchTurn
 	farcall RunEntryAbilitiesInner_SkillSwap
-	jmp SwitchTurn
+	call SwitchTurn
+
+	; The new Unnerve user was the one previously unable to eat.
+	call GetTrueUserAbility
+	cp UNNERVE
+	jr z, .user
+	call GetOpponentAbility
+	cp UNNERVE
+	ret nz
+	farjp HandleOpponentBerries
+.user
+	farjp HandleUserBerries
 
 .failed
 	call AnimateFailedMove

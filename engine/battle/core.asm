@@ -1657,6 +1657,15 @@ GetNonfullPPMove:
 	or 1
 	ret
 
+UseLeppaBerry:
+	call PreparePPRestore
+	call GetZeroPPMove
+	ret z
+	push bc
+	farcall ConsumeUserItem
+	pop bc
+	jr LeppaRestorePP
+
 ReconsumeLeppaBerry:
 	farcall CheckItemHeldEffect
 	cp HELD_RESTORE_PP
@@ -2227,13 +2236,7 @@ SuppressUserAbilities:
 	jr z, .neutralizing_gas
 	cp UNNERVE
 	ret nz
-	ldh a, [hBattleTurn]
-	push af
-	farcall HandleLeppaBerry
-	farcall HandleHealingItems
-	pop af
-	ldh [hBattleTurn], a
-	ret
+	jmp HandleOpponentBerries
 
 .neutralizing_gas
 	; Use -1 as sentinel, not 0. This is because Transform (via Imposter) should
@@ -3405,7 +3408,7 @@ SpikesDamage_GotAbility:
 	pop hl
 	call .ToxicSpikes
 .end_hazards
-	jmp HandleEntryItems
+	jmp HandleItemAcquisition
 
 .Spikes:
 	ld a, b
@@ -3498,10 +3501,17 @@ SpikesDamage_GotAbility:
 .poststatus_done
 	jmp SwitchTurn
 
-HandleEntryItems:
-; Handles items at battle start or send-in.
-	farcall GetUserItem
+HandleItemAcquisition:
+; On entry or after a transfer, once the party and backup items are up to date.
+	call HasUserFainted
+	ret z
+	call TryHeldBerry
+	ret nz
 	ld a, b
+	cp HELD_MENTAL_HERB
+	jr z, .mental_herb
+	cp HELD_WHITE_HERB
+	jr z, .white_herb
 	cp HELD_AIR_BALLOON
 	jr z, .air_balloon
 	cp HELD_ROOM_SERVICE
@@ -3511,12 +3521,46 @@ HandleEntryItems:
 	ret z
 	farjp RoomServiceItem
 
+.mental_herb
+	farjp CheckMentalHerb
+
+.white_herb
+	farjp CheckUserStatDropItem
+
 .air_balloon
 	call GetCurItemName
 	ld hl, NotifyAirBalloonText
 	call StdBattleTextbox
 	xor a
 	ret
+
+HandleOpponentBerries:
+	call StackCallOpponentTurn
+HandleUserBerries:
+; Losing Unnerve only releases the opposing holder's Berries.
+	call HasUserFainted
+	ret z
+	; fallthrough
+TryHeldBerry:
+; Return nz for a Berry effect, otherwise leave the held effect in b.
+	farcall GetUserItemAfterUnnerve
+	ld a, b
+	ld hl, .effects
+	jmp BattleJumptable
+
+.effects
+	dbw HELD_BERRY,        HandleHPHealingItem
+	dbw HELD_HEAL_STATUS,  UseHeldStatusHealingItem
+	dbw HELD_HEAL_CONFUSE, UseConfusionHealingItem
+	dbw HELD_RESTORE_PP,   UseLeppaBerry
+	dbw HELD_RAISE_STAT,   .stat_berry
+	dbw HELD_RAISE_CRIT,   HandleStatBoostBerry
+	dbw -1, -1
+
+.stat_berry
+	call HandleStatBoostBerry
+	ret nz
+	farjp CheckMirrorHerb
 
 PursuitSwitch:
 	call StackCallOpponentTurn
@@ -3596,12 +3640,15 @@ QuarterPinchOrGluttony::
 	ret
 
 HandleStatBoostBerry:
+; Return z if we consumed the Berry.
 	call QuarterPinchOrGluttony
 	ret nz
 	farcall GetUserItemAfterUnnerve
 	call _HeldStatBoostBerry
 	ret nz
-	farjp ConsumeUserItem
+	farcall ConsumeUserItem
+	xor a
+	ret
 
 ReconsumeStatBoostBerry:
 	farcall CheckItemParam
