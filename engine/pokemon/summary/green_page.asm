@@ -86,15 +86,7 @@ SummaryScreen_GreenPage:
 	farjp PrintItemDescription
 
 .GreenPalettes:
-	RGB 21, 31, 14
-	RGB 31, 31, 31
-	RGB 31, 31, 31
-	RGB 00, 00, 00
-
-	RGB 30, 31, 29
-	RGB 21, 31, 14
-	RGB 31, 31, 31
-	RGB 00, 00, 00
+INCLUDE "gfx/stats/green_page.pal"
 
 .NoHeldItemString:
 	db "No held item@"
@@ -122,12 +114,12 @@ SummaryScreen_GreenPage:
 	rst CopyBytes
 	hlbgcoord 0, 0, wSummaryScreenWindowBuffer
 	ld a, TILEMAP_WIDTH * 2
-	ld [wBuffer1], a
-	predef ListMoves
+	ld [wListMovesLineSpacing], a
+	farcall ListMoves
 	hlbgcoord 4, 1, wSummaryScreenWindowBuffer
 	ld a, TILEMAP_WIDTH * 2
-	ld [wBuffer1], a
-	predef ListMovePP
+	ld [wListMovesLineSpacing], a
+	farcall ListMovePP
 
 for n, NUM_MOVES
 	ld a, [wTempMonMoves + n]
@@ -247,7 +239,7 @@ endr
 
 .description
 	hlcoord 1, 15
-	predef_jump PrintMoveDesc
+	farjp PrintMoveDesc
 
 .String_na:
 	db "---@"
@@ -301,6 +293,11 @@ SummaryScreen_MoveInfoJoypad:
 	or b
 	ret nz
 	; TODO support battle swapping?
+
+	; Disallow move swapping if we can't update storage boxmon data.
+	farcall UpdateStorageBoxMonFromTemp
+	ret nz
+
 	ld a, [wSummaryMoveSwap]
 	inc a
 	jr nz, .swap_moves
@@ -328,8 +325,7 @@ SummaryScreen_MoveInfoJoypad:
 	call SummaryScreen_GreenPage.PlaceItemText
 	call SummaryScreen_GreenPage.PlaceAInfo
 	call SummaryScreen_UpdateGFX
-	inc sp
-	inc sp
+	add sp, 2 ; exit SummaryScreen_MoveInfoLoop, return to SummaryScreenLoop
 	ret
 .d_up
 	dec c

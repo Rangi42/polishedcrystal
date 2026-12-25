@@ -99,12 +99,12 @@ endc
 HurtByPoisonText:
 	text "<USER> is"
 	line "hurt by poison!"
-	prompt
+	done
 
 HurtByBurnText:
 	text "<USER> is"
 	line "hurt by its burn!"
-	prompt
+	done
 
 LeechSeedSapsText:
 	text "Leech Seed saps"
@@ -268,6 +268,11 @@ BattleText_ItemRaisedCrit:
 	line "used "
 	text_ram wStringBuffer1
 	cont "to get pumped!"
+	prompt
+
+BattleText_MegaSolCharged:
+	text "<USER>"
+	line "was charged up!"
 	prompt
 
 BattleText_UserChargedWithItem:
@@ -597,7 +602,7 @@ BattleText_ThrewBait:
 FastAsleepText:
 	text "<USER>"
 	line "is fast asleep!"
-	prompt
+	done
 
 WokeUpText:
 	text "<USER>"
@@ -612,7 +617,7 @@ WasFrozenText:
 FrozenSolidText:
 	text "<USER>"
 	line "is frozen solid!"
-	prompt
+	done
 
 FlinchedText:
 	text "<USER>"
@@ -832,6 +837,11 @@ RegainedHealthText:
 IsHurtText:
 	text "<USER>"
 	line "is hurt!"
+	prompt
+
+IsTormentedText:
+	text "<TARGET>"
+	line "is tormented!"
 	prompt
 
 AttackMissedText:
@@ -1222,7 +1232,7 @@ ParalyzedText:
 FullyParalyzedText:
 	text "<USER> is"
 	line "fully paralyzed!"
-	prompt
+	done
 
 AlreadyParalyzedText:
 	text "<TARGET> is"
@@ -1655,9 +1665,10 @@ GetOutText:
 	line "Get out…"
 	prompt
 
-CarrieFinalPkmnText:
 CalFinalPkmnText:
+CarrieFinalPkmnText:
 JackyFinalPkmnText:
+EunaFinalPkmnText:
 	text "I still have one"
 	line "#mon!"
 	prompt
@@ -2091,10 +2102,12 @@ PiersFinalPkmnText:
 	cont "Not #mon!"
 	prompt
 
-KatyFinalPkmnText:
-	text "Oh? How should I"
-	line "roll things out"
-	cont "from here?"
+LarryFinalPkmnText:
+	text "I always output"
+	line "my best results"
+
+	para "when it's crunch"
+	line "time."
 	prompt
 
 BillFinalPkmnText:

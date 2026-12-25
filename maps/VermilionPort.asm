@@ -1,39 +1,39 @@
 VermilionPort_MapScriptHeader:
 	def_scene_scripts
-	scene_script VermilionPortTrigger0
-	scene_script VermilionPortTrigger1
+	scene_script VermilionPortAskEnterShipScene, SCENE_VERMILIONPORT_ASK_ENTER_SHIP
+	scene_script VermilionPortLeaveShipScene, SCENE_VERMILIONPORT_LEAVE_SHIP
 
 	def_callbacks
 
 	def_warp_events
-	warp_event  8,  4, VERMILION_CITY, 8
-	warp_event  7, 17, FAST_SHIP_1F, 1
-	warp_event  9,  4, VERMILION_CITY, 9
+	warp_event  4,  4, VERMILION_CITY, 8
+	warp_event  3, 15, FAST_SHIP_1F, 1
+	warp_event  5,  4, VERMILION_CITY, 9
 
 	def_coord_events
-	coord_event  7, 11, 0, VermilionPortWalkUpToShipScript
+	coord_event  3,  9, SCENE_VERMILIONPORT_ASK_ENTER_SHIP, VermilionPortWalkUpToShipScript
 
 	def_bg_events
-	bg_event 27, 13, BGEVENT_ITEM + IRON, EVENT_VERMILION_PORT_HIDDEN_IRON
+	bg_event 21, 11, BGEVENT_ITEM + IRON, EVENT_VERMILION_PORT_HIDDEN_IRON
 
 	def_object_events
-	object_event  7, 17, SPRITE_SAILOR, SPRITEMOVEDATA_STANDING_UP, 0, 0, -1, 0, OBJECTTYPE_SCRIPT, 0, VermilionPortSailorAtGangwayScript, EVENT_VERMILION_PORT_SAILOR_AT_GANGWAY
-	object_event  6, 11, SPRITE_SAILOR, SPRITEMOVEDATA_STANDING_RIGHT, 0, 0, -1, 0, OBJECTTYPE_SCRIPT, 0, VermilionPortSailorScript, -1
-	object_event 11, 11, SPRITE_POKEMANIAC, SPRITEMOVEDATA_WALK_LEFT_RIGHT, 0, 2, -1, 0, OBJECTTYPE_COMMAND, jumptextfaceplayer, VermilionPortSuperNerdText, -1
+	object_event  3, 15, SPRITE_SAILOR, SPRITEMOVEDATA_STANDING_UP, 0, 0, -1, 0, OBJECTTYPE_SCRIPT, 0, VermilionPortSailorAtGangwayScript, EVENT_VERMILION_PORT_SAILOR_AT_GANGWAY
+	object_event  2,  9, SPRITE_SAILOR, SPRITEMOVEDATA_STANDING_RIGHT, 0, 0, -1, 0, OBJECTTYPE_SCRIPT, 0, VermilionPortSailorScript, -1
+	object_event  7,  9, SPRITE_POKEMANIAC, SPRITEMOVEDATA_WALK_LEFT_RIGHT, 0, 2, -1, 0, OBJECTTYPE_COMMAND, jumptextfaceplayer, VermilionPortSuperNerdText, -1
 
 	object_const_def
 	const VERMILIONPORT_SAILOR1
 	const VERMILIONPORT_SAILOR2
 
-VermilionPortTrigger1:
+VermilionPortLeaveShipScene:
 	sdefer VermilionPortLeaveShipScript
-VermilionPortTrigger0:
+VermilionPortAskEnterShipScene:
 	end
 
 VermilionPortLeaveShipScript:
 	applyonemovement PLAYER, step_up
 	appear VERMILIONPORT_SAILOR1
-	setscene $0
+	setscene SCENE_VERMILIONPORT_ASK_ENTER_SHIP
 	setevent EVENT_FAST_SHIP_CABINS_SE_SSE_CAPTAINS_CABIN_TWIN_1
 	setevent EVENT_FAST_SHIP_CABINS_SE_SSE_GENTLEMAN
 	setevent EVENT_FAST_SHIP_PASSENGERS_FIRST_TRIP
@@ -74,12 +74,16 @@ VermilionPortSailorAtGangwayScript:
 	clearevent EVENT_BEAT_SCHOOLBOY_RICKY
 	setevent EVENT_FAST_SHIP_DESTINATION_OLIVINE
 	appear VERMILIONPORT_SAILOR1
-	setmapscene FAST_SHIP_1F, $1
+	setmapscene FAST_SHIP_1F, SCENE_FASTSHIP1F_ENTER_SHIP
 	warp FAST_SHIP_1F, 25, 1
 	end
 
 VermilionPortAlreadyRodeScript:
-	jumpopenedtext VermilionPortCantBoardText
+	jumpthisopenedtext
+
+	text "Sorry. You can't"
+	line "board now."
+	done
 
 VermilionPortWalkUpToShipScript:
 	turnobject VERMILIONPORT_SAILOR2, RIGHT
@@ -206,10 +210,6 @@ VermilionPortDepartingText:
 	cont "on board."
 	done
 
-VermilionPortCantBoardText:
-	text "Sorry. You can't"
-	line "board now."
-	done
 
 VermilionPortAskBoardingText:
 	text "Welcome to Fast"

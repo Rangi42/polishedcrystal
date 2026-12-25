@@ -3,6 +3,9 @@ NavelRockRoof_MapScriptHeader:
 
 	def_callbacks
 	callback MAPCALLBACK_OBJECTS, NavelRockRoofDailyLeafRematchCallback
+if 0
+	callback MAPCALLBACK_TILES, NavelRockRoofMoonCallback
+endc
 
 	def_warp_events
 	warp_event  9, 15, NAVEL_ROCK_INSIDE, 14
@@ -16,12 +19,14 @@ NavelRockRoof_MapScriptHeader:
 	object_event  8,  8, SPRITE_CHRIS, SPRITEMOVEDATA_STANDING_UP, 0, 0, -1, 0, OBJECTTYPE_SCRIPT, 0, ObjectEvent, EVENT_CHRIS_IN_NAVEL_ROCK
 	object_event  8,  8, SPRITE_KRIS, SPRITEMOVEDATA_STANDING_UP, 0, 0, -1, 0, OBJECTTYPE_SCRIPT, 0, ObjectEvent, EVENT_KRIS_IN_NAVEL_ROCK
 	object_event  8,  8, SPRITE_CRYS, SPRITEMOVEDATA_STANDING_UP, 0, 0, -1, 0, OBJECTTYPE_SCRIPT, 0, ObjectEvent, EVENT_CRYS_IN_NAVEL_ROCK
+	object_event  8,  8, SPRITE_BETA, SPRITEMOVEDATA_STANDING_UP, 0, 0, -1, 0, OBJECTTYPE_SCRIPT, 0, ObjectEvent, EVENT_BETA_IN_NAVEL_ROCK
 
 	object_const_def
 	const NAVELROCKROOF_GREEN
 	const NAVELROCKROOF_CHRIS
 	const NAVELROCKROOF_KRIS
 	const NAVELROCKROOF_CRYS
+	const NAVELROCKROOF_BETA
 
 NavelRockRoofDailyLeafRematchCallback:
 	disappear NAVELROCKROOF_GREEN
@@ -32,6 +37,22 @@ NavelRockRoofDailyLeafRematchCallback:
 	appear NAVELROCKROOF_GREEN
 .Disappear
 	endcallback
+
+; This callback only exists for any tools generating an overworld map stitch image.
+; It should not exist or run in-game, because the changeblock commands should be run
+; by the `Leaf` script after battle, immediately before panning up.
+if 0
+NavelRockRoofMoonCallback:
+	checktime 1 << NITE
+	iffalsefwd .done
+	changeblock 6, 0, $4a
+	changeblock 8, 0, $4b
+	changeblock 6, 2, $4e
+	changeblock 8, 2, $4f
+.done
+	endcallback
+	endcallback
+endc
 
 Leaf:
 	special Special_FadeOutMusic
@@ -53,14 +74,17 @@ Leaf:
 	reanchormap
 	checktime 1 << NITE
 	iffalsefwd .Sun
-	changeblock 6, 0, $76
-	changeblock 8, 0, $77
-	changeblock 6, 2, $7a
-	changeblock 8, 2, $7b
+	changeblock 6, 0, $4a
+	changeblock 8, 0, $4b
+	changeblock 6, 2, $4e
+	changeblock 8, 2, $4f
 .Sun
 	readvar VAR_PLAYERGENDER
+	assert PLAYER_MALE == 0
 	iffalsefwd .MaleEndingSequence
 	ifequalfwd PLAYER_FEMALE, .FemaleEndingSequence
+	ifequalfwd PLAYER_BETA, .BetaEndingSequence
+; enby ending sequence
 	readvar VAR_FACING
 	ifequalfwd UP, .RightEnbyEndingSequence
 	turnobject PLAYER, UP
@@ -86,6 +110,19 @@ Leaf:
 	appear NAVELROCKROOF_CHRIS
 	sjumpfwd .EndingSequence
 
+.BetaEndingSequence:
+	readvar VAR_FACING
+	ifequalfwd UP, .RightBetaEndingSequence
+	turnobject PLAYER, UP
+	moveobject NAVELROCKROOF_BETA, 7, 8
+	appear NAVELROCKROOF_BETA
+	sjumpfwd .EndingSequence
+
+.RightBetaEndingSequence:
+	applyonemovement PLAYER, slow_step_up
+	appear NAVELROCKROOF_BETA
+	sjumpfwd .EndingSequence
+
 .FemaleEndingSequence:
 	readvar VAR_FACING
 	ifequalfwd UP, .RightFemaleEndingSequence
@@ -105,6 +142,7 @@ Leaf:
 	disappear NAVELROCKROOF_CHRIS
 	disappear NAVELROCKROOF_KRIS
 	disappear NAVELROCKROOF_CRYS
+	disappear NAVELROCKROOF_BETA
 	clearevent EVENT_BEAT_RED
 	setevent EVENT_BEAT_LEAF
 	credits

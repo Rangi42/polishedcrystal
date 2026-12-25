@@ -3,38 +3,52 @@ PewterCity_MapScriptHeader:
 
 	def_callbacks
 	callback MAPCALLBACK_NEWMAP, PewterCityFlyPoint
+	callback MAPCALLBACK_CMDQUEUE, PewterCitySetUpPaletteSwap
 
 	def_warp_events
-	warp_event 29, 13, PEWTER_NIDORAN_SPEECH_HOUSE, 1
-	warp_event 16, 17, PEWTER_GYM, 1
-	warp_event 23, 17, PEWTER_MART, 2
-	warp_event 13, 25, PEWTER_POKECENTER_1F, 1
-	warp_event  7, 29, PEWTER_SNOOZE_SPEECH_HOUSE, 1
-	warp_event 14,  7, PEWTER_MUSEUM_OF_SCIENCE_1F, 1
-	warp_event 19,  5, PEWTER_MUSEUM_OF_SCIENCE_1F, 3
+	warp_event 29, 15, PEWTER_NIDORAN_SPEECH_HOUSE, 1
+	warp_event 12, 19, PEWTER_GYM, 1
+	warp_event 23, 21, PEWTER_MART, 2
+	warp_event 13, 27, PEWTER_POKECENTER_1F, 1
+	warp_event  7, 31, PEWTER_SNOOZE_SPEECH_HOUSE, 1
+	warp_event 14,  9, PEWTER_MUSEUM_OF_SCIENCE_1F, 1
+	warp_event 19,  7, PEWTER_MUSEUM_OF_SCIENCE_1F, 3
+	warp_event 15,  9, PEWTER_MUSEUM_OF_SCIENCE_1F, 2
 
 	def_coord_events
 
 	def_bg_events
-	bg_event 25, 23, BGEVENT_JUMPTEXT, PewterCitySignText
-	bg_event 11, 17, BGEVENT_JUMPTEXT, PewterGymSignText
-	bg_event 15,  9, BGEVENT_JUMPTEXT, PewterMuseumOfScienceSignText
-	bg_event 33, 19, BGEVENT_JUMPTEXT, PewterCityMtMoonGiftShopSignText
-	bg_event 19, 29, BGEVENT_JUMPTEXT, PewterCityTrainerTipsText
+	bg_event 25, 25, BGEVENT_JUMPTEXT, PewterCitySignText
+	bg_event 13, 19, BGEVENT_JUMPTEXT, PewterGymSignText
+	bg_event 13, 10, BGEVENT_JUMPTEXT, PewterMuseumOfScienceSignText
+	bg_event 33, 21, BGEVENT_JUMPTEXT, PewterCityMtMoonGiftShopSignText
+	bg_event 19, 31, BGEVENT_JUMPTEXT, PewterCityTrainerTipsText
 
 	def_object_events
-	object_event 22, 11, SPRITE_BATTLE_GIRL, SPRITEMOVEDATA_STANDING_DOWN, 2, 2, -1, PAL_NPC_GREEN, OBJECTTYPE_COMMAND, jumptextfaceplayer, PewterCityCooltrainerFText, -1
-	object_event 19, 10, SPRITE_COOL_DUDE, SPRITEMOVEDATA_SPINRANDOM_SLOW, 2, 2, -1, 0, OBJECTTYPE_COMMAND, jumptextfaceplayer, PewterCityCooltrainermText, -1
-	object_event 14, 29, SPRITE_CHILD, SPRITEMOVEDATA_WANDER, 2, 2, -1, PAL_NPC_BLUE, OBJECTTYPE_COMMAND, jumptextfaceplayer, PewterCityBugCatcherText, -1
-	object_event 29, 17, SPRITE_GRAMPS, SPRITEMOVEDATA_WALK_LEFT_RIGHT, 0, 2, -1, PAL_NPC_BLUE, OBJECTTYPE_SCRIPT, 0, PewterCityGrampsScript, -1
-	object_event  7, 17, SPRITE_SCHOOLBOY, SPRITEMOVEDATA_WANDER, 2, 2, -1, PAL_NPC_RED, OBJECTTYPE_SCRIPT, 0, PewterCityYoungsterScript, -1
-	object_event 25, 26, SPRITE_POKEFAN_M, SPRITEMOVEDATA_WANDER, 2, 2, -1, PAL_NPC_PURPLE, OBJECTTYPE_SCRIPT, 0, PewterCityPokefanMScript, -1
-	fruittree_event 32,  3, FRUITTREE_PEWTER_CITY_1, PETAYA_BERRY, PAL_NPC_PINK
-	fruittree_event 30,  3, FRUITTREE_PEWTER_CITY_2, APICOT_BERRY, PAL_NPC_BLUE
+	object_event 22, 13, SPRITE_BATTLE_GIRL, SPRITEMOVEDATA_STANDING_DOWN, 2, 2, -1, PAL_NPC_GREEN, OBJECTTYPE_COMMAND, jumptextfaceplayer, PewterCityCooltrainerFText, -1
+	object_event 19, 12, SPRITE_COOL_DUDE, SPRITEMOVEDATA_SPINRANDOM_SLOW, 2, 2, -1, 0, OBJECTTYPE_COMMAND, jumptextfaceplayer, PewterCityCooltrainermText, -1
+	object_event 14, 31, SPRITE_CHILD, SPRITEMOVEDATA_WANDER, 2, 2, -1, PAL_NPC_BLUE, OBJECTTYPE_COMMAND, jumptextfaceplayer, PewterCityBugCatcherText, -1
+	object_event 29, 19, SPRITE_GRAMPS, SPRITEMOVEDATA_WALK_LEFT_RIGHT, 0, 2, -1, PAL_NPC_BLUE, OBJECTTYPE_SCRIPT, 0, PewterCityGrampsScript, -1
+	object_event  6, 15, SPRITE_SCHOOLBOY, SPRITEMOVEDATA_WANDER, 2, 2, -1, PAL_NPC_RED, OBJECTTYPE_SCRIPT, 0, PewterCityYoungsterScript, -1
+	object_event 30,  6, SPRITE_POKEFAN_M, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, PAL_NPC_GRAY, OBJECTTYPE_SCRIPT, 0, PewterCityPokefanMScript, -1
+	object_event  6,  6, SPRITE_LADY, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, PAL_NPC_PINK, OBJECTTYPE_COMMAND, jumptextfaceplayer, PewterCityLadyText, -1
+	object_event 25, 28, SPRITE_SUPER_NERD, SPRITEMOVEDATA_WALK_LEFT_RIGHT, 0, 2, -1, PAL_NPC_PURPLE, OBJECTTYPE_COMMAND, jumptextfaceplayer, PewterCitySuperNerdText, -1
+	pokemon_event  7,  6, MEOWTH, ALOLAN_FORM, SPRITEMOVEDATA_POKEMON, -1, PAL_MON_BLACK_LITEGRAY, PewterCityMeowthText, -1
+	fruittree_event 26,  5, FRUITTREE_PEWTER_CITY_1, PETAYA_BERRY, PAL_NPC_PINK
+	fruittree_event 24,  5, FRUITTREE_PEWTER_CITY_2, APICOT_BERRY, PAL_NPC_BLUE
+	object_event 16, 44, SPRITE_BUG_MANIAC, SPRITEMOVEDATA_SPINCLOCKWISE, 0, 0, -1, 0, OBJECTTYPE_SCRIPT, 0, ObjectEvent, -1
 
 PewterCityFlyPoint:
 	setflag ENGINE_FLYPOINT_PEWTER
 	endcallback
+
+PewterCitySetUpPaletteSwap:
+	usepaletteswap .PaletteSwap
+	endcallback
+
+.PaletteSwap:
+	paletteswap 0, 255, 0, 13, PAL_BG_WATER, PAL_BG_WATER, PewterCityMuseumRoofPalettes
+	db -1 ; end
 
 PewterCityGrampsScript:
 	checkevent EVENT_GOT_OLD_AMBER
@@ -43,8 +57,7 @@ PewterCityGrampsScript:
 	opentext
 	writetext PewterCityGrampsText
 	promptbutton
-	verbosegiveitem OLD_AMBER
-	iffalse_endtext
+	verbosegiveitem OLD_AMBER, iffalse_endtext
 	setevent EVENT_GOT_OLD_AMBER
 	endtext
 
@@ -55,7 +68,12 @@ PewterCityYoungsterScript:
 	waitbutton
 	checkflag ENGINE_BOULDERBADGE
 	iffalse_endtext
-	jumpopenedtext PewterCityYoungsterText2
+	jumpthisopenedtext
+
+	text "You beat the Gym?"
+	line "Then you're tough"
+	cont "as rock too!"
+	done
 
 PewterCityPokefanMScript:
 	faceplayer
@@ -66,8 +84,7 @@ PewterCityPokefanMScript:
 	iffalse_jumpopenedtext .Text3
 	checkmoney YOUR_MONEY, 300
 	ifequalfwd HAVE_LESS, .NotEnoughMoney
-	giveitem PEWTERCRUNCH
-	iffalse_jumpopenedtext .Text4
+	giveitem PEWTERCRUNCH, iffalse_jumpopenedtext .Text4
 	waitsfx
 	takemoney YOUR_MONEY, 300
 	special PlaceMoneyTopRight
@@ -108,6 +125,18 @@ PewterCityPokefanMScript:
 
 	text "You don't have"
 	line "cash for them!"
+	done
+
+PewterCitySuperNerdText:
+	text "Since Pewter City"
+	line "is surrounded by"
+	cont "mountains,"
+
+	para "we plant lots of"
+	line "flowers to make"
+
+	para "things feel more"
+	line "lively."
 	done
 
 PewterCityCooltrainerFText:
@@ -191,10 +220,16 @@ PewterCityYoungsterText1:
 	line "there."
 	done
 
-PewterCityYoungsterText2:
-	text "You beat the Gym?"
-	line "Then you're tough"
-	cont "as rock too!"
+PewterCityLadyText:
+	text "Pewter City stays"
+	line "cool since it"
+
+	para "lies at the base"
+	line "of Mt.Moon."
+	done
+
+PewterCityMeowthText:
+	text "Meowth: Miao!"
 	done
 
 PewterCitySignText:

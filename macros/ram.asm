@@ -174,7 +174,7 @@ MACRO channel_struct
 \1FrequencyHi::       db
 \1Pitch::             db ; 0:rest 1-c:note
 \1Octave::            db ; 7-0 (0 is highest)
-\1PitchOffset::       db ; raises existing octaves (to repeat phrases)
+\1Transposition::     db ; raises existing octaves (to repeat phrases)
 \1NoteDuration::      db ; frames remaining for the current note
 \1Field0x16::         db
 \1LoopCount::         db
@@ -188,7 +188,7 @@ MACRO channel_struct
 \1PitchWheelAmount::  db
 \1PitchWheelAmountFraction:: db
 \1Field0x25::         db
-\1CryPitch::          dw
+\1PitchOffset::       dw
 \1NoteLength::        db ; frames per 16th note
 ENDM
 
@@ -196,7 +196,8 @@ MACRO mailmsg
 \1Message::     ds MAIL_MSG_LENGTH
 \1MessageEnd::  db
 \1Author::      ds PLAYER_NAME_LENGTH
-\1Nationality:: dw
+\1Nationality:: db ; unused
+\1Form::        db ; includes the extended species bit
 \1AuthorID::    dw
 \1Species::     db
 \1Type::        db
@@ -268,7 +269,7 @@ MACRO trademon
 \1ExtSpecies::
 \1Form::        db
 \1ID::          dw
-\1CaughtData::  db
+\1CaughtBall::  db
 \1End::
 ENDM
 
@@ -346,7 +347,7 @@ MACRO map_object
 \1ObjectMovement::   db
 \1ObjectRadius::     db
 \1ObjectPalette::    db
-\1ObjectTimeOfDay::  db
+\1ObjectTimeOfDay::
 \1ObjectType::       db
 \1ObjectSightRange:: db
 \1ObjectScript::     dw
@@ -417,4 +418,11 @@ MACRO battle_bg_effect
 \1_01::       db
 \1_02::       db
 \1_03::       db
+ENDM
+
+MACRO overcast_random_map
+wOvercastRandomMap\1::
+wOvercastRandomMapIntensity\1:: db
+wOvercastRandomMapGroup\1::     db
+wOvercastRandomMapNumber\1::    db
 ENDM

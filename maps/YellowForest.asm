@@ -1,5 +1,7 @@
 YellowForest_MapScriptHeader:
 	def_scene_scripts
+	scene_const SCENE_YELLOWFOREST_BRIDGE_UNDERFOOT
+	scene_const SCENE_YELLOWFOREST_BRIDGE_OVERHEAD
 
 	def_callbacks
 	callback MAPCALLBACK_NEWMAP, YellowForestFlyPoint
@@ -11,14 +13,14 @@ YellowForest_MapScriptHeader:
 	warp_event 19, 12, HIDDEN_TREE_GROTTO, 1
 
 	def_coord_events
-	coord_event 32, 16, 1, YellowForestBridgeOverheadTrigger
-	coord_event 32, 17, 1, YellowForestBridgeOverheadTrigger
-	coord_event 39, 16, 1, YellowForestBridgeOverheadTrigger
-	coord_event 39, 17, 1, YellowForestBridgeOverheadTrigger
-	coord_event 33, 16, 0, YellowForestBridgeUnderfootTrigger
-	coord_event 33, 17, 0, YellowForestBridgeUnderfootTrigger
-	coord_event 38, 16, 0, YellowForestBridgeUnderfootTrigger
-	coord_event 38, 17, 0, YellowForestBridgeUnderfootTrigger
+	coord_event 32, 16, SCENE_YELLOWFOREST_BRIDGE_OVERHEAD, YellowForestBridgeOverheadTrigger
+	coord_event 32, 17, SCENE_YELLOWFOREST_BRIDGE_OVERHEAD, YellowForestBridgeOverheadTrigger
+	coord_event 39, 16, SCENE_YELLOWFOREST_BRIDGE_OVERHEAD, YellowForestBridgeOverheadTrigger
+	coord_event 39, 17, SCENE_YELLOWFOREST_BRIDGE_OVERHEAD, YellowForestBridgeOverheadTrigger
+	coord_event 33, 16, SCENE_YELLOWFOREST_BRIDGE_UNDERFOOT, YellowForestBridgeUnderfootTrigger
+	coord_event 33, 17, SCENE_YELLOWFOREST_BRIDGE_UNDERFOOT, YellowForestBridgeUnderfootTrigger
+	coord_event 38, 16, SCENE_YELLOWFOREST_BRIDGE_UNDERFOOT, YellowForestBridgeUnderfootTrigger
+	coord_event 38, 17, SCENE_YELLOWFOREST_BRIDGE_UNDERFOOT, YellowForestBridgeUnderfootTrigger
 
 	def_bg_events
 	bg_event 39, 14, BGEVENT_ITEM + BIG_MUSHROOM, EVENT_YELLOW_FOREST_HIDDEN_BIG_MUSHROOM
@@ -30,15 +32,18 @@ YellowForest_MapScriptHeader:
 
 	def_object_events
 	object_event  7, 24, SPRITE_WALKER, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, 0, OBJECTTYPE_SCRIPT, 1, YellowForestWalkerScript, EVENT_YELLOW_FOREST_WALKER
-	pokemon_event  8, 24, SKARMORY, SPRITEMOVEDATA_POKEMON, -1, PAL_NPC_GRAY, ClearText, EVENT_YELLOW_FOREST_SKARMORY
+	pokemon_event  8, 24, SKARMORY, SPRITEMOVEDATA_POKEMON, -1, PAL_MON_RED_LITEGRAY, ClearText, EVENT_YELLOW_FOREST_SKARMORY
 	object_event 47,  6, SPRITE_YELLOW, SPRITEMOVEDATA_WANDER, 1, 2, -1, 0, OBJECTTYPE_SCRIPT, 0, YellowForestYellowScript, -1
-	object_event 49, 26, SPRITE_BALL_CUT_FRUIT, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, PAL_NPC_DECO_ITEM, OBJECTTYPE_SCRIPT, 0, YellowForestSurfPikachuDoll, EVENT_DECO_SURFING_PIKACHU_DOLL
+	object_event 49, 26, SPRITE_BALL_CUT_TREE, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, PAL_NPC_ENV_BLUE, OBJECTTYPE_SCRIPT, 0, YellowForestSurfPikachuDoll, EVENT_DECO_SURFING_PIKACHU_DOLL
 	object_event 31,  8, SPRITE_SUPER_NERD, SPRITEMOVEDATA_WALK_LEFT_RIGHT, 0, 1, -1, 0, OBJECTTYPE_COMMAND, jumptextfaceplayer, YellowForestSuperNerdText, -1
 	object_event 19, 41, SPRITE_SCHOOLGIRL, SPRITEMOVEDATA_SPINRANDOM_SLOW, 0, 0, -1, 0, OBJECTTYPE_GENERICTRAINER, 2, GenericTrainerSchoolgirlSarah, -1
 	object_event 13, 34, SPRITE_SCHOOLGIRL, SPRITEMOVEDATA_SPINRANDOM_SLOW, 0, 0, -1, 0, OBJECTTYPE_GENERICTRAINER, 2, GenericTrainerSchoolgirlIsabel, -1
 	object_event  4, 38, SPRITE_TEACHER, SPRITEMOVEDATA_STANDING_RIGHT, 0, 0, -1, 0, OBJECTTYPE_GENERICTRAINER, 3, GenericTrainerTeacherKathryn, -1
 	object_event 43, 42, SPRITE_BREEDER, SPRITEMOVEDATA_SPINCLOCKWISE, 0, 0, -1, 0, OBJECTTYPE_GENERICTRAINER, 3, GenericTrainerBreederSophie, -1
 	object_event 15, 18, SPRITE_ACE_TRAINER_M, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, 0, OBJECTTYPE_SCRIPT, 0, YellowForestCooltrainerMScript, -1
+	object_event 42, 32, SPRITE_LILYPAD, SPRITEMOVEDATA_LILYPAD, 0, 0, -1, 0, OBJECTTYPE_COMMAND, end, NULL, -1
+	object_event 30, 34, SPRITE_LILYPAD, SPRITEMOVEDATA_LILYPAD, 0, 0, -1, 0, OBJECTTYPE_COMMAND, end, NULL, -1
+	object_event 32, 36, SPRITE_LILYPAD, SPRITEMOVEDATA_LILYPAD, 0, 0, -1, 0, OBJECTTYPE_COMMAND, end, NULL, -1
 	tmhmball_event 25, 18, TM_LEECH_LIFE, EVENT_YELLOW_FOREST_TM_LEECH_LIFE
 	itemball_event 32, 26, MIRACLE_SEED, 1, EVENT_YELLOW_FOREST_MIRACLE_SEED
 	itemball_event 11, 23, BIG_ROOT, 1, EVENT_YELLOW_FOREST_BIG_ROOT
@@ -203,8 +208,7 @@ YellowBattleAfterBallScript:
 	writetext YellowForestYellowAfterText
 YellowTryGiveLightBallScript:
 	promptbutton
-	verbosegiveitem LIGHT_BALL
-	iffalsefwd NoRoomForLightBallScript
+	verbosegiveitem LIGHT_BALL, iffalsefwd NoRoomForLightBallScript
 	setevent EVENT_GOT_LIGHT_BALL_FROM_YELLOW
 	writetext YellowForestYellowGoodbyeText
 	waitbutton
@@ -232,14 +236,27 @@ YellowForestTutorSeedBombScript:
 	special Special_MoveTutor
 	ifequalfwd $0, .TeachMove
 .TutorRefused
-	jumpopenedtext Text_YellowForestTutorRefused
+	jumpthisopenedtext
+
+	text "Talk to me if you"
+	line "change your mind!"
+	done
 
 .NoSilverLeaf
-	jumpopenedtext Text_YellowForestTutorNoSilverLeaf
+	jumpthisopenedtext
+
+	text "Aw, you don't have"
+	line "a Silver Leaf."
+	done
 
 .TeachMove
 	takeitem SILVER_LEAF
-	jumpopenedtext Text_YellowForestTutorTaught
+	jumpthisopenedtext
+
+	text "Now your #mon"
+	line "knows how to use"
+	cont "Seed Bomb!"
+	done
 
 YellowForestSurfPikachuDoll:
 	disappear YELLOWFOREST_POKE_BALL5
@@ -249,7 +266,11 @@ YellowForestSurfPikachuDoll:
 	playsound SFX_ITEM
 	pause 60
 	waitbutton
-	jumpopenedtext YellowForestSurfPikachuDollSentText
+	jumpthisopenedtext
+
+	text "Surf Pikachu Doll"
+	line "was sent home."
+	done
 
 SchoolgirlSarahSeenText:
 	text "Ooh, a trainer!"
@@ -459,10 +480,6 @@ Text_YellowForestTutorSeedBomb:
 	line "for a Silver Leaf."
 	done
 
-Text_YellowForestTutorNoSilverLeaf:
-	text "Aw, you don't have"
-	line "a Silver Leaf."
-	done
 
 Text_YellowForestTutorQuestion:
 	text "Should I teach"
@@ -470,16 +487,7 @@ Text_YellowForestTutorQuestion:
 	cont "Seed Bomb?"
 	done
 
-Text_YellowForestTutorRefused:
-	text "Talk to me if you"
-	line "change your mind!"
-	done
 
-Text_YellowForestTutorTaught:
-	text "Now your #mon"
-	line "knows how to use"
-	cont "Seed Bomb!"
-	done
 
 YellowForestSuperNerdText:
 	text "There's a protein"
@@ -496,9 +504,4 @@ YellowForestSuperNerdText:
 YellowForestSurfPikachuDollText:
 	text "<PLAYER> found"
 	line "Surf Pikachu Doll."
-	done
-
-YellowForestSurfPikachuDollSentText:
-	text "Surf Pikachu Doll"
-	line "was sent home."
 	done

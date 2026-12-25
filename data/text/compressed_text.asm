@@ -1,42 +1,44 @@
-DEF num_parent_nodes = ROOT_NODE_ID
-DEF node_prefix_{02X:num_parent_nodes} EQUS ""
+HuffmanPairs:
+	MACRO x_pair_rule
+		assert \1 == ' ' || (\1 >= 'A' && \1 <= 'Z') || (\1 >= 'a' && \1 <= 'z')
+		assert \2 == ' ' || (\2 >= 'A' && \2 <= 'Z') || (\2 >= 'a' && \2 <= 'z')
+		db \1, \2
+	ENDM
+	huffman_pair_rules
+	PURGE x_pair_rule
 
-MACRO _branch_node
-	REDEF _branch_code EQUS "{node_prefix_{02X:parent_node_id}}\1"
-	if DEF(___huffman_char_{_branch_code})
-		DEF x = CHARVAL(___huffman_char_{_branch_code}, 0)
-		DEF ___huffman_leaf_node_{02X:x} = 1
-		if FIRST_LEAF_NODE_ID <= x && x < FIRST_SHIFTED_LEAF_NODE_ID
-			; these characters directly correspond to the lower set of leaf node IDs
-			db x
-		elif FIRST_SHIFTED_LEAF_CHAR_ID <= x && x <= LAST_SHIFTED_LEAF_CHAR_ID
-			; lower characters correspond to the higher set of leaf node IDs
-			; (since node IDs below the first leaf node ID must be parent nodes)
-			db x + FIRST_SHIFTED_LEAF_NODE_ID - FIRST_SHIFTED_LEAF_CHAR_ID
-		else
-			; other characters are not mappable with leaf nodes
-			fail "invalid leaf node character {___huffman_char_{_branch_code}} (${02x:x}) for code {_branch_code}"
-		endc
-	else
-		DEF num_parent_nodes += 1
-		DEF node_prefix_{02X:num_parent_nodes} EQUS #_branch_code
-		db num_parent_nodes
-	endc
-ENDM
+HuffmanContexts:
+	MACRO x_pair_contexts
+		rept _NARG
+			db 2 * (\1) ; byte offset in the pointer table
+			shift
+		endr
+	ENDM
+	huffman_pair_contexts
+	PURGE x_pair_contexts
 
-TextCompressionHuffmanTree:
-	for parent_node_id, ROOT_NODE_ID, FIRST_LEAF_NODE_ID
-		if !DEF(node_prefix_{02X:parent_node_id})
-			break ; all leaf nodes have been reached
-		endc
-		_branch_node 0 ; left branch
-		_branch_node 1 ; right branch
-	endr
-	assert num_parent_nodes <= FIRST_LEAF_NODE_ID, "too many parent nodes"
+HuffmanTrees:
+for tree, NUM_HUFFMAN_TREES
+	dw HuffmanTree{d:tree}
+endr
 
-for x, 256
-	if DEF(___huffman_data_{02X:x})
-		assert DEF(___huffman_leaf_node_{02X:x}), \
-			"unreachable leaf node character {___huffman_char_{0{u:___huffman_length_{02X:x}}b:___huffman_data_{02X:x}}} ({#02x:x})"
-	endc
+for tree, NUM_HUFFMAN_TREES
+	HuffmanTree{d:tree}:
+		DEF _rank = 0
+		MACRO x_pair_codes
+			DEF _rank += _NARG
+			db _NARG
+			dr HuffmanSymbols{d:tree} + _rank
+		ENDM
+		huffman_tree_{d:tree}
+		PURGE x_pair_codes
+
+	HuffmanSymbols{d:tree}:
+		MACRO x_pair_codes
+			if _NARG
+				db \#
+			endc
+		ENDM
+		huffman_tree_{d:tree}
+		PURGE x_pair_codes
 endr

@@ -97,7 +97,7 @@ DoBattle:
 .not_linked_2
 	call AutomaticBattleWeather
 	call SpikesDamageBoth ; for Air Balloon
-	call BoostGiovannisArmoredMewtwo
+	call CustomTrainerActions
 	call RunBothEntryAbilities
 	jr BattleTurn
 
@@ -219,8 +219,22 @@ BattleTurn:
 	ret nz
 
 	call DeferredSwitch
+	call ResetAbilityIgnorance
+
 	ld a, [wBattleEnded]
 	and a
+	ret
+
+ResetAbilityIgnorance:
+; Resets the "ignoring foe's ability" flag for both sides.
+; When move sequence order is replicated, this dedicated routine will no longer
+; be necessary, because it will be an inherent part of the move sequence.
+	ld a, ~(MOVESTATE_IGNOREABIL | MOVESTATE_OPP_IGNOREABIL)
+	push hl
+	ld hl, wMoveState
+	and [hl]
+	ld [hl], a
+	pop hl
 	ret
 
 SafariBattleTurn:
@@ -252,7 +266,7 @@ HandleBerserkGene:
 	call SwitchTurn
 
 .do_it
-	predef GetUserItemAfterUnnerve
+	farcall GetUserItemAfterUnnerve
 	ld a, b
 	cp HELD_BERSERK_GENE
 	ret nz
@@ -267,7 +281,7 @@ HandleBerserkGene:
 	farcall ConsumeUserItem
 
 	; Own Tempo prevents confusion. Safeguard, however, doesn't.
-	call GetTrueUserAbility
+	call GetTrueUserIgnorableAbility
 	cp OWN_TEMPO
 	ret z
 
@@ -361,7 +375,7 @@ GetSpeed::
 	call GetBattleVar
 	bit PAR, a
 	jr z, .paralyze_done
-	call GetTrueUserAbility
+	call GetTrueUserIgnorableAbility
 	cp QUICK_FEET
 	ln a, 1, 2 ; x0.5
 	call nz, MultiplyAndDivide
@@ -370,7 +384,7 @@ GetSpeed::
 	farcall ApplySpeedAbilities
 
 	; Apply item effects
-	predef GetUserItemAfterUnnerve
+	farcall GetUserItemAfterUnnerve
 	ld a, b
 	cp HELD_QUICK_POWDER
 	jr z, .quick_powder
@@ -500,7 +514,7 @@ ParsePlayerAction:
 	ld a, [wCurPlayerMove]
 	inc a ; cp STRUGGLE
 	call nz, PlayClickSFX
-	ld a, $1
+	ld a, TRANSFER_TILEMAP
 	ldh [hBGMapMode], a
 	pop af
 	ret nz
@@ -643,7 +657,7 @@ GetMovePriority:
 .got_priority
 	xor $80 ; treat it as a signed byte
 	ld b, a
-	call GetTrueUserAbility
+	call GetTrueUserIgnorableAbility
 	cp PRANKSTER
 	jr nz, .no_priority
 	ld a, BATTLE_VARS_MOVE_CATEGORY
@@ -696,7 +710,7 @@ PerformMove:
 	call GetBattleVarAddr
 	res SUBSTATUS_IN_ABILITY, [hl]
 
-	farcall TickDisableAfterMove
+	farcall TickDisableAndEncoreAfterMove
 
 	ld a, BATTLE_VARS_SUBSTATUS1_OPP
 	call GetBattleVarAddr
@@ -859,12 +873,11 @@ ForceDeferredSwitch:
 	call SwitchTurn
 
 	; Suction Cups can prevent this item from activating.
-	call GetTrueUserAbility
+	call GetTrueUserIgnorableAbility
 	cp SUCTION_CUPS
 	jr nz, .items_done
 
-	farcall BeginAbility
-	farcall ShowAbilityActivation
+	farcall BeginAndShowUserAbility
 	ld hl, UnaffectedText
 	call StdBattleTextbox
 	farcall EndAbility
@@ -978,14 +991,7 @@ ForceDeferredSwitch:
 
 	call GetUserSwitchTarget
 	call SendInUserPkmn
-	ld a, [wDeferredSwitch]
-	cp 1 << SWITCH_DEFERRED | 1 << SWITCH_TARGET | 1 << SWITCH_FORCED
-	jr nz, .regular_spikes
-	call SpikesDamage_CheckMoldBreaker
-	jr .done_spikes
-.regular_spikes
 	call SpikesDamage
-.done_spikes
 	call RunEntryAbilities
 
 .all_done
@@ -1030,6 +1036,7 @@ GetPlayerSwitchTarget:
 
 	call ClearPalettes
 	call _LoadBattleFontsHPBar
+	call GetMonFrontpic ; the party status icons overwrite the enemy picture tiles
 	call CloseWindow
 	call ClearSprites
 	ld a, CGB_BATTLE_COLORS
@@ -1223,6 +1230,20 @@ endr
 	call NewEnemyMonStatus
 
 .volatile_done
+	; Starting with 8gen, ability ignorance no longer affects the move user,
+	; but does affect other Pokémon on the move user's side. This includes
+	; Pokémon switched into the same slot during move execution.
+	; Example: Mold Breaker U-turn that pivots into a Levitate mon should
+	; take Spikes damage. Ignoring abilities entirely, which is how 7gen
+	; behaved, causes problems if we were to add Sunsteel Strike/etc.
+	; ResetAbilityIgnorance will reset both sides' ignorance state.
+	ld a, [wMoveState]
+	ld d, a
+	and MOVESTATE_IGNOREABIL
+	swap a
+	or d
+	ld [wMoveState], a
+
 	; Switch active mon
 	ldh a, [hBattleTurn]
 	and a
@@ -1577,7 +1598,7 @@ GetZeroPPMove:
 	ld hl, wTempMonPP
 .loop
 	ld a, [hli]
-	and $3f ; mask out PP ups
+	and PP_MASK
 	jr z, .got_zero_pp
 	inc bc
 	dec d
@@ -1608,7 +1629,9 @@ GetNonfullPPMove:
 	jr z, .all_moves_full
 	ld hl, wTempMonPP
 	add hl, bc
-	ld e, [hl]
+	ld a, [hl]
+	and PP_MASK
+	ld e, a
 	push bc
 	push de
 	ld a, c
@@ -1642,7 +1665,7 @@ ReconsumeLeppaBerry:
 	call GetNonfullPPMove
 	ret z
 	push bc
-	farcall ShowAbilityActivation
+	farcall ShowPendingUserAbility
 	pop bc
 	jr LeppaRestorePP
 
@@ -1659,10 +1682,12 @@ StealLeppaBerry:
 	farcall ConsumeStolenOpponentItem
 	pop bc
 LeppaRestorePP:
-	; Restore up to 10PP of move bc (0-3)
+	; Restore up to 10 PP of move bc (0-3), keeping its PP Ups.
 	ld hl, wTempMonPP
 	add hl, bc
 	ld a, [hl]
+	ld e, a
+	and PP_MASK
 	add 10
 	ld d, a
 	ld a, BOXMON
@@ -1686,7 +1711,10 @@ LeppaRestorePP:
 	ld d, a
 
 .got_pp_to_restore
-	; d: PP to restore, bc: memory offset of move
+	ld a, e
+	and PP_UP_MASK
+	or d
+	ld d, a
 	call CurItemRecoveryAnim
 	push bc
 	push de
@@ -1741,7 +1769,7 @@ LeppaRestorePP:
 
 DealDamageToOpponent:
 ; ONLY runs from attacking damage.
-	call GetOpponentAbilityAfterMoldBreaker
+	call GetOpponentIgnorableAbility
 	cp BERSERK
 	jr z, .berserk
 	call SwitchTurn
@@ -1831,9 +1859,9 @@ DoSubtractHPFromUser:
 _SubtractHPFromPlayer:
 	ld hl, wBattleMonMaxHP
 	ld a, [hli]
-	ld [wBuffer2], a
+	ld [wHPBuffer1 + 1], a
 	ld a, [hl]
-	ld [wBuffer1], a
+	ld [wHPBuffer1], a
 	ld hl, wBattleMonHP
 	ldh a, [hBattleTurn]
 	push af
@@ -1846,9 +1874,9 @@ _SubtractHPFromPlayer:
 _SubtractHPFromEnemy:
 	ld hl, wEnemyMonMaxHP
 	ld a, [hli]
-	ld [wBuffer2], a
+	ld [wHPBuffer1 + 1], a
 	ld a, [hl]
-	ld [wBuffer1], a
+	ld [wHPBuffer1], a
 	ld hl, wEnemyMonHP
 	ldh a, [hBattleTurn]
 	push af
@@ -1867,7 +1895,7 @@ CheckEnigmaBerry:
 	ret c
 
 	; Are we actually holding Enigma Berry?
-	predef GetUserItemAfterUnnerve
+	farcall GetUserItemAfterUnnerve
 	ld a, b
 	cp HELD_ENIGMA_BERRY
 	ret nz
@@ -1927,28 +1955,28 @@ _SubtractHP:
 .do_subtract
 	inc hl
 	ld a, [hl]
-	ld [wBuffer3], a
+	ld [wHPBuffer2], a
 	sub c
 	ld [hld], a
-	ld [wBuffer5], a
+	ld [wHPBuffer3], a
 	ld a, [hl]
-	ld [wBuffer4], a
+	ld [wHPBuffer2 + 1], a
 	sbc b
 	ld [hl], a
-	ld [wBuffer6], a
+	ld [wHPBuffer3 + 1], a
 	ret nc
 
-	ld a, [wBuffer3]
+	ld a, [wHPBuffer2]
 	ld [wCurDamage+1], a
 	ld c, a
-	ld a, [wBuffer4]
+	ld a, [wHPBuffer2 + 1]
 	ld [wCurDamage], a
 	ld b, a
 	xor a
 	ld [hli], a
 	ld [hld], a
-	ld [wBuffer5], a
-	ld [wBuffer6], a
+	ld [wHPBuffer3], a
+	ld [wHPBuffer3 + 1], a
 	ret
 
 RestoreHP:
@@ -1959,36 +1987,36 @@ RestoreHP:
 	ld hl, wEnemyMonMaxHP
 .ok
 	ld a, [hli]
-	ld [wBuffer2], a
+	ld [wHPBuffer1 + 1], a
 	ld a, [hld]
-	ld [wBuffer1], a
+	ld [wHPBuffer1], a
 	dec hl
 	ld a, [hl]
-	ld [wBuffer3], a
+	ld [wHPBuffer2], a
 	add c
 	ld [hld], a
-	ld [wBuffer5], a
+	ld [wHPBuffer3], a
 	ld a, [hl]
-	ld [wBuffer4], a
+	ld [wHPBuffer2 + 1], a
 	adc b
 	ld [hli], a
-	ld [wBuffer6], a
+	ld [wHPBuffer3 + 1], a
 
-	ld a, [wBuffer1]
+	ld a, [wHPBuffer1]
 	ld c, a
 	ld a, [hld]
 	sub c
-	ld a, [wBuffer2]
+	ld a, [wHPBuffer1 + 1]
 	ld b, a
 	ld a, [hl]
 	sbc b
 	jr c, UpdateHPBarBattleHuds
 	ld a, b
 	ld [hli], a
-	ld [wBuffer6], a
+	ld [wHPBuffer3 + 1], a
 	ld a, c
 	ld [hl], a
-	ld [wBuffer5], a
+	ld [wHPBuffer3], a
 	; fallthrough
 
 UpdateHPBarBattleHuds:
@@ -2175,6 +2203,20 @@ FaintUserPokemon:
 .text
 	call StdBattleTextbox
 	call LoadTileMapToTempTileMap
+	call SuppressUserAbilities
+
+	; We can't use ResetAbilityIgnorance here, because it resets both sides'
+	; flags.
+	ld hl, wMoveState
+	ldh a, [hBattleTurn]
+	and a
+	ld a, ~MOVESTATE_IGNOREABIL
+	jr z, .got_mb_side
+	swap a
+.got_mb_side
+	and [hl]
+	ld [hl], a
+	ret
 
 SuppressUserAbilities:
 	ld a, BATTLE_VARS_ABILITY
@@ -2200,7 +2242,7 @@ SuppressUserAbilities:
 
 	; Unless opponent also has Neutralizing Gas or Unnerve, (re-)run its
 	; entry abilities. Yes, this means that it might run more than once.
-	call GetOpponentAbility
+	call GetOpponentIgnorableAbility
 	cp NEUTRALIZING_GAS
 	ret z
 	cp UNNERVE
@@ -2495,7 +2537,7 @@ PlayerMonFaintHappinessMod:
 .got_param
 	ld a, [wCurBattleMon]
 	ld [wCurPartyMon], a
-	predef_jump ChangeHappiness
+	farjp ChangeHappiness
 
 AskUseNextPokemon:
 	call EmptyBattleTextbox
@@ -2531,7 +2573,7 @@ SelectBattleMon:
 
 PickPartyMonInBattle:
 .loop
-	ld a, $2 ; Which PKMN?
+	ld a, PARTYMENUACTION_SWITCH
 	ld [wPartyMenuActionText], a
 	call JumpToPartyMenuAndPrintText
 	call SelectBattleMon
@@ -2671,6 +2713,23 @@ LostBattle:
 .end
 	scf
 	ret
+
+PrintWinLossText:
+	ld a, [wBattleResult]
+	and $f
+	ld hl, wWinTextPointer
+	jr z, .got_pointer
+	assert wWinTextPointer + 2 == wLossTextPointer
+	inc hl
+	inc hl
+.got_pointer
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	ld a, [wMapScriptsBank]
+	call FarPrintText
+	call ApplyTilemapInVBlank
+	jmp WaitPressAorB_BlinkCursor
 
 EnemyMonFaintedAnimation:
 	hlcoord 12, 5
@@ -2939,7 +2998,7 @@ Function_SetEnemyPkmnAndSendOutAnimation:
 	call GetBaseData
 	ld a, OTPARTYMON
 	ld [wMonType], a
-	predef CopyPkmnToTempMon
+	farcall CopyPkmnToTempMon
 	call GetMonFrontpic
 
 	xor a
@@ -2963,7 +3022,7 @@ Function_SetEnemyPkmnAndSendOutAnimation:
 	farcall CheckFaintedFrzSlp
 	call nc, BattleAnimateFrontpic
 	call UpdateEnemyHUD
-	ld a, $1
+	ld a, TRANSFER_TILEMAP
 	ldh [hBGMapMode], a
 	ret
 
@@ -2982,7 +3041,7 @@ BattleAnimateFrontpic:
 .no_substitute
 	hlcoord 12, 0
 	lb de, $0, ANIM_MON_SLOW
-	predef_jump AnimateFrontpic ; also plays cry
+	farjp AnimateFrontpic ; also plays cry
 
 .cry_no_anim
 	ld a, $f
@@ -3132,6 +3191,7 @@ SendOutPlayerMon:
 	call ClearBox
 	call ApplyTilemapInVBlank
 	xor a
+	assert NO_BG_MAP_TRANSFER == 0
 	ldh [hBGMapMode], a
 	call GetMonBackpic
 	xor a
@@ -3181,7 +3241,7 @@ SendOutPlayerMon:
 
 .statused
 	call UpdatePlayerHUD
-	ld a, $1
+	ld a, TRANSFER_TILEMAP
 	ldh [hBGMapMode], a
 	ret
 
@@ -3268,10 +3328,10 @@ RunBothEntryAbilities:
 ; The faster Pokémon activates abilities first. This mostly
 ; just matter for weather abilities.
 	; Only show Neutralizing Gas message once.
-	call GetTrueUserAbility
+	call GetTrueUserIgnorableAbility
 	cp NEUTRALIZING_GAS
 	jr nz, .no_double_gas
-	call GetOpponentAbility
+	call GetOpponentIgnorableAbility
 	cp NEUTRALIZING_GAS
 	jr nz, .no_double_gas
 	ldh a, [hBattleTurn]
@@ -3304,7 +3364,7 @@ RunEntryAbilities:
 	call GetTrueUserAbility
 	cp TRACE
 	ret z ; trace failed, so don't check opponent trace
-	call GetOpponentAbility
+	call GetOpponentIgnorableAbility
 	cp TRACE
 	ret nz
 	; invert whose turn it is to properly handle abilities.
@@ -3312,18 +3372,8 @@ RunEntryAbilities:
 	farcall RunEntryAbilitiesInner
 	jmp SwitchTurn
 
-SpikesDamage_CheckMoldBreaker:
-; Called when a Pokémon with Mold Breaker uses Roar/Whirlwind.
-; This is neccessary because it negates Levitate (but not Magic Guard for some reason),
-; but can't be checked unconditionally since other kind of switches ignore MB as usual.
-	call SwitchTurn
-	call GetOpponentAbilityAfterMoldBreaker
-	ld b, a
-	call SwitchTurn
-	ld c, 0
-	jr SpikesDamage_GotAbility
 SpikesDamage:
-	call GetTrueUserAbility
+	call GetTrueUserIgnorableAbility
 	ld b, a
 	ld c, 1
 SpikesDamage_GotAbility:
@@ -3332,13 +3382,13 @@ SpikesDamage_GotAbility:
 	push bc
 	call SetParticipant
 	ld d, 0
-	farcall CheckAirborne_GotAbility
+	farcall CheckAirborne
 	pop bc
 	pop de
 	jr nz, .end_hazards
 
 	push bc
-	predef GetUserItemAfterUnnerve
+	farcall GetUserItemAfterUnnerve
 	ld a, b
 	cp HELD_HEAVY_BOOTS
 	pop bc
@@ -3375,7 +3425,7 @@ SpikesDamage_GotAbility:
 	ld hl, GetQuarterMaxHP
 .got_hp
 	call _hl_
-	predef SubtractHPFromUser
+	call SubtractHPFromUser
 	call UpdateUserInParty
 
 	ld hl, BattleText_UserHurtBySpikes
@@ -3456,6 +3506,9 @@ HandleEntryItems:
 	jr z, .air_balloon
 	cp HELD_ROOM_SERVICE
 	ret nz
+	ld a, [wTrickRoom]
+	and a
+	ret z
 	farjp RoomServiceItem
 
 .air_balloon
@@ -3475,7 +3528,17 @@ PursuitSwitch:
 	call GetBattleVar
 	cp EFFECT_PURSUIT
 	ret nz
+
+	; Pursuit should ignore any prior ability ignorance if present.
+	ld a, [wMoveState]
+	push af
+	call SwitchTurn
+	call ResetAbilityIgnorance
+	call SwitchTurn
 	call PerformMove
+	pop af
+	ld [wMoveState], a
+	call ResetAbilityIgnorance
 	ld a, BATTLE_VARS_MOVE
 	call GetBattleVarAddr
 	ld [hl], 0
@@ -3524,7 +3587,7 @@ DoStealStatBoostBerry:
 QuarterPinchOrGluttony::
 ; Returns z if we're in a 1/4-HP pinch or if we have Gluttony
 	call GetQuarterMaxHP
-	call GetTrueUserAbility
+	call GetTrueUserIgnorableAbility
 	cp GLUTTONY
 	call z, GetHalfMaxHP
 	call CompareHP
@@ -3535,7 +3598,7 @@ QuarterPinchOrGluttony::
 HandleStatBoostBerry:
 	call QuarterPinchOrGluttony
 	ret nz
-	predef GetUserItemAfterUnnerve
+	farcall GetUserItemAfterUnnerve
 	call _HeldStatBoostBerry
 	ret nz
 	farjp ConsumeUserItem
@@ -3560,7 +3623,7 @@ _HeldStatBoostBerry:
 	set SUBSTATUS_FOCUS_ENERGY, [hl]
 	pop hl
 	ret nz
-	farcall ShowPotentialAbilityActivation
+	farcall ShowPendingUserAbility
 	call CurItemRecoveryAnim
 	call GetCurItemName
 	ld hl, BattleText_ItemRaisedCrit
@@ -3587,7 +3650,7 @@ _HeldStatBoostBerry:
 	ld a, [wFailedMessage]
 	and a
 	ret nz
-	farcall ShowPotentialAbilityActivation
+	farcall ShowPendingUserAbility
 	farcall UseStatItemText
 
 	; Don't call CheckMirrorHerb; Bug Bite/Pluck needs to proc the copy later.
@@ -3646,7 +3709,7 @@ HandleHPHealingItem:
 	jr z, .ok
 	ret nc
 .ok
-	predef GetUserItemAfterUnnerve
+	farcall GetUserItemAfterUnnerve
 	ld a, [hl]
 	cp FIGY_BERRY
 	jr nz, .figy_ok
@@ -3654,7 +3717,7 @@ HandleHPHealingItem:
 	call QuarterPinchOrGluttony
 	ret nz
 .figy_ok
-	predef GetUserItemAfterUnnerve
+	farcall GetUserItemAfterUnnerve
 	call _HeldHPHealingItem
 	ret nz
 UseBattleItem:
@@ -3683,8 +3746,7 @@ _HeldHPHealingItem:
 .quarter_maxhp
 	call GetQuarterMaxHP
 .got_hp_to_restore
-	ld a, CUD_CHEW
-	farcall ShowPotentialSpecificAbilityActivation
+	farcall ShowPendingUserAbility
 	call CurItemRecoveryAnim
 	call RestoreHP
 	xor a
@@ -3743,7 +3805,7 @@ _ItemRecoveryAnim::
 	ld [wFXAnimIDLo], a
 	ld a, HIGH(ANIM_HELD_ITEM_TRIGGER)
 	ld [wFXAnimIDHi], a
-	predef PlayBattleAnim
+	farcall PlayBattleAnim
 	xor a
 	ld [wBattleAnimParam], a
 	jmp PopBCDEHL
@@ -3766,7 +3828,7 @@ StealHeldStatusHealingItem:
 UseOpponentHeldStatusHealingItem:
 	call StackCallOpponentTurn
 UseHeldStatusHealingItem:
-	predef GetUserItemAfterUnnerve
+	farcall GetUserItemAfterUnnerve
 	call _HeldStatusHealingItem
 	ret z
 	jmp UseBattleItem
@@ -3808,7 +3870,7 @@ _HeldStatusHealingItem:
 	ld a, b
 	and a
 	ret z
-	farcall ShowPotentialAbilityActivation
+	farcall ShowPendingUserAbility
 	call CurItemRecoveryAnim
 	or 1
 	ret
@@ -3831,7 +3893,7 @@ StealConfusionHealingItem:
 UseOpponentConfusionHealingItem:
 	call StackCallOpponentTurn
 UseConfusionHealingItem:
-	predef GetUserItemAfterUnnerve
+	farcall GetUserItemAfterUnnerve
 	call _HeldConfusionHealingItem
 	ret z
 	jmp UseBattleItem
@@ -3842,7 +3904,7 @@ _HeldConfusionHealingItem:
 	jr nz, .ret_z
 	call DoHeldConfusionHealingItem
 	ret z
-	farcall ShowPotentialAbilityActivation
+	farcall ShowPendingUserAbility
 	call CurItemRecoveryAnim
 	or 1
 	ret
@@ -3864,10 +3926,12 @@ UpdateBattleHUDs:
 	push bc
 	call DrawPlayerHUD
 	ld hl, wPlayerHPPal
+	ld bc, wBattleMonHP
 	call SetHPPal
 	call CheckDanger
 	call DrawEnemyHUD
 	ld hl, wEnemyHPPal
+	ld bc, wEnemyMonHP
 	call SetHPPal
 	jmp PopBCDEHL
 
@@ -3886,6 +3950,7 @@ DrawPlayerHUD:
 	ret nz
 
 	xor a
+	assert NO_BG_MAP_TRANSFER == 0
 	ldh [hBGMapMode], a
 
 	farcall ClearPlayerHUD
@@ -3904,7 +3969,7 @@ DrawPlayerHUD:
 	hlcoord 11, 9
 	xor a ; PARTYMON
 	ld [wMonType], a
-	predef DrawPlayerHP
+	farcall DrawPlayerHP
 
 	; Exp bar
 	push de
@@ -4003,7 +4068,7 @@ endr
 	ld bc, wBattleMonShiny
 	farcall CheckShininess
 	jr nc, .not_own_shiny
-	ld a, '<STAR>'
+	ld a, '<SHINY>'
 	hlcoord 19, 8
 	ld [hl], a
 
@@ -4040,6 +4105,7 @@ DrawEnemyHUD:
 	ret nz
 
 	xor a
+	assert NO_BG_MAP_TRANSFER == 0
 	ldh [hBGMapMode], a
 
 	farcall ClearEnemyHUD
@@ -4079,7 +4145,7 @@ endr
 	ld bc, wEnemyMonShiny
 	farcall CheckShininess
 	jr nc, .not_shiny
-	ld a, '<STAR>'
+	ld a, '<SHINY>'
 	hlcoord 9, 1
 	ld [hl], a
 
@@ -4178,7 +4244,7 @@ endr
 	jmp FinishBattleAnim
 
 BattleAnimateHPBar:
-	predef AnimateHPBar
+	farcall AnimateHPBar
 	ld a, [wWhichHPBar]
 	and a
 	ld hl, wEnemyHPPal
@@ -4190,22 +4256,26 @@ BattleAnimateHPBar:
 	ret
 
 UpdatePlayerHPPal:
+	ld bc, wBattleMonHP
 	ld hl, wPlayerHPPal
 	jr UpdateHPPal
 
 UpdateEnemyHPPal:
+	ld bc, wEnemyMonHP
 	ld hl, wEnemyHPPal
 	; fallthrough
 UpdateHPPal:
-	ld b, [hl]
-	call SetHPPal
 	ld a, [hl]
-	cp b
+	push af
+	call SetHPPal
+	pop af
+	cp [hl]
 	ret z
 	jmp FinishBattleAnim
 
 BattleMenu:
 	xor a
+	assert NO_BG_MAP_TRANSFER == 0
 	ldh [hBGMapMode], a
 	call LoadTempTileMapToTileMap
 
@@ -4247,7 +4317,7 @@ BattleMenu:
 	farcall LoadBattleMenu
 
 .next
-	ld a, $1
+	ld a, TRANSFER_TILEMAP
 	ldh [hBGMapMode], a
 	ld a, [wBattleMenuCursorBuffer]
 	dec a
@@ -4447,6 +4517,7 @@ BattleMenu_SafariBall:
 	call ClearTileMap
 .ball
 	xor a
+	assert NO_BG_MAP_TRANSFER == 0
 	ldh [hBGMapMode], a
 	call _LoadBattleFontsHPBar
 	call ClearSprites
@@ -4495,7 +4566,7 @@ BattleMenuPKMN_ReturnFromStats:
 	call ClearBGPalettes
 BattleMenuPKMN_Loop:
 	call SetUpBattlePartyMenu
-	xor a
+	xor a ; PARTYMENUACTION_CHOOSE_POKEMON
 	ld [wPartyMenuActionText], a
 	call JumpToPartyMenuAndPrintText
 	call SelectBattleMon
@@ -4538,6 +4609,7 @@ BattleMenuPKMN_Loop:
 	ld hl, .MenuHeader
 	call CopyMenuHeader
 	xor a
+	assert NO_BG_MAP_TRANSFER == 0
 	ldh [hBGMapMode], a
 	call MenuBox
 	call UpdateSprites
@@ -4590,15 +4662,13 @@ AI_UserCanSwitch:
 
 UserCanSwitch:
 ; Returns z if the user can switch, with the message in hl if they can't.
-	predef GetUserItemAfterUnnerve
+	farcall GetUserItemAfterUnnerve
 	ld a, b
 	cp HELD_SHED_SHELL
 	ret z
-if !DEF(FAITHFUL)
-	call GetTrueUserAbility
+	call GetTrueUserIgnorableAbility
 	cp RUN_AWAY
 	ret z
-endc
 	call CheckIfUserIsGhostType
 	ret z
 	farcall CheckIfTrappedByAbility
@@ -4732,8 +4802,7 @@ CheckRunSpeed:
 	cp RUN_AWAY
 	jr nz, .no_flee_ability
 	call SetPlayerTurn
-	farcall BeginAbility
-	farcall ShowAbilityActivation
+	farcall BeginAndShowUserAbility
 	jmp .can_escape
 .no_flee_ability
 	push hl
@@ -4847,7 +4916,7 @@ endr
 	jr .print_inescapable_text
 
 .ability_prevents_escape
-	call GetOpponentAbility
+	call GetOpponentIgnorableAbility
 	ld b, a
 	farcall BufferAbility
 	ld hl, BattleText_PkmnCantBeRecalledAbility
@@ -4986,6 +5055,7 @@ MoveSelectionScreen:
 	ld bc, NUM_MOVES
 	rst CopyBytes
 	xor a
+	assert NO_BG_MAP_TRANSFER == 0
 	ldh [hBGMapMode], a
 
 	hlcoord 4, 17 - NUM_MOVES - 1
@@ -5004,8 +5074,8 @@ MoveSelectionScreen:
 	hlcoord 6, 17 - NUM_MOVES - 4
 .got_start_coord
 	ld a, SCREEN_WIDTH
-	ld [wBuffer1], a
-	predef ListMoves
+	ld [wListMovesLineSpacing], a
+	farcall ListMoves
 
 	ld a, [wMoveSelectionMenuType]
 	dec a
@@ -5069,7 +5139,7 @@ MoveSelectionScreen:
 	ld [hl], '▷'
 
 .interpret_joypad
-	ld a, $1
+	ld a, TRANSFER_TILEMAP
 	ldh [hBGMapMode], a
 	call DoMenuJoypadLoop
 	bit B_PAD_UP, a
@@ -5127,7 +5197,7 @@ MoveSelectionScreen:
 	call LoadTempTileMapToTileMap
 	ld a, CGB_BATTLE_COLORS
 	call GetCGBLayout
-	ld b, 2
+	ld b, MAPS_COPY_SET_DEFAULT_PALS
 	call SafeCopyTilemapAtOnce
 	xor a
 	ret
@@ -5234,23 +5304,15 @@ MoveSelectionScreen:
 	ret
 
 .pressed_start
-	ld hl, wBattleMonMoves
+	call ClearSprites ; hide weather icon
 	ld a, [wMenuCursorY]
-	dec a
-	ld b, 0
-	ld c, a
-	add hl, bc
-	ld c, [hl]
-	dec c
-	ld hl, MoveDescriptions
-	add hl, bc
-	add hl, bc
-	ld a, BANK(MoveDescriptions)
-	call GetFarWord
-	push hl
-	call ClearSprites
-	pop hl
-	call BattleMoveDescTextbox
+	add LOW(wBattleMonMoves - 1)
+	ld l, a
+	adc HIGH(wBattleMonMoves - 1)
+	sub l
+	ld h, a
+	ld a, [hl]
+	farcall PrintMoveDescInBattle
 	ld a, [wOptions1]
 	and TEXT_DELAY_MASK
 	cp INST_TEXT
@@ -5432,6 +5494,7 @@ SwapBattleMoves:
 
 MoveInfoBox:
 	xor a
+	assert NO_BG_MAP_TRANSFER == 0
 	ldh [hBGMapMode], a
 
 	hlcoord 0, 8
@@ -5516,9 +5579,18 @@ MoveInfoBox:
 	ld hl, vTiles2 tile $59
 	lb bc, BANK(CategoryIconGFX), 2
 	call Request2bpp
+	ld a, [wPlayerMoveStruct + MOVE_ANIM]
+	cp HIDDEN_POWER
+	jr nz, .not_hidden_power
+	ld hl, wBattleMonDVs
+	farcall GetHiddenPowerType
+	jr .got_type
+
+.not_hidden_power
+	ld a, [wPlayerMoveStruct + MOVE_TYPE]
+.got_type
 	ld hl, TypeIconGFX
 	ld bc, 4 * TILE_1BPP_SIZE
-	ld a, [wPlayerMoveStruct + MOVE_TYPE]
 	rst AddNTimes
 	ld d, h
 	ld e, l
@@ -5679,7 +5751,7 @@ CheckUsableMove:
 
 .CheckChoiceAbility:
 	ld b, 6
-	call GetTrueUserAbility
+	call GetTrueUserIgnorableAbility
 	cp GORILLA_TACTICS
 	ret nz
 	jr .CheckEncoreVar
@@ -5694,7 +5766,7 @@ CheckUsableMove:
 
 .GetItemHeldEffect:
 	push bc
-	predef GetUserItemAfterUnnerve
+	farcall GetUserItemAfterUnnerve
 	ld a, b
 	pop bc
 	ret
@@ -5968,7 +6040,7 @@ LoadEnemyWildmon:
 	; set [wCurForm] before TryAddMonToParty calls GetBaseData
 	call GenerateWildForm
 
-	predef TryAddMonToParty
+	farcall TryAddMonToParty
 
 	call CheckValidMagikarpLength
 	jr c, LoadEnemyWildmon
@@ -6006,36 +6078,25 @@ else
 endc
 
 .compound_eyes:
-	; 60% chance of getting Item1
-	call BattleRandom
-	cp 60 percent
-	ld a, [wBaseItems]
-	jr c, .UpdateItem
-
-	; 20% chance of getting Item2 (50% of (100% - 60%) = 20%)
-	call BattleRandom
-	cp 50 percent
-	ld a, [wBaseItems+1]
-	jr c, .UpdateItem
-
-	; 20% chance of not getting an item (100% - 60% - 20% = 20%)
-	ld a, NO_ITEM
-	jr .UpdateItem
-
+	ld a, 5
+	call BattleRandomRange
+	cp 3 ; c 60% of the time, z 20% of the time
+	jr .check_item
 .no_compound_eyes_or_amulet_coin:
-	; 50% chance of getting Item1
-	call BattleRandom
-	cp 50 percent
+	ld a, 20
+	call BattleRandomRange
+	cp 10 ; c 50% of the time, z 5% of the time
+
+.check_item:
+	; 60%/50% chance of getting Item1
 	ld a, [wBaseItems]
 	jr c, .UpdateItem
 
-	; 5% chance of getting Item2 (10% of (100% - 50%) = 5%)
-	call BattleRandom
-	cp 10 percent
+	; 20%/5% chance of getting Item2
 	ld a, [wBaseItems+1]
-	jr c, .UpdateItem
+	jr z, .UpdateItem
 
-	; 45% chance of not getting an item (100% - 50% - 5% = 45%)
+	; 20%/45% chance of not getting an item
 	xor a ; NO_ITEM
 .UpdateItem:
 	ld [wOTPartyMon1Item], a
@@ -6093,7 +6154,7 @@ endc
 	; Fill wild PP
 	ld hl, wOTPartyMon1Moves
 	ld de, wOTPartyMon1PP
-	predef_jump FillPP
+	farjp FillPP
 
 ApplyLegendaryDVs:
 	push de
@@ -6218,18 +6279,20 @@ CheckValidMagikarpLength:
 	jr nz, .CheckMagikarpArea
 
 ; 5% chance of skipping both size checks
-	call Random
-	cp 5 percent
-	jr c, .CheckMagikarpArea
+	ld a, 20
+	call RandomRange
+	and a
+	jr z, .CheckMagikarpArea
 ; Try again if length >= 1616 mm (i.e. if LOW(length) >= 4 inches)
 	ld a, [wMagikarpLengthMmLo]
 	cp LOW(1616)
 	jr nc, .redo
 
 ; 20% chance of skipping this check
-	call Random
-	cp 20 percent - 1
-	jr c, .CheckMagikarpArea
+	ld a, 5
+	call RandomRange
+	and a
+	jr z, .CheckMagikarpArea
 ; Try again if length >= 1600 mm (i.e. if LOW(length) >= 3 inches)
 	ld a, [wMagikarpLengthMmLo]
 	cp LOW(1600)
@@ -6244,8 +6307,9 @@ CheckValidMagikarpLength:
 	jr nz, .okay
 .LakeOfRageMagikarp
 ; 40% chance of not flooring
-	call Random
-	cp 40 percent - 2
+	ld a, 5
+	call RandomRange
+	cp 2
 	jr c, .okay
 ; Try again if length < 1024 mm (i.e. if HIGH(length) < 3 feet)
 	ld a, [wMagikarpLengthMmHi]
@@ -6272,6 +6336,7 @@ FinalPkmnSlideInEnemyMonFrontpic:
 	cp 9
 	ret z
 	xor a
+	assert NO_BG_MAP_TRANSFER == 0
 	ldh [hBGMapMode], a
 	ldh [hBGMapHalf], a
 	ld d, $0
@@ -6287,7 +6352,7 @@ FinalPkmnSlideInEnemyMonFrontpic:
 	dec c
 	jr nz, .inner_loop
 
-	ld a, $1
+	ld a, TRANSFER_TILEMAP
 	ldh [hBGMapMode], a
 	ld c, 4
 	call DelayFrames
@@ -6334,6 +6399,7 @@ BattleWinSlideInEnemyTrainerFrontpic:
 	cp 7
 	ret z
 	xor a
+	assert NO_BG_MAP_TRANSFER == 0
 	ldh [hBGMapMode], a
 	ldh [hBGMapHalf], a
 	ld d, $0
@@ -6349,7 +6415,7 @@ BattleWinSlideInEnemyTrainerFrontpic:
 	dec c
 	jr nz, .inner_loop
 
-	ld a, $1
+	ld a, TRANSFER_TILEMAP
 	ldh [hBGMapMode], a
 	ld c, 4
 	call DelayFrames
@@ -6486,7 +6552,7 @@ PlayBattleAnimDE:
 	ld a, d
 	ld [wFXAnimIDHi], a
 	call ApplyTilemapInVBlank
-	predef_jump PlayBattleAnim
+	farjp PlayBattleAnim
 
 FinishBattleAnim:
 	push hl
@@ -6694,7 +6760,7 @@ GiveExperiencePoints:
 .not_max_exp
 	xor a ; PARTYMON
 	ld [wMonType], a
-	predef CopyPkmnToTempMon
+	farcall CopyPkmnToTempMon
 	farcall CalcLevel
 	pop bc
 	ld hl, MON_LEVEL
@@ -6760,7 +6826,7 @@ GiveExperiencePoints:
 	call UpdatePlayerHUD
 	call EmptyBattleTextbox
 	call LoadTileMapToTempTileMap
-	ld a, $1
+	ld a, TRANSFER_TILEMAP
 	ldh [hBGMapMode], a
 
 .skip_animation
@@ -6780,7 +6846,7 @@ GiveExperiencePoints:
 .skip_animation2
 	xor a ; PARTYMON
 	ld [wMonType], a
-	predef CopyPkmnToTempMon
+	farcall CopyPkmnToTempMon
 	farcall PrintStatDifferences
 	call SafeLoadTempTileMapToTileMap
 	call GetMemCGBLayout
@@ -6799,7 +6865,7 @@ GiveExperiencePoints:
 	ld a, b
 	ld [wCurPartyLevel], a
 	push bc
-	predef LearnLevelMoves
+	farcall LearnLevelMoves
 	pop bc
 	ld a, b
 	cp c
@@ -6824,7 +6890,7 @@ GiveExperiencePoints:
 	ld a, [wCurPartyMon]
 	ld c, a
 	ld b, SET_FLAG
-	predef FlagPredef
+	farcall SmallFlagAction
 
 .evolve_logic_done
 	pop af
@@ -6849,7 +6915,7 @@ GiveExperiencePoints:
 	ld c, a
 	ld b, CHECK_FLAG
 	ld d, $0
-	predef FlagPredef
+	farcall SmallFlagAction
 	ld a, c
 	and a
 	ret
@@ -7190,13 +7256,9 @@ Text_PkmnGainedExpPoint:
 	ret
 
 TextJump_ABoostedStringBuffer2ExpPoints:
-	text_far Text_ABoostedStringBuffer2ExpPoints
-	text_end
-
+	text_farend Text_ABoostedStringBuffer2ExpPoints
 TextJump_StringBuffer2ExpPoints:
-	text_far Text_StringBuffer2ExpPoints
-	text_end
-
+	text_farend Text_StringBuffer2ExpPoints
 AnimateExpBar:
 	push bc
 
@@ -7220,7 +7282,7 @@ AnimateExpBar:
 	push af
 	xor a ; PARTYMON
 	ld [wMonType], a
-	predef CopyPkmnToTempMon
+	farcall CopyPkmnToTempMon
 	ld a, [wTempMonLevel]
 	ld b, a
 	ld e, a
@@ -7374,7 +7436,7 @@ AnimateExpBar:
 	cp b
 	jr nz, .anim_loop
 .end_animation
-	ld a, $1
+	ld a, TRANSFER_TILEMAP
 	ldh [hBGMapMode], a
 	ret
 
@@ -7382,11 +7444,13 @@ AnimateExpBar:
 	xor a
 	ldh [hCGBPalUpdate], a
 	inc a
+	assert TRANSFER_TILEMAP == 1
 	ldh [hBGMapMode], a
 	ldh [hBGMapHalf], a
 	ld c, d
 	call DelayFrames
 	xor a
+	assert NO_BG_MAP_TRANSFER == 0
 	ldh [hBGMapMode], a
 	inc a
 	ldh [hCGBPalUpdate], a
@@ -7474,7 +7538,7 @@ _GetNewBaseExp:
 	ld a, h
 	cp b
 	jr nz, .is_evo
-	predef GetEvosAttacksPointer
+	farcall GetEvosAttacksPointer
 	ld a, BANK(EvosAttacks)
 	call GetFarByte
 	inc a
@@ -7488,7 +7552,7 @@ _GetNewBaseExp:
 	push bc
 	ld b, h
 	ld c, l
-	predef GetEvosAttacksPointer
+	farcall GetEvosAttacksPointer
 	pop bc
 .evos_loop
 	ld a, BANK(EvosAttacks)
@@ -7647,9 +7711,7 @@ Function_TextJump_BattleMonNick01:
 	ret
 
 TextJump_BattleMonNick01:
-	text_far Text_BattleMonNick01
-	text_end
-
+	text_farend Text_BattleMonNick01
 WithdrawPkmnText:
 	ld hl, .WithdrawPkmnText
 	jmp BattleTextbox
@@ -7706,21 +7768,13 @@ WithdrawPkmnText:
 	ret
 
 TextJump_ThatsEnoughComeBack:
-	text_far Text_ThatsEnoughComeBack
-	text_end
-
+	text_farend Text_ThatsEnoughComeBack
 TextJump_OKComeBack:
-	text_far Text_OKComeBack
-	text_end
-
+	text_farend Text_OKComeBack
 TextJump_GoodComeBack:
-	text_far Text_GoodComeBack
-	text_end
-
+	text_farend Text_GoodComeBack
 TextJump_ComeBack:
-	text_far Text_ComeBack
-	text_end
-
+	text_farend Text_ComeBack
 HandleSafariAngerEatingStatus:
 	ld hl, wSafariMonEating
 	ld a, [hl]
@@ -7903,7 +7957,7 @@ DropPlayerSub:
 	ld a, [wBattleMonForm]
 	ld [wCurForm], a
 	ld de, vTiles2 tile $31
-	predef GetBackpic
+	farcall GetBackpic
 	pop af
 	ld [wCurForm], a
 	pop af
@@ -7956,7 +8010,7 @@ GetFrontpicOrGhostpic:
 
 .not_ghost_battle
 	ld de, vTiles2
-	predef_jump FrontpicPredef
+	farjp PrepareAnimatedFrontpic
 
 GetFrontpic_DoAnim:
 	ldh a, [hBattleTurn]
@@ -7984,7 +8038,7 @@ StartBattle:
 	call ExitBattle
 	farcall LoadWeatherGraphics
 	farcall LoadWeatherPal
-	xor a
+	xor a ; TRAINERPAL_NONE
 	ld [wTrainerPal], a
 	pop af
 	ld [wTimeOfDayPal], a
@@ -7996,7 +8050,6 @@ BattleIntro:
 	xor a
 	ld [wTempBattleMonSpecies], a
 	ld [wBattleMenuCursorBuffer], a
-	xor a
 	ldh [hMapAnims], a
 	ld a, [wOtherTrainerClass]
 	cp LYRA2
@@ -8024,7 +8077,7 @@ BattleIntro:
 	ld hl, SilphScopeRevealText
 	call StdBattleTextbox
 	ld de, vTiles0
-	predef GetFrontpic
+	farcall GetFrontpic
 	ld de, ANIM_GHOST_TRANSFORM
 	call PlayBattleAnimDE
 	ld hl, WildPokemonAppearedText
@@ -8042,6 +8095,7 @@ BattleIntro:
 	ld hl, rLCDC
 	set B_LCDC_WIN_MAP, [hl]
 	xor a
+	assert NO_BG_MAP_TRANSFER == 0
 	ldh [hBGMapMode], a
 	call EmptyBattleTextbox
 	hlcoord 9, 7
@@ -8054,7 +8108,7 @@ BattleIntro:
 	ld a, [wBattleMode]
 	dec a
 	call z, UpdateEnemyHUD
-	ld a, $1
+	ld a, TRANSFER_TILEMAP
 	ldh [hBGMapMode], a
 	ret
 
@@ -8115,7 +8169,7 @@ InitEnemy:
 	ld [wEnemyItemState], a
 	hlcoord 12, 0
 	lb bc, 7, 7
-	predef PlaceGraphic
+	farcall PlaceGraphic
 	ld a, -1
 	ld [wCurOTMon], a
 	ld a, TRAINER_BATTLE
@@ -8135,7 +8189,7 @@ InitEnemy:
 	or [hl]
 	jr z, .skipfaintedmon
 	ld c, HAPPINESS_GYMBATTLE
-	predef ChangeHappiness
+	farcall ChangeHappiness
 .skipfaintedmon
 	pop bc
 	dec b
@@ -8158,7 +8212,7 @@ InitEnemy:
 	ldh [hGraphicStartTile], a
 	hlcoord 12, 0
 	lb bc, 7, 7
-	predef_jump PlaceGraphic
+	farjp PlaceGraphic
 
 ExitBattle:
 	call PostBattleTasks
@@ -8735,15 +8789,16 @@ InitBattleDisplay:
 	ldh [rWY], a
 	call ApplyTilemapInVBlank
 	xor a
+	assert NO_BG_MAP_TRANSFER == 0
 	ldh [hBGMapMode], a
 	farcall BattleIntroSlidingPics
-	ld a, $1
+	ld a, TRANSFER_TILEMAP
 	ldh [hBGMapMode], a
 	ld a, $31
 	ldh [hGraphicStartTile], a
 	hlcoord 2, 6
 	lb bc, 6, 6
-	predef PlaceGraphic
+	farcall PlaceGraphic
 	call ApplyTilemapInVBlank
 	call HideSprites
 	ld a, CGB_BATTLE_COLORS
@@ -8779,25 +8834,13 @@ InitBattleDisplay:
 
 GetTrainerBackpic:
 ; Load the player character's backpic (6x6) into VRAM starting from vTiles2 tile $31.
-
-; Special exception for Lyra.
-	ld hl, LyraBackpic
 	ld a, [wBattleType]
 	cp BATTLETYPE_TUTORIAL
-	jr z, .Decompress
+	jr z, .Lyra
+	farjp GetPlayerBackpic
 
-; What gender are we?
-	ld a, [wPlayerGender]
-	ld hl, ChrisBackpic
-	and a ; PLAYER_MALE
-	jr z, .Decompress
-	ld hl, KrisBackpic
-	dec a ; PLAYER_FEMALE
-	jr z, .Decompress
-	; PLAYER_ENBY
-	ld hl, CrysBackpic
-
-.Decompress:
+.Lyra:
+	ld hl, LyraBackpic
 	ld de, vTiles2 tile $31
 	lb bc, BANK("Trainer Backpics"), 6 * 6
 	jmp DecompressRequest2bpp
@@ -8820,7 +8863,7 @@ CopyBackpic:
 	ldh [hGraphicStartTile], a
 	hlcoord 2, 6
 	lb bc, 6, 6
-	predef_jump PlaceGraphic
+	farjp PlaceGraphic
 
 .LoadTrainerBackpicAsOAM:
 	ld hl, wShadowOAM
@@ -8954,19 +8997,34 @@ AutomaticBattleWeather:
 	cp GROUP_SNOWTOP_MOUNTAIN_INSIDE ; aka GROUP_RUGGED_ROAD_SOUTH
 	jr nz, .not_rugged_road_or_snowtop_mountain
 	ld a, [wMapNumber]
-	; Automatic hail on Snowtop Mountain
-	cp MAP_SNOWTOP_MOUNTAIN_INSIDE
-	lb de, WEATHER_HAIL, HAIL
-	ld hl, HailStartedText
-	jr z, .got_weather
 	; Automatic sandstorm on Rugged Road
 	cp MAP_RUGGED_ROAD_SOUTH
 	lb de, WEATHER_SANDSTORM, SANDSTORM
 	ld hl, SandstormBrewedText
 	jr z, .got_weather
+	; Automatic hail on Snowtop Mountain
+	cp MAP_SNOWTOP_MOUNTAIN_INSIDE
+	jr .maybe_hail
 .not_rugged_road_or_snowtop_mountain
-	; Automatic rain on overcast maps
+	; Automatic hail on Mt. Silver peak
+	ld a, [wMapGroup]
+	cp GROUP_SILVER_CAVE_ROOM_3
+	jr nz, .not_mt_silver_peak
+	ld a, [wMapNumber]
+	cp MAP_SILVER_CAVE_ROOM_3
+.maybe_hail
+	lb de, WEATHER_HAIL, HAIL
+	ld hl, HailStartedText
+	jr z, .got_weather
+.not_mt_silver_peak
+	; Automatic rain when raining
+	; first check if its overcast conditions
 	farcall GetOvercastIndex
+	and a
+	ret z
+	; don't rain if we aren't actually raining
+	ld a, [wOvercastCurIntensity]
+	assert OVERCAST_INTENSITY_OVERCAST == 0
 	and a
 	ret z
 	lb de, WEATHER_RAIN, RAIN_DANCE
@@ -8983,10 +9041,21 @@ AutomaticBattleWeather:
 	call StdBattleTextbox
 	jmp EmptyBattleTextbox
 
-BoostGiovannisArmoredMewtwo:
+CustomTrainerActions:
 	ld a, [wOtherTrainerClass]
 	cp GIOVANNI
+	jr z, .maybe_giovanni_armored_mewtwo
+	cp FIREBREATHER
 	ret nz
+	ld a, [wOtherTrainerID]
+	cp DICK
+	ret nz
+	ld a, FIREBREATHER_ASHES
+	ld [wOtherTrainerClass], a
+	ld [wTrainerClass], a
+	ret
+
+.maybe_giovanni_armored_mewtwo
 	ld a, [wOtherTrainerID]
 	cp GIOVANNI1
 	ret nz

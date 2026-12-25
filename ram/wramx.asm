@@ -140,6 +140,7 @@ wPrevPartyLevel::
 wUnownPuzzleCornerTile::
 wKeepSevenBiasChance::
 wTempDayOfWeek::
+wSuicuneFrame::
 	db
 
 	ds 59
@@ -281,7 +282,6 @@ wBattleKeyItemsPocketScrollPosition:: db
 
 wTMHMMoveNameBackup:: ds MOVE_NAME_LENGTH
 
-UNION
 wStringBuffer1:: ds STRING_BUFFER_LENGTH + 5
 wStringBuffer2:: ds STRING_BUFFER_LENGTH
 wStringBuffer3:: ds STRING_BUFFER_LENGTH
@@ -316,7 +316,6 @@ wTempPocketCursor:: ds NUM_POCKETS
 NEXTU
 wCandyMaxLevelExp:: ds 3
 wCandyPrevLevel:: db
-ENDU
 ENDU
 
 wBattleMenuCursorBuffer:: dw
@@ -474,7 +473,8 @@ wPlayerStepFlags::
 ; bit 4: In midair
 ; bits 0-3: unused
 	db
-wPlayerStepDirection:: db
+
+	ds 1 ; unused
 
 wSpinning:: db
 
@@ -491,11 +491,6 @@ wTempMonHyperTraining:: db
 	ds 2 ; the other 2 extra bytes
 NEXTU
 wEncodedTempMon:: savemon_struct wEncodedTempMon
-NEXTU
-wPokedexShowPointerAddr:: dw
-wPokedexShowPointerBank:: db
-NEXTU
-wPokedexShowNextLine:: ds SCREEN_WIDTH
 ENDU
 
 ; Points towards box + slot if using GetStorageBoxMon. Slot set to 0 if empty.
@@ -508,13 +503,18 @@ wDexCacheOwn:: dw
 wDexPrevCursorPos:: db
 wDexPrevOffset:: db
 
-	ds 32 ; unused
+wOptionsMenuValueCoord:: dw
+wOptionsMenuDescriptionAddr:: dw
+wOptionsMenuDescriptionState:: db
+wOptionsMenuLastSelection:: db
+wOptionsMenuIsInitial:: db
 
-wOverworldMapAnchor:: dw
-wMetatileStandingY:: db
-wMetatileStandingX:: db
+	ds 22 ; unused
 
-	ds 1 ; unused
+wResurrectFossilScriptBank:: db
+wResurrectFossilScript:: dw
+
+	ds 5 ; unused
 
 wMapTileset:: db
 wEnvironment:: db
@@ -561,13 +561,10 @@ wEvolvableFlags:: flag_array PARTY_LENGTH
 wForceEvolution:: db
 
 UNION
-; general-purpose buffers
-wBuffer1:: db
-wBuffer2:: db
-wBuffer3:: db
-wBuffer4:: db
-wBuffer5:: db
-wBuffer6:: db
+; general-purpose HP buffers
+wHPBuffer1:: dw
+wHPBuffer2:: dw
+wHPBuffer3:: dw
 
 NEXTU
 ; HP bar animations
@@ -601,6 +598,136 @@ NEXTU
 wMintTeaPartyMon:: db
 wMintTeaLikedFlavor:: db
 wMintTeaDislikedFlavor:: db
+
+NEXTU
+; thrown ball data
+wFinalCatchRate:: db
+wThrownBallWobbleCount:: db
+
+NEXTU
+; experience
+wExpToNextLevel:: ds 3
+
+NEXTU
+; PP Up
+wPPUpPPBuffer:: ds NUM_MOVES
+
+NEXTU
+; lucky number show
+wMonIDDigitsBuffer:: ds 5
+
+NEXTU
+; mon submenu
+wMonSubmenuCount:: db
+wMonSubmenuItems:: ds NUM_MONMENU_ITEMS + 1
+
+NEXTU
+; move list formatting
+wListMovesLineSpacing:: db
+
+NEXTU
+; field move data
+wFieldMoveData::
+wFieldMoveJumptableIndex:: db
+wEscapeRopeOrDigType::
+wSurfingPlayerState::
+wFishingRodUsed:: db
+wCutWhirlpoolOverworldBlockAddr:: dw
+wCutWhirlpoolReplacementBlock:: db
+wCutWhirlpoolAnimationType::
+wFishingResult:: db
+	ds 1
+wFieldMoveDataEnd::
+
+NEXTU
+; hidden items
+wCurMapScriptBank:: db
+wRemainingBGEventCount:: db
+wBottomRightYCoord:: db
+wBottomRightXCoord:: db
+
+NEXTU
+; heal machine anim
+wHealMachineAnimType:: db
+wHealMachineTempOBP1:: db
+wHealMachineAnimState:: db
+
+NEXTU
+; decorations
+wCurDecoration:: db
+wSelectedDecorationSide:: db
+wSelectedDecoration:: db
+wOtherDecoration:: db
+wChangedDecorations:: db
+wCurDecorationCategory:: db
+
+NEXTU
+; withdraw/deposit items
+wPCItemQuantityChange:: db
+wPCItemQuantity:: db
+
+NEXTU
+; kurt
+wKurtApricornCount:: db
+wKurtApricornItems:: ds 10
+
+NEXTU
+; tree mons
+wTreeMonCoordScore:: db
+wTreeMonOTIDScore:: db
+
+NEXTU
+; restart clock
+wRestartClockCurDivision:: db
+wRestartClockPrevDivision:: db
+wRestartClockUpArrowYCoord:: db
+wRestartClockDay:: db
+wRestartClockHour:: db
+wRestartClockMin:: db
+
+NEXTU
+; move AI
+wEnemyAIMoveScores:: ds NUM_MOVES
+
+NEXTU
+; battle HUD
+wBattleHUDTiles:: ds PARTY_LENGTH
+
+NEXTU
+; forewarn ability
+wForewarnIterator:: db
+wForewarnEqualCount:: db
+wForewarnBestMove:: db
+wForewarnBestPower:: db
+
+NEXTU
+; item buy/sell price
+wBuySellPriceHi:: db
+wBuySellPriceLo:: db
+
+NEXTU
+; item count
+wItemCountHi:: db
+wItemCountLo:: db
+
+NEXTU
+; switch party mons
+	ds 1
+wSwitchPartyMonSource:: db
+wSwitchPartyMonTarget:: db
+
+NEXTU
+; wonder trade scratch
+wWonderTradeScratch:: ds 3
+
+NEXTU
+; judge machine
+wJudgeHyperTrainFlags:: db
+
+NEXTU
+; summary caught level
+	ds 1
+wSummaryCaughtLevel:: db
 
 NEXTU
 ; link data
@@ -700,14 +827,11 @@ wBaseEVYield2:: db
 wBaseTMHM:: flag_array NUM_TM_HM_TUTOR
 wCurBaseDataEnd::
 
-	ds 1 ; unused
+	ds 4 ; unused
 
 wCurDamage:: dw
 
-wMornEncounterRate:: db
-wDayEncounterRate:: db
-wNiteEncounterRate:: db
-wEveEncounterRate:: db
+wGrassEncounterRate:: db
 wWaterEncounterRate:: db
 
 wListMoves_MoveIndicesBuffer:: ds NUM_MOVES
@@ -947,19 +1071,27 @@ wMap{d:n}Object:: map_object wMap{d:n}
 endr
 wMapObjectsEnd::
 
+	ds 21 ; unused
+
 wObjectMasks:: ds NUM_OBJECTS
 
 wVariableSprites:: ds $100 - SPRITE_VARS
 
 wStatusFlags3::
 	; 0 - judge machine
+	; 1 - load the rebuilt map on Continue
+	; 2 - show which destination the patcher selected for the Pokécenter 2F return warp
+	; Set the applicable bits at (wStatusFlags3 - wPlayerData) in both
+	; sPlayerData and sBackupPlayerData before updating their checksums.
 	db
 
 wEnteredMapFromContinue:: db
 
 wTimeOfDayPal:: db
 
-	ds 4 ; unused
+wPaletteSwapAddress:: dw
+wPaletteSwapStates:: db
+wPaletteSwapInits:: db
 
 wTimeOfDayPalFlags:: db
 wTimeOfDayPalset:: db
@@ -1053,7 +1185,9 @@ wHallOfFameCount:: dw
 wTradeFlags:: flag_array PARTY_LENGTH
 
 wMooMooBerries:: db
-wUndergroundSwitchPositions:: db
+
+wFollowInSync:: db
+
 wFarfetchdPosition:: db
 
 ; map triggers
@@ -1083,7 +1217,7 @@ wEcruteakGymSceneID:: db
 wEcruteakHouseSceneID:: db
 wRocketHideoutB4FSceneID:: db
 wElmsLabSceneID:: db
-wFarawayIslandSceneID:: db
+wFarawayIslandSouthSceneID:: db
 wFastShip1FSceneID:: db
 wFastShipB1FSceneID:: db
 wGiovannisCaveSceneID:: db
@@ -1130,16 +1264,16 @@ wRuinsOfAlphKabutoChamberSceneID:: db
 wRuinsOfAlphOmanyteChamberSceneID:: db
 wRuinsOfAlphOutsideSceneID:: db
 wRuinsOfAlphResearchCenterSceneID:: db
-wSeagallopFerryNavelGateSceneID:: db
-wSeagallopFerryShamoutiGateSceneID:: db
-wSeagallopFerryVermilionGateSceneID:: db
+wSeagallopFerryGatesSceneID:: db
+wCableCarGatesSceneID:: db
+	ds 1 ; unused
 wShamoutiHotelRestaurantSceneID:: db
 wSproutTower3FSceneID:: db
 wTeamRocketBaseB2FSceneID:: db
 wTeamRocketBaseB3FSceneID:: db
 wTinTower1FSceneID:: db
 wTradeCenterSceneID:: db
-wUndergroundPathSwitchRoomEntrancesSceneID:: db
+wGoldenrodUndergroundSwitchRoomSceneID:: db
 wVermilionCitySceneID:: db
 wVermilionPortSceneID:: db
 wVictoryRoad2FSceneID:: db
@@ -1193,22 +1327,45 @@ wNeededPalIndex:: db
 
 wEmotePal:: db
 
-	ds 64 ; unused
+wOvercastRandomDay:: db
+wOvercastCurIntensity:: db
+wOvercastRandomMaps::
+	overcast_random_map Johto1
+	overcast_random_map Johto2
+	overcast_random_map Kanto1
+	overcast_random_map Kanto2
+
+wNeededMonPalLight:: db ; for SPRITE_MON_ICON two-nybble palettes, stores the light color palette index
+wNeededPalType:: db ; 0 = normal palette, non-zero = mon two-nybble palette
+wLoadedObjPalType:: db ; bitmask: bit N set = slot N is a mon palette, clear = normal palette
+wLoadedObjPalGlows:: ds 8 ; OBJ_GLOW_* for each loaded palette slot
+wLoadedObjPalPrevGlows:: ds 8 ; previous OBJ_GLOW_* for each loaded palette slot
+wNeededObjPalGlow:: db
+wPrevNeededObjPalGlow:: db
+wObjectGlowTypes:: ds NUM_OBJECT_STRUCTS ; OBJ_GLOW_* for each object struct
+wObjectPrevGlowTypes:: ds NUM_OBJECT_STRUCTS ; bit 7 set while fading from this OBJ_GLOW_*
+wObjectGlowFadeActive:: db
+
+	ds 2 ; unused
 
 wCandyAmounts::
+	table_width 1
 wExpCandyXSAmount:: db
 wExpCandySAmount:: db
 wExpCandyMAmount:: db
 wExpCandyLAmount:: db
 wExpCandyXLAmount:: db
+	assert_table_length NUM_CANDIES
 
 wWingAmounts::
+	table_width 2
 wHealthWingAmount:: dw
 wMuscleWingAmount:: dw
 wResistWingAmount:: dw
 wSwiftWingAmount:: dw
 wGeniusWingAmount:: dw
 wCleverWingAmount:: dw
+	assert_table_length NUM_WINGS
 
 wCelebiEvent:: db
 
@@ -1471,11 +1628,6 @@ wSoundEngineBattleBackup:: ds wChannelsEnd - wMusic
 wBattleBackupMapMusic:: db
 
 
-SECTION "Music Player RAM", WRAMX
-
-wMPNotes:: ds 4 * 256
-
-
 SECTION "Pic Animations RAM", WRAMX
 
 wTempTileMap::
@@ -1488,14 +1640,12 @@ wPokeAnimSceneIndex:: db
 wPokeAnimPointer:: dw
 wPokeAnimSpecies:: db
 wPokeAnimVariant:: db
-	ds 1 ; unused
 wPokeAnimGraphicStartTile:: db
 wPokeAnimCoord:: dw
 wPokeAnimFrontpicHeight:: db
 wPokeAnimIdleFlag:: db
 wPokeAnimSpeed:: db
 wPokeAnimPointerBank:: db
-wPokeAnimPointerAddr:: dw
 wPokeAnimFramesBank:: db
 wPokeAnimFramesAddr:: dw
 wPokeAnimBitmaskBank:: db
@@ -1507,12 +1657,11 @@ wPokeAnimCurBitmask:: db
 wPokeAnimWaitCounter:: db
 wPokeAnimCommand:: db
 wPokeAnimParameter:: db
-	ds 1 ; unused
 wPokeAnimBitmaskCurCol:: db
 wPokeAnimBitmaskCurRow:: db
 wPokeAnimBitmaskCurBit:: db
-wPokeAnimBitmaskBuffer:: db
-	ds 8 ; unused
+wPokeAnimBitmaskBuffer:: ds 7
+wPokeAnimDecompressed:: ds MAX_PIC_ANIM_LENGTH * 2
 wPokeAnimStructEnd::
 
 
@@ -1622,7 +1771,7 @@ wDexAreaLastMode:: db
 
 	; Used to align wDexAreaMons. Feel free to add more data here, just don't
 	; let wDexAreaMons be misaligned (an assert will tell you if you do).
-	ds 4
+	ds 3
 
 ALIGN 8
 wDexAreaMons::
@@ -1768,8 +1917,15 @@ wColorVaryShiny:: db
 
 wPalFadeDelayFrames:: db
 wPalFadeDelay:: db
+wPalFadeTotalSteps:: db
+wPalFadeStepValue:: db
 
-	ds 99 ; unused
+wPalGlowAdjustments::
+wPalGlowRedAdjustment:: db
+wPalGlowGreenAdjustment:: db
+wPalGlowBlueAdjustment:: db
+
+	ds 94 ; unused
 
 	align 8
 wLYOverridesBackup:: ds SCREEN_HEIGHT_PX
@@ -1781,7 +1937,7 @@ SECTION "Mobile Adapter Config", WRAMX
 wMobileConfig:: ds MOBILE_CONFIGURATION_SIZE
 
 
-SECTION "Scratch RAM", WRAMX
+SECTION "Scratch RAM", WRAMX, ALIGN[12]
 
 UNION
 wDecompressScratch:: ds $100 tiles
@@ -1793,8 +1949,10 @@ wAbilityTiles:: ds 22 tiles
 ; + 1 to include the "'s"
 wAbilityPkmn:: ds MON_NAME_LENGTH + 1
 wAbilityName:: ds 20
+wAbilityFlags:: db
+wAbilityDisplaySpeed:: db ; (Characters - 1) per DelayFrame
 NEXTU
-wWeatherScratch:: ds SCREEN_HEIGHT_PX
+wWeatherScratch:: ds SCREEN_HEIGHT_PX + 2 * TILE_WIDTH
 ENDU
 
 

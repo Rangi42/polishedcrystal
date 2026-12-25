@@ -65,7 +65,16 @@ MACRO text_far
 ; Write text from a different bank.
 	stop_compressing_text
 	db "<FAR>"
-	dab \1 ; text_pointer
+	bigdw \1
+	db BANK(\1)
+ENDM
+
+MACRO text_farend
+; Write text from a different bank and end it.
+	stop_compressing_text
+	db "<FAR>"
+	bigdw (\1) | $8000
+	db BANK(\1)
 ENDM
 
 MACRO text_plural
@@ -139,7 +148,8 @@ ENDM
 
 MACRO page
 ; Start a new Pokedex page.
-	_dtxt "@", \#
+	_dtxt "@"
+	text \#
 ENDM
 
 MACRO _dtxt
@@ -169,23 +179,17 @@ MACRO _dtxt
 ENDM
 
 MACRO _dchr
-	DEF _chr = CHARVAL(\1, 0)
-	if _might_compress_text && DEF(___huffman_data_{02X:_chr}) && DEF(___huffman_length_{02X:_chr})
-		; We might compress text, and this character has a Huffman code
-		if ___huffman_length_{02X:_chr} < 8
-			; This character's Huffman code is smaller than a byte; start compressing
-			DEF _might_compress_text = 0
-			DEF _compressing_text = 1
-			DEF _ctxt_bits = 0
-			DEF _ctxt_length = 0
-			DEF _raw_bytes = 0
-			DEF _compressed_bytes = 1
-			DEF _compressed_byte_0 = '<CTXT>'
-			setcharmap compressing
-		endc
+	DEF _chr = CHARVAL(\1)
+	DEF _encodable = (_chr >= HUFFMAN_FIRST_SHIFTED_CHAR && _chr <= HUFFMAN_LAST_SHIFTED_CHAR) \
+		|| (_chr >= FIRST_REGULAR_TEXT_CHAR && _chr < HUFFMAN_FIRST_SHIFTED_TOKEN)
+	if _might_compress_text && _encodable
+		DEF _might_compress_text = 0
+		DEF _compressing_text = 1
+		DEF _raw_bytes = 0
+		setcharmap compressing
 	endc
-	if _compressing_text && (!DEF(___huffman_data_{02X:_chr}) || !DEF(___huffman_length_{02X:_chr}))
-		; We're compressing text, but this character does not have a Huffman code; don't compress after all
+	if _compressing_text && !_encodable
+		; A character outside the token alphabet makes this segment raw.
 		if DEF(DEBUG)
 			warn "Uncompressible character in text: {#02X:_chr}"
 		endc
@@ -205,51 +209,21 @@ MACRO _dchr
 			DEF _might_compress_text = 0
 		endc
 	else
-		; We're compressing text; count up the raw and compressed data
-		if DEF(HUFFMAN)
-			println STRFMT("\"%#s\"", \1)
-		endc
 		; Append the raw character
 		DEF _raw_byte_{d:_raw_bytes} = _chr
 		DEF _raw_bytes += 1
-		; Append the compressed bits
-		DEF _ctxt_bits = (_ctxt_bits << ___huffman_length_{02X:_chr}) | ___huffman_data_{02X:_chr}
-		DEF _ctxt_length += ___huffman_length_{02X:_chr}
-		rept 4 ; the longest Huffman code can be 31 bits, so this will ensure _ctxt_bits < 8
-			if _ctxt_length >= 8
-				; Append the compressed byte
-				DEF _compressed_byte_{d:_compressed_bytes} = _ctxt_bits >> (_ctxt_length - 8)
-				DEF _compressed_bytes += 1
-				; Drain the accumulated bits
-				DEF _ctxt_length -= 8
-				DEF _ctxt_bits &= (1 << _ctxt_length) - 1
-			endc
-		endr
 		if _chr == '@' || _chr == '<DONE>' || _chr == '<PROMPT>'
-			; We've reached the end of the text
-			if _ctxt_length > 0
-				; Append the compressed byte, padded with zero bits
-				DEF _compressed_byte_{d:_compressed_bytes} = _ctxt_bits << (8 - _ctxt_length)
-				DEF _compressed_bytes += 1
-				; Clear the accumulated bits
-				DEF _ctxt_length = 0
-				DEF _ctxt_bits = 0
-			endc
-			; Stop compressing text
+			; Compare this complete segment with its raw encoding.
 			DEF _compressing_text = 0
 			DEF _might_compress_text = 0
 			setcharmap default
-			; Declare the accumulated bytes
-			if _compressed_bytes < _raw_bytes - !!_compression_terminator
-				; Compression saves space; declare the compressed bytes
-				for _text_idx, _compressed_bytes
-					db _compressed_byte_{d:_text_idx}
-				endr
-			else
-				; Compression does not save space; declare the raw bytes
-				for _text_idx, _raw_bytes - !!_compression_terminator
-					db _raw_byte_{d:_text_idx}
-				endr
+			if DEF(HUFFMAN)
+				_pair_text_record
+			endc
+			_emit_text_segment
+			if DEF(HUFFMAN)
+.pair_text_{d:_pair_record_id}_end:
+				DEF _pair_record_id += 1
 			endc
 			DEF _compression_terminator = 0
 		endc

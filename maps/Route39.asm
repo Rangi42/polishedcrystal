@@ -2,44 +2,54 @@ Route39_MapScriptHeader:
 	def_scene_scripts
 
 	def_callbacks
+	callback MAPCALLBACK_CMDQUEUE, Route39SetUpPaletteSwap
 
 	def_warp_events
-	warp_event  1, 17, ROUTE_39_BARN, 1
-	warp_event  5, 17, ROUTE_39_FARMHOUSE, 1
+	warp_event  2, 19, ROUTE_39_BARN, 1
+	warp_event  7, 19, ROUTE_39_FARMHOUSE, 1
 	warp_event  9,  5, ROUTE_39_RUGGED_ROAD_GATE, 3
+	warp_event  3, 19, ROUTE_39_BARN, 2
 
 	def_coord_events
 
 	def_bg_events
-	bg_event  5, 45, BGEVENT_JUMPTEXT, Route39TrainerTipsText
-	bg_event  9, 19, BGEVENT_JUMPTEXT, MoomooFarmSignText
+	bg_event  5, 47, BGEVENT_JUMPTEXT, Route39TrainerTipsText
+	bg_event  8, 21, BGEVENT_JUMPTEXT, MoomooFarmSignText
 	bg_event 11,  7, BGEVENT_JUMPTEXT, RuggedRoadAheadSignText
-	bg_event 15, 21, BGEVENT_JUMPTEXT, Route39SignText
+	bg_event 15, 25, BGEVENT_JUMPTEXT, Route39SignText
 	bg_event  8,  9, BGEVENT_JUMPTEXT, Route39AdvancedTips1Text
-	bg_event 10, 45, BGEVENT_JUMPTEXT, Route39AdvancedTips2Text
-	bg_event  5, 27, BGEVENT_ITEM + NUGGET, EVENT_ROUTE_39_HIDDEN_NUGGET
+	bg_event 14, 31, BGEVENT_JUMPTEXT, Route39AdvancedTips2Text
+	bg_event  5, 29, BGEVENT_ITEM + NUGGET, EVENT_ROUTE_39_HIDDEN_NUGGET
 
 	def_object_events
-	object_event  7, 28, SPRITE_COWGIRL, SPRITEMOVEDATA_WANDER, 1, 2, -1, 0, OBJECTTYPE_SCRIPT, 0, Route39CowgirlAnnieScript, -1
-	object_event 13, 43, SPRITE_SAILOR, SPRITEMOVEDATA_STANDING_LEFT, 0, 0, -1, 0, OBJECTTYPE_GENERICTRAINER, 5, GenericTrainerSailorEugene, -1
-	object_event 10, 36, SPRITE_POKEFAN_M, SPRITEMOVEDATA_STANDING_UP, 0, 0, -1, 0, OBJECTTYPE_TRAINER, 4, TrainerPokefanmDerek1, -1
-	object_event 11, 33, SPRITE_POKEFAN_F, SPRITEMOVEDATA_STANDING_RIGHT, 0, 0, -1, 0, OBJECTTYPE_GENERICTRAINER, 4, GenericTrainerPokefanfRuth, -1
-	pokemon_event  3, 26, MILTANK, SPRITEMOVEDATA_POKEMON, -1, PAL_NPC_PINK, Route39MiltankText, -1
-	pokemon_event  6, 25, MILTANK, SPRITEMOVEDATA_POKEMON, -1, PAL_NPC_PINK, Route39MiltankText, -1
-	pokemon_event  4, 29, MILTANK, SPRITEMOVEDATA_POKEMON, -1, PAL_NPC_PINK, Route39MiltankText, -1
-	pokemon_event  8, 27, MILTANK, SPRITEMOVEDATA_POKEMON, -1, PAL_NPC_PINK, Route39MiltankText, -1
-	object_event 13, 21, SPRITE_PSYCHIC, SPRITEMOVEDATA_SPINRANDOM_FAST, 0, 0, -1, 0, OBJECTTYPE_GENERICTRAINER, 1, GenericTrainerPsychicNorman, -1
-	fruittree_event  9, 17, FRUITTREE_ROUTE_39, CHESTO_BERRY, PAL_NPC_PURPLE
-	object_event  4, 36, SPRITE_POKEFAN_F, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, 0, OBJECTTYPE_SCRIPT, 0, TrainerPokefanfJaime, -1
-	object_event  4, 44, SPRITE_BEAUTY, SPRITEMOVEDATA_WALK_LEFT_RIGHT, 0, 1, -1, PAL_NPC_GREEN, OBJECTTYPE_COMMAND, jumptextfaceplayer, Route39BeautyText, -1
-	object_event 15, 11, SPRITE_HIKER, SPRITEMOVEDATA_WALK_UP_DOWN, 2, 0, -1, 0, OBJECTTYPE_COMMAND, jumptextfaceplayer, Route39HikerText, -1
-	object_event 25, 22, SPRITE_BEAUTY, SPRITEMOVEDATA_SPINRANDOM_FAST, 0, 0, -1, 0, OBJECTTYPE_GENERICTRAINER, 1, GenericTrainerBeautyOlivia, -1
-	tmhmball_event  1, 21, TM_BULLDOZE, EVENT_ROUTE_39_TM_BULLDOZE
+	object_event  7, 30, SPRITE_COWGIRL, SPRITEMOVEDATA_WANDER, 1, 2, -1, 0, OBJECTTYPE_SCRIPT, 0, Route39CowgirlAnnieScript, -1
+	object_event 13, 45, SPRITE_SAILOR, SPRITEMOVEDATA_STANDING_LEFT, 0, 0, -1, 0, OBJECTTYPE_GENERICTRAINER, 5, GenericTrainerSailorEugene, -1
+	object_event 10, 38, SPRITE_POKEFAN_M, SPRITEMOVEDATA_STANDING_UP, 0, 0, -1, 0, OBJECTTYPE_TRAINER, 4, TrainerPokefanmDerek1, -1
+	object_event 11, 35, SPRITE_POKEFAN_F, SPRITEMOVEDATA_STANDING_RIGHT, 0, 0, -1, 0, OBJECTTYPE_GENERICTRAINER, 4, GenericTrainerPokefanfRuth, -1
+	pokemon_event  3, 28, MILTANK, SPRITEMOVEDATA_POKEMON, -1, PAL_MON_WHITE_PINK, Route39MiltankText, -1
+	pokemon_event  6, 27, MILTANK, SPRITEMOVEDATA_POKEMON, (1 << MORN) | (1 << DAY), PAL_MON_WHITE_PINK, Route39MiltankText, -1
+	pokemon_event  4, 31, MILTANK, SPRITEMOVEDATA_POKEMON, (1 << MORN) | (1 << DAY), PAL_MON_WHITE_AZURE, Route39MiltankText, -1
+	pokemon_event  8, 29, MILTANK, SPRITEMOVEDATA_POKEMON, -1, PAL_MON_WHITE_PINK, Route39MiltankText, -1
+	object_event 13, 23, SPRITE_PSYCHIC, SPRITEMOVEDATA_SPINRANDOM_FAST, 0, 0, -1, 0, OBJECTTYPE_GENERICTRAINER, 1, GenericTrainerPsychicNorman, -1
+	fruittree_event  9, 26, FRUITTREE_ROUTE_39, CHESTO_BERRY, PAL_NPC_PURPLE
+	object_event  4, 38, SPRITE_POKEFAN_F, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, PAL_NPC_DARK_PURPLE, OBJECTTYPE_SCRIPT, 0, TrainerPokefanfJaime, -1
+	object_event  4, 46, SPRITE_BEAUTY, SPRITEMOVEDATA_WALK_LEFT_RIGHT, 0, 1, -1, PAL_NPC_GREEN, OBJECTTYPE_COMMAND, jumptextfaceplayer, Route39BeautyText, -1
+	object_event 15, 12, SPRITE_HIKER, SPRITEMOVEDATA_WALK_UP_DOWN, 2, 0, -1, 0, OBJECTTYPE_COMMAND, jumptextfaceplayer, Route39HikerText, -1
+	object_event 25, 25, SPRITE_BEAUTY, SPRITEMOVEDATA_SPINRANDOM_FAST, 0, 0, -1, 0, OBJECTTYPE_GENERICTRAINER, 1, GenericTrainerBeautyOlivia, -1
+	tmhmball_event  1, 23, TM_BULLDOZE, EVENT_ROUTE_39_TM_BULLDOZE
 	smashrock_event 12, 10
 	smashrock_event 15,  8
 
 	object_const_def
 	const ROUTE39_COWGIRL
+
+Route39SetUpPaletteSwap:
+	usepaletteswap .PaletteSwap
+	endcallback
+
+.PaletteSwap:
+	paletteswap 0, 255, 0, 34, PAL_BG_WATER, OlivineCityFlagPalettes, Route39BarnRoofRoofPalettes
+	db -1 ; end
 
 TrainerPokefanmDerek1:
 	trainer POKEFANM, DEREK1, EVENT_BEAT_POKEFANM_DEREK, PokefanmDerek1SeenText, PokefanmDerek1BeatenText, 0, .Script
@@ -73,8 +83,7 @@ TrainerPokefanmDerek1:
 
 .HasNugget:
 	scall .Gift
-	verbosegiveitem NUGGET
-	iffalsefwd .NoRoom
+	verbosegiveitem NUGGET, iffalsefwd .NoRoom
 	clearflag ENGINE_DEREK_HAS_NUGGET
 	sjumpfwd .NumberAccepted
 
@@ -82,7 +91,11 @@ TrainerPokefanmDerek1:
 	sjumpfwd .PackFull
 
 .WantsPikachu:
-	jumpopenedtext PokefanMDerekPikachuIsItText
+	jumpthisopenedtext
+
+	text "Pikachu is it!"
+	line "Don't you agree?"
+	done
 
 .AskNumber1:
 	jumpstd asknumber1m
@@ -163,8 +176,7 @@ Route39CowgirlAnnieScript:
 	opentext
 	writetext .AfterText1
 	promptbutton
-	verbosegiveitem PP_MAX
-	iffalse_endtext
+	verbosegiveitem PP_MAX, iffalse_endtext
 	setevent EVENT_GOT_PP_MAX_FROM_ROUTE_39_LEADER
 	jumpthisopenedtext
 
@@ -277,17 +289,38 @@ TrainerPokefanfJaime:
 	waitbutton
 	closetext
 	winlosstext PokefanfJaimeBeatenText, 0
-	loadtrainer POKEFANF, JAIME
+	loadtrainerwithpal POKEFANF, JAIME, TRAINERPAL_DARK_POKEFANF
 	startbattle
 	reloadmapafterbattle
 	setevent EVENT_BEAT_POKEFANF_JAIME
 	endtext
 
 .Beaten:
-	jumpopenedtext PokefanfJaimeAfterBattleText
+	jumpthisopenedtext
+
+	text "I met my Meowth at"
+	line "night, right here"
+	cont "on Route 39."
+
+	para "I'm not sure why,"
+	line "but it seems to"
+
+	para "like it when I"
+	line "train here."
+
+	para "It seems to become"
+	line "friendlier by"
+
+	para "training here than"
+	line "anywhere else."
+	done
 
 .NotNight:
-	jumpopenedtext PokefanfJaimeHopeItGetsDarkText
+	jumpthisopenedtext
+
+	text "Ufufufu… I hope it"
+	line "gets dark soon."
+	done
 
 Route39MiltankText:
 	text "Miltank: Mooo!"
@@ -341,10 +374,6 @@ PokefanfRuthBeatenText:
 	line "losing."
 	done
 
-PokefanMDerekPikachuIsItText:
-	text "Pikachu is it!"
-	line "Don't you agree?"
-	done
 
 PsychicNormanSeenText:
 	text "Let me see what"
@@ -357,10 +386,6 @@ PsychicNormanBeatenText:
 	line "have potential."
 	done
 
-PokefanfJaimeHopeItGetsDarkText:
-	text "Ufufufu… I hope it"
-	line "gets dark soon."
-	done
 
 PokefanfJaimeSeenText:
 	text "You came at just"
@@ -374,23 +399,6 @@ PokefanfJaimeBeatenText:
 	line "pointing…"
 	done
 
-PokefanfJaimeAfterBattleText:
-	text "I met my Meowth at"
-	line "night, right here"
-	cont "on Route 39."
-
-	para "I'm not sure why,"
-	line "but it seems to"
-
-	para "like it when I"
-	line "train here."
-
-	para "It seems to become"
-	line "friendlier by"
-
-	para "training here than"
-	line "anywhere else."
-	done
 
 Route39BeautyText:
 	text "Which is taller:"

@@ -50,7 +50,7 @@ Mobile_Init:
 	ld [wMobileSessionEnabled], a
 
 	; Read configuration file
-	jp MobileReadConfig
+	jr MobileReadConfig
 
 .NintendoText
 	db "NINTENDO", 0
@@ -150,10 +150,10 @@ Mobile_ISPLogin::
 .get_phone_nibble
 	and $f
 	sub $a
-	ld e, "#"
+	ld e, '#'
 	jr z, .got_digit
 	dec a
-	ld e, "*"
+	ld e, '*'
 	jr z, .got_digit
 	sub 4
 	jr z, .got_phone_number
@@ -164,8 +164,7 @@ Mobile_ISPLogin::
 	ld [bc], a
 	inc bc
 	dec d
-	jr z, .got_phone_number
-	jr .read_isp_phone_number
+	jr nz, .read_isp_phone_number
 .got_phone_number
 	ld a, 16
 	sub d
@@ -232,7 +231,7 @@ MobileLineBusy:
 
 	; -1: disconnected, 0: free, 4-5: busy
 	ld a, [wMobilePacketContent]
-	add 1
+	add 1 ; no-optimize a++|a-- (set carry for a disconnected phone)
 	ret c
 	dec a
 	ret
@@ -330,7 +329,7 @@ SetTCPCallback:
 	ld [wMobileCallbackAddr + 1], a
 	ret
 
-AsyncTCP::
+AsyncTCP:: ; no-optimize Stub function (reserved for asynchronous transfers)
 ; Send TCP data for connection b, length c from hl. If a is zero, return after
 ; staging data for sending
 	ret
@@ -377,14 +376,12 @@ SendMobileBytesFromHL:
 	inc b
 .loop
 	dec b
-	jr z, .finished
+	jr z, SendMobilePacket
 	ld a, [hli]
 	ld [de], a
 	call Mobile_ChecksumAdd
 	inc de
 	jr .loop
-.finished
-	jr SendMobilePacket
 
 Mobile_ChecksumAdd:
 ; Adds a to mobile checksum counter. Preserves hl
@@ -447,7 +444,7 @@ MobileSerial::
 	res MOBILE_USEFUL_F, a
 	ldh [hMobile], a
 	cp MOBILE_SENDING
-	jp z, .sending
+	jmp z, .sending
 	cp MOBILE_RECEIVING
 	ret nz
 	ld a, [wMobilePendingData]
@@ -456,7 +453,7 @@ MobileSerial::
 	and a
 	ld c, a
 	ld a, $99
-	jp z, .first_byte
+	jr z, .first_byte
 	dec c
 	ld a, $66
 	jr z, .expect_a
@@ -507,7 +504,7 @@ MobileSerial::
 	ld [wMobilePacketResult], a
 	; a certain emulator sends the wrong thing here...
 	; jp nz, .maerror_on_nz
-	jp MobileFinishTransfer
+	jmp MobileFinishTransfer
 
 .first_byte
 	; Stall on $d2 until we have a $99
@@ -516,13 +513,13 @@ MobileSerial::
 	jr z, .recv_filler
 	ld a, b
 	cp MOBILE_SEND_BYTE
-	jp nz, .maerror_on_nz
-	jp ReceiveMobilePacket
+	jr nz, .maerror_on_nz
+	jmp ReceiveMobilePacket
 .expect_a
 	call .GetSB
 	cp b
 .maerror_on_nz
-	jp nz, MobileError
+	jmp nz, MobileError
 	jr .recv_filler
 .validate_checksum
 	ld a, MOBILE_RECV_BYTE
@@ -535,10 +532,10 @@ MobileSerial::
 	ldh [rSB], a
 	ld a, b
 	cp [hl]
-	jp z, .valid_recv
+	jr z, .valid_recv
 	ld a, MOBILE_ERROR_CHECKSUM
 	ld [wMobilePacketCommand], a
-	jp .valid_recv
+	jr .valid_recv
 .reset_checksum_write_to_hl
 	call ResetChecksum
 .write_to_hl
@@ -550,8 +547,6 @@ MobileSerial::
 .dual_transfer
 	call .GetSB
 	ld [hl], b
-	jr .recv_a
-
 .recv_a
 	ldh [rSB], a
 	jr .valid_recv
@@ -620,7 +615,7 @@ MobileSerial::
 	inc hl
 	ldh a, [rSB]
 	ld [hl], a
-	jp MobileFinishTransfer
+	jr MobileFinishTransfer
 
 .set_hl_and_send_a
 	push af
@@ -633,10 +628,9 @@ MobileSerial::
 .send_a
 	ldh [rSB], a
 .valid_recv
-	ld a, [wMobilePendingData]
-	inc a
-	ld [wMobilePendingData], a
-	jp MobileRequestNextByte
+	ld hl, wMobilePendingData
+	inc [hl]
+	jmp MobileRequestNextByte
 
 MobileFinishTransfer::
 ; Verify that we successfully sent the packet
@@ -657,14 +651,14 @@ MobileFinishTransfer::
 
 	; If we ran into a checksum error, just retry.
 	cp MOBILE_ERROR_CHECKSUM ^ $80
-	jp z, SendMobilePacket
+	jmp z, SendMobilePacket
 	; fallthrough
 ReceiveMobilePacket:
 ; Prepares to receive packet
 	; Mark that we are receiving data
 	ld a, MOBILE_RECEIVING
 	ldh [hMobile], a
-	jp PingMobileAdapter
+	jmp PingMobileAdapter
 
 MobileError:
 ; If session isn't yet active, assume no MA connected
@@ -716,7 +710,7 @@ Special_CheckMobileAvailability:
 	ld a, [wMobileSessionEnabled]
 	and a
 .error
-	ld [hScriptVar], a
+	ldh [hScriptVar], a
 	ret
 
 	setcharmap default

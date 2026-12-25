@@ -13,8 +13,8 @@ PewterMuseumOfScience2F_MapScriptHeader:
 	bg_event 11,  2, BGEVENT_JUMPTEXT, Museum2FSpaceShuttleSignpostText
 	bg_event  0,  1, BGEVENT_READ, PokemonJournalStevenScript
 	bg_event  1,  1, BGEVENT_READ, PokemonJournalStevenScript
-	bg_event  4,  1, BGEVENT_READ, PokemonJournalCynthiaScript
-	bg_event  5,  1, BGEVENT_READ, PokemonJournalCynthiaScript
+	bg_event  4,  1, BGEVENT_READ, PokemonJournalStevenScript
+	bg_event  5,  1, BGEVENT_READ, PokemonJournalStevenScript
 
 	def_object_events
 	object_event  7,  5, SPRITE_SCIENTIST, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, PAL_NPC_GRAY, OBJECTTYPE_COMMAND, jumptextfaceplayer, Museum2FScientistText, -1
@@ -50,21 +50,38 @@ Museum2FTutorSeismicTossScript:
 	special Special_MoveTutor
 	ifequalfwd $0, .TeachMove
 .TutorRefused
-	jumpopenedtext Text_Museum2FTutorRefused
+	jumpthisopenedtext
+
+	text "If you say so."
+	done
 
 .NoSilverLeaf
-	jumpopenedtext Text_Museum2FTutorNoSilverLeaf
+	jumpthisopenedtext
+
+	text "You don't have a"
+	line "Silver Leaf!"
+	done
 
 .TeachMove
 	takeitem SILVER_LEAF
-	jumpopenedtext Text_Museum2FTutorTaught
+	jumpthisopenedtext
+
+	text "Now your #mon"
+	line "knows how to use"
+	cont "Seismic Toss!"
+	done
 
 Museum2FMoonStoneSignpostScript:
 	reanchormap
 	trainerpic METEORITE
 	waitbutton
 	closepokepic
-	jumptext Museum2FMoonStoneSignpostText
+	jumpthistext
+
+	text "Meteorite that"
+	line "fell on Mt.Moon."
+	cont "(Moon Stone)"
+	done
 
 Museum2FScientistText:
 	text "Meteorites struck"
@@ -150,10 +167,6 @@ Text_Museum2FTutorSeismicToss:
 	line "one Silver Leaf."
 	done
 
-Text_Museum2FTutorNoSilverLeaf:
-	text "You don't have a"
-	line "Silver Leaf!"
-	done
 
 Text_Museum2FTutorQuestion:
 	text "Should I teach"
@@ -161,21 +174,8 @@ Text_Museum2FTutorQuestion:
 	cont "Seismic Toss?"
 	done
 
-Text_Museum2FTutorRefused:
-	text "If you say so."
-	done
 
-Text_Museum2FTutorTaught:
-	text "Now your #mon"
-	line "knows how to use"
-	cont "Seismic Toss!"
-	done
 
-Museum2FMoonStoneSignpostText:
-	text "Meteorite that"
-	line "fell on Mt.Moon."
-	cont "(Moon Stone)"
-	done
 
 Museum2FSpaceShuttleSignpostText:
 	text "Space Shuttle"
@@ -200,22 +200,4 @@ PokemonJournalStevenScript:
 	para "by hunting down"
 	line "rare minerals and"
 	cont "even fossils."
-	done
-
-PokemonJournalCynthiaScript: ; TODO: move to Goldenrod Museum
-	setflag ENGINE_READ_CYNTHIA_JOURNAL
-	jumpthistext
-
-	text "#mon Journal"
-
-	para "Special Feature:"
-	line "Researcher"
-	cont "Cynthia!"
-
-	para "Cynthia is said to"
-	line "have learned many"
-
-	para "legends and myths"
-	line "from her grand-"
-	cont "mother in Sinnoh."
 	done

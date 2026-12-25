@@ -20,7 +20,7 @@ DaisyScript:
 	readvar VAR_HOUR
 	ifequalfwd 15, .Massage
 	checkflag ENGINE_TEA_IN_BLUES_HOUSE
-	iftrue .After
+	iftruefwd .After
 	jumpthistextfaceplayer
 
 	text "Daisy: Hi! My kid"
@@ -46,7 +46,7 @@ DaisyScript:
 	waitbutton
 	special Special_DaisyMassage
 	ifequalfwd 0, .NoMassage
-	ifequal 1, .EggMassage
+	ifequalfwd 1, .EggMassage
 	setflag ENGINE_TEA_IN_BLUES_HOUSE
 	writetext .OkayText
 	waitbutton

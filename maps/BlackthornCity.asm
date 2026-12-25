@@ -4,6 +4,7 @@ BlackthornCity_MapScriptHeader:
 	def_callbacks
 	callback MAPCALLBACK_NEWMAP, BlackthornCityFlypointCallback
 	callback MAPCALLBACK_OBJECTS, BlackthornCitySantosCallback
+	callback MAPCALLBACK_CMDQUEUE, BlackthornCitySetUpPaletteSwap
 
 	def_warp_events
 	warp_event 18, 11, BLACKTHORN_GYM_1F, 1
@@ -19,7 +20,7 @@ BlackthornCity_MapScriptHeader:
 
 	def_bg_events
 	bg_event 34, 24, BGEVENT_JUMPTEXT, BlackthornCitySignText
-	bg_event 17, 13, BGEVENT_JUMPTEXT, BlackthornGymSignText
+	bg_event 19, 11, BGEVENT_JUMPTEXT, BlackthornGymSignText
 	bg_event  7, 29, BGEVENT_JUMPTEXT, MoveDeletersHouseSignText
 	bg_event 21,  3, BGEVENT_JUMPTEXT, DragonDensSignText
 	bg_event  9, 19, BGEVENT_JUMPTEXT, BlackthornCityTrainerTipsText
@@ -54,6 +55,14 @@ BlackthornCitySantosCallback:
 .SantosAppears:
 	appear BLACKTHORNCITY_SANTOS
 	endcallback
+
+BlackthornCitySetUpPaletteSwap:
+	usepaletteswap .PaletteSwap
+	endcallback
+
+.PaletteSwap:
+	paletteswap 30, 43, 4, 16, PAL_BG_YELLOW, PAL_BG_YELLOW, SnowPalettes
+	db -1 ; end
 
 BlackthornCitySignText:
 	text "Blackthorn City"
@@ -107,8 +116,7 @@ SantosScript:
 .MetSantos:
 	writetext .GivesGiftText
 	promptbutton
-	verbosegiveitem SPELL_TAG
-	iffalse_endtext
+	verbosegiveitem SPELL_TAG, iffalse_endtext
 	setevent EVENT_GOT_SPELL_TAG_FROM_SANTOS
 	jumpthisopenedtext
 

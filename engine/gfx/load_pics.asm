@@ -22,7 +22,7 @@ PrepareFrontpic:
 	ldh [rWBK], a
 	ret
 
-FrontpicPredef:
+PrepareAnimatedFrontpic:
 	ld a, [wCurPartySpecies]
 	ld [wCurSpecies], a
 	and a
@@ -30,6 +30,7 @@ FrontpicPredef:
 	ldh a, [rWBK]
 	push af
 	xor a
+	assert NO_BG_MAP_TRANSFER == 0
 	ldh [hBGMapMode], a
 	call _GetFrontpic
 	ld a, BANK(vTiles3)
@@ -90,11 +91,10 @@ _PrepareFrontpic:
 	ldh [rWBK], a
 	call FarDecompressInB
 	; Save decompressed size
-	swap e
-	swap d
 	ld a, d
-	and $f0
+	and $0f
 	or e
+	swap a
 	ld [wMonAnimationSize], a
 
 	pop bc
@@ -201,7 +201,7 @@ GetBackpic:
 	ld b, a
 	ldh a, [rWBK]
 	push af
-	ld a, $6
+	ld a, BANK(wDecompressScratch)
 	ldh [rWBK], a
 	push de
 	; bc = index
@@ -244,6 +244,7 @@ GetTrainerPic:
 	ret nc
 	call ApplyTilemapInVBlank
 	xor a
+	assert NO_BG_MAP_TRANSFER == 0
 	ldh [hBGMapMode], a
 	ld hl, TrainerPicPointers
 	ld a, [wTrainerClass]
@@ -252,7 +253,7 @@ GetTrainerPic:
 	rst AddNTimes
 	ldh a, [rWBK]
 	push af
-	ld a, $6
+	ld a, BANK(wDecompressScratch)
 	ldh [rWBK], a
 	push de
 	ld a, BANK(TrainerPicPointers)
@@ -273,7 +274,7 @@ _Decompress7x7Pic:
 	pop af
 	ldh [rWBK], a
 	call ApplyTilemapInVBlank
-	ld a, $1
+	ld a, TRANSFER_TILEMAP
 	ldh [hBGMapMode], a
 	ret
 
@@ -281,6 +282,7 @@ GetPaintingPic:
 	ld a, [wTrainerClass]
 	call ApplyTilemapInVBlank
 	xor a
+	assert NO_BG_MAP_TRANSFER == 0
 	ldh [hBGMapMode], a
 	ld hl, PaintingPicPointers
 	ld a, [wTrainerClass]
@@ -288,7 +290,7 @@ GetPaintingPic:
 	rst AddNTimes
 	ldh a, [rWBK]
 	push af
-	ld a, $6
+	ld a, BANK(wDecompressScratch)
 	ldh [rWBK], a
 	push de
 	ld a, BANK(PaintingPicPointers)

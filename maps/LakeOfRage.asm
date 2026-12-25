@@ -16,7 +16,7 @@ LakeOfRage_MapScriptHeader:
 	def_bg_events
 	bg_event 21, 27, BGEVENT_JUMPTEXT, LakeOfRageSignText
 	bg_event  3, 26, BGEVENT_JUMPTEXT, LakeOfRageAdvancedTipsSignText
-	bg_event 25, 31, BGEVENT_READ, LakeOfRageFishingGuruSign
+	bg_event 25, 31, BGEVENT_READ, LakeOfRageFishingDudeSign
 	bg_event  4,  4, BGEVENT_ITEM + RARE_CANDY, EVENT_LAKE_OF_RAGE_HIDDEN_RARE_CANDY
 	bg_event 35,  5, BGEVENT_ITEM + MAX_POTION, EVENT_LAKE_OF_RAGE_HIDDEN_MAX_POTION
 	bg_event 11, 28, BGEVENT_ITEM + FULL_RESTORE, EVENT_LAKE_OF_RAGE_HIDDEN_FULL_RESTORE
@@ -98,7 +98,7 @@ endc
 	line "vered Fairy type!"
 	done
 
-LakeOfRageFishingGuruSign:
+LakeOfRageFishingDudeSign:
 	opentext
 	writetext .Text
 	checkevent EVENT_CLEARED_ROCKET_HIDEOUT
@@ -111,7 +111,7 @@ LakeOfRageFishingGuruSign:
 	endtext
 
 .Text:
-	text "Fishing Guru's"
+	text "Fishing Dude's"
 	line "House"
 	done
 
@@ -134,12 +134,17 @@ LakeOfRageLanceScript:
 	disappear LAKEOFRAGE_LANCE
 	clearevent EVENT_MAHOGANY_MART_LANCE_AND_DRAGONITE
 	setevent EVENT_DECIDED_TO_HELP_LANCE
-	setmapscene MAHOGANY_MART_1F, $1
+	setmapscene MAHOGANY_MART_1F, SCENE_MAHOGANYMART1F_LANCE_UNCOVERS_STAIRS
 	end
 
 .Refused:
 	setevent EVENT_REFUSED_TO_HELP_LANCE_AT_LAKE_OF_RAGE
-	jumpopenedtext .Notext
+	jumpthisopenedtext
+
+	text "Oh… Well, if you"
+	line "change your mind,"
+	cont "please help me."
+	done
 
 .AskForHelpAgain:
 	faceplayer
@@ -206,11 +211,6 @@ LakeOfRageLanceScript:
 	line "for you, <PLAYER>."
 	done
 
-.Notext:
-	text "Oh… Well, if you"
-	line "change your mind,"
-	cont "please help me."
-	done
 
 .QuestionText:
 	text "Lance: Hm? Are you"
@@ -279,8 +279,7 @@ WesleyScript:
 .MetWesley:
 	writetext .GivesGiftText
 	promptbutton
-	verbosegiveitem BLACK_BELT
-	iffalse_endtext
+	verbosegiveitem BLACK_BELT, iffalse_endtext
 	setevent EVENT_GOT_BLACK_BELT_FROM_WESLEY
 	jumpthisopenedtext
 

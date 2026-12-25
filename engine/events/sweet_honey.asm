@@ -2,7 +2,6 @@ _SweetHoney:
 	farcall CanUseSweetHoney
 	jr nc, .no_battle
 	farcall GetMapEncounterRate
-	ld a, b
 	and a
 	jr z, .no_battle
 	ld hl, wStatusFlags2
@@ -14,9 +13,8 @@ _SweetHoney:
 	farcall ChooseWildEncounter
 	jr nz, .no_battle
 
-	; This might do useless things due to improperly filled level data.
-	; This is harmless, because we only run this to deal with Magnet Pull,
-	; Static, etc.
+	; Only type attraction matters here. Honey guarantees the encounter
+	; and sets the level below.
 	farcall ApplyAbilityEffectsOnEncounterMon
 
 	; Force the mon to be the same level as the lead, not necessarily the one
@@ -54,9 +52,6 @@ SweetHoneyScript:
 	farsjump BugCatchingContestBattleScript
 
 UseSweetHoneyText:
-	text_far _UseSweetHoneyText
-	text_end
-
+	text_farend _UseSweetHoneyText
 SweetHoneyNothingText:
-	text_far _SweetHoneyNothingText
-	text_end
+	text_farend _SweetHoneyNothingText

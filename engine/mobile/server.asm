@@ -54,7 +54,7 @@ PO_Connect::
 	ret z
 
 .success
-	ld hl, wOptions
+	ld hl, wOptions1
 	ld a, [hl]
 	push af
 	set NO_TEXT_SCROLL, [hl]
@@ -76,23 +76,23 @@ PO_Connect::
 	; Check if we're able to connect to the server...
 	ld a, PO_CMD_STATUS
 	call PO_ServerCommand
-	jp c, .handle_signal
-	jp z, .server_closed
+	jmp c, .handle_signal
+	jmp z, .server_closed
 
 	; We are allowed to connect. Send user info to the server
 	ld a, PO_CMD_SETINFO
 	call PO_ServerCommand
-	jp c, .handle_signal
+	jmp c, .handle_signal
 
 .get_user_list
 	call PO_PrepareUserListMenu
 
 .user_loop
 	call PO_GetUserListOnTick
-	jp c, .handle_signal
+	jmp c, .handle_signal
 	call PO_UserListInput
-	jp c, .handle_signal
-	jp z, .user_loop
+	jmp c, .handle_signal
+	jr z, .user_loop
 
 	; Check if there's any users. If not, just go back to user loop
 	ld a, [wPO_UserCount]
@@ -126,7 +126,7 @@ PO_Connect::
 ;.trade
 	ld b, [hl]
 	call PO_RequestTrade
-	jp c, .handle_signal
+	jmp c, .handle_signal
 	jr z, .get_user_list
 ; fallthrough
 .init_trade
@@ -187,13 +187,13 @@ PO_Connect::
 	ld [wLinkMode], a
 	farcall LoadPokemonData
 	call LoadMapPart
-	jp .start
+	jmp .start
 
 .battle
 	; Attempt to battle with user
 	ld b, [hl]
 	call PO_RequestBattle
-	jp c, .handle_signal
+	jmp c, .handle_signal
 	jmp z, .get_user_list
 
 .init_battle
@@ -234,20 +234,16 @@ PO_Connect::
 	call PO_ServerCommand
 	jr c, .handle_signal
 
-	; TODO: this is copied from link, they should probably share a function
 	ld a, [wOTPlayerGender]
-	ld b, CAL
-	and a ; PLAYER_MALE
-	jr z, .got_other_gender
-	assert CAL - 1 == CARRIE
-	dec b
-	dec a ; PLAYER_FEMALE
-	jr z, .got_other_gender
-	; PLAYER_ENBY
-	ld b, JACKY
-.got_other_gender
-	ld a, b
+	assert PLAYER_MALE + 1 == CAL
+	assert PLAYER_FEMALE + 1 == CARRIE
+	assert PLAYER_ENBY + 1 == JACKY
+	assert PLAYER_BETA + 1 == EUNA
+	inc a
 	ld [wOtherTrainerClass], a
+	xor a ; TRAINERPAL_NONE
+	ld [wTrainerPal], a
+
 	call ClearScreen
 
 	ld hl, wOptions2
@@ -271,7 +267,7 @@ PO_Connect::
 	ldh [rIE], a
 	pop af
 	ldh [rIF], a
-	predef StartBattle
+	farcall StartBattle
 	ldh a, [rIF]
 	ld h, a
 	xor a
@@ -287,7 +283,7 @@ PO_Connect::
 	ld [wLinkMode], a
 	farcall LoadPokemonData
 	call LoadMapPart
-	jp .start
+	jmp .start
 
 .handle_signal
 	; Check if server connection was terminated
@@ -299,27 +295,25 @@ PO_Connect::
 	cp PO_SIGNAL_ASKBATTLE
 	jr z, .got_battle_request
 	cp PO_SIGNAL_ASKTRADE
-	jr z, .got_trade_request
-	jr .disconnect
-
+	jr nz, .disconnect
 
 .got_trade_request
 	call PO_StorePendingInviteID
 	ld de, PO_TradeInviteHeader
 	ld hl, PO_TradeInviteDeclined
 	call PO_HandleIncomingInvite
-	jp c, .handle_signal
+	jr c, .handle_signal
 	jmp nz, .init_trade
-	jp .get_user_list
+	jmp .get_user_list
 
 .got_battle_request
 	call PO_StorePendingInviteID
 	ld de, PO_BattleInviteHeader
 	ld hl, PO_BattleInviteDeclined
 	call PO_HandleIncomingInvite
-	jp c, .handle_signal
+	jr c, .handle_signal
 	jmp nz, .init_battle
-	jp .get_user_list
+	jmp .get_user_list
 .server_closed
 	hlcoord 1, 3
 	ld de, .ServerClosed
@@ -345,7 +339,7 @@ PO_Connect::
 	call CloseSubmenu
 .done
 	pop af
-	ld [wOptions], a
+	ld [wOptions1], a
 	or 1
 	ret
 
@@ -567,7 +561,7 @@ PO_RequestTrade:
 ; Request trade with user id b. Returns z if the request failed, c on signal
 	ld a, PO_CMD_TRADEUSER
 	ld de, PO_AskingForTrade
-	jr PO_RequestLinkSession
+	; fallthrough
 
 PO_RequestLinkSession:
 	push de
@@ -582,9 +576,7 @@ PO_RequestLinkSession:
 .loop
 	ld a, [wPO_Content]
 	and a
-	jr z, .next_try
-	ret
-.next_try
+	ret nz
 	ld c, 60
 	call DelayFrames
 	ld a, PO_CMD_SETREPLY
@@ -651,8 +643,7 @@ PO_DrawInviteScreen:
 	ld de, PO_InvitePromptText
 	call PlaceString
 	ld b, 0
-	call SafeCopyTilemapAtOnce
-	ret
+	jmp SafeCopyTilemapAtOnce
 
 PO_PromptInviteDecision:
 	ld a, 1
@@ -745,8 +736,7 @@ PO_ShowInviteDeclinedMessage:
 	ld b, 0
 	call SafeCopyTilemapAtOnce
 	ld c, 60
-	call DelayFrames
-	ret
+	jmp DelayFrames
 
 PO_ServerCommand:
 ; Returns c upon a signal (disconnect, other user is asking for a battle, etc)
@@ -760,23 +750,23 @@ PO_ServerCommand:
 	dec a
 	jr z, .SetInfo
 	dec a
-	jp z, .GetInfo
+	jmp z, .GetInfo
 	dec a
-	jp z, .ListUsers
+	jmp z, .ListUsers
 	dec a
-	jp z, .BattleUser
+	jmp z, .BattleUser
 	dec a
-	jp z, .TradeUser
+	jmp z, .TradeUser
 	dec a
 	jr z, .GetBattle
 	dec a
-	jp z, .BattleTurn
+	jmp z, .BattleTurn
 	dec a
-	jp z, .TradeTurn
+	jmp z, .TradeTurn
 	dec a
-	jp z, .SetReply
+	jmp z, .SetReply
 	dec a
-	jp z, .GetInfoVer
+	jmp z, .GetInfoVer
 	; failsafe fallthrough
 .WonderTrade:
 .GetBattle:
@@ -972,7 +962,7 @@ PO_ServerCommand:
 .ListUsers:
 	; Server Protocol: CMD -> CMD, User Amount, Users
 	ld b, 1
-	jp PO_ExchangeData
+	jr PO_ExchangeData
 
 .TradeTurn:
 	; Server Protocol: CMD, Action -> CMD, Action

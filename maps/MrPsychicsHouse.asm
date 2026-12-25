@@ -13,7 +13,7 @@ MrPsychicsHouse_MapScriptHeader:
 	bg_event  7,  1, BGEVENT_JUMPSTD, difficultbookshelf
 
 	def_object_events
-	object_event  5,  3, SPRITE_FISHING_GURU, SPRITEMOVEDATA_STANDING_LEFT, 0, 0, -1, PAL_NPC_GREEN, OBJECTTYPE_SCRIPT, 0, MrPsychic, -1
+	object_event  5,  3, SPRITE_FISHING_GURU, SPRITEMOVEDATA_STANDING_LEFT, 0, 0, -1, PAL_NPC_PURPLE, OBJECTTYPE_SCRIPT, 0, MrPsychic, -1
 
 MrPsychic:
 	faceplayer
@@ -36,14 +36,26 @@ MrPsychicsHouseTutorZenHeadbuttScript:
 	special Special_MoveTutor
 	ifequalfwd $0, .TeachMove
 .TutorRefused
-	jumpopenedtext Text_MrPsychicsHouseTutorRefused
+	jumpthisopenedtext
+
+	text "…I was wrong?"
+	done
 
 .NoSilverLeaf
-	jumpopenedtext Text_MrPsychicsHouseTutorNoSilverLeaf
+	jumpthisopenedtext
+
+	text "You don't have a"
+	line "Silver Leaf…"
+	done
 
 .TeachMove
 	takeitem SILVER_LEAF
-	jumpopenedtext Text_MrPsychicsHouseTutorTaught
+	jumpthisopenedtext
+
+	text "Your #mon now"
+	line "knows how to use"
+	cont "Zen Headbutt."
+	done
 
 MrPsychicText:
 	text "…"
@@ -66,23 +78,9 @@ Text_MrPsychicsHouseTutorZenHeadbutt:
 	line "Silver Leaf."
 	done
 
-Text_MrPsychicsHouseTutorNoSilverLeaf:
-	text "You don't have a"
-	line "Silver Leaf…"
-	done
 
 Text_MrPsychicsHouseTutorQuestion:
 	text "Should I teach"
 	line "your #mon"
 	cont "Zen Headbutt?"
-	done
-
-Text_MrPsychicsHouseTutorRefused:
-	text "…I was wrong?"
-	done
-
-Text_MrPsychicsHouseTutorTaught:
-	text "Your #mon now"
-	line "knows how to use"
-	cont "Zen Headbutt."
 	done

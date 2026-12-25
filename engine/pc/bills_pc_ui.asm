@@ -52,9 +52,9 @@ _BillsPC:
 	ld hl, rIE
 	res B_IE_STAT, [hl]
 	ld a, LOW(LCDGeneric)
-	ldh [hFunctionTargetLo], a
+	ldh [hLCDInterruptFunctionTargetLo], a
 	ld a, HIGH(LCDGeneric)
-	ldh [hFunctionTargetHi], a
+	ldh [hLCDInterruptFunctionTargetHi], a
 
 	call ReturnToMapFromSubmenu
 	pop af
@@ -74,9 +74,7 @@ _BillsPC:
 
 .Text_GottaHavePokemon:
 	; You gotta have #MON to call!
-	text_far _PCGottaHavePokemonText
-	text_end
-
+	text_farend _PCGottaHavePokemonText
 BillsPC_LoadUI:
 	ld a, 1
 	ldh [rVBK], a
@@ -112,16 +110,18 @@ BillsPC_LoadUI:
 
 	call BillsPC_BlankCursorItem
 
-	; Held item icon
+	; Held item icons
 	ld hl, vTiles3 tile $1c
 	ld de, HeldItemIcons
-	lb bc, BANK(HeldItemIcons), 2
+	lb bc, BANK(HeldItemIcons), NUM_HELD_ITEM_TYPES
 	call Get2bpp
+	assert $1c + NUM_HELD_ITEM_TYPES <= $20, \
+		"held item icons overlap tile $20 (item for mon cursor is hovering)"
 
 	; Cursor mode and Pack sprites
 	ld hl, BillsPC_ObjGFX
 	ld de, vTiles3 tile $24
-	lb bc, BANK(BillsPC_ObjGFX), 23
+	lb bc, BANK(BillsPC_ObjGFX), 27
 	call DecompressRequest2bpp
 
 	xor a
@@ -156,10 +156,12 @@ BillsPC_LoadUI:
 	dec [hl]
 
 	; Gender symbols and shiny star
-	ld hl, BattleExtrasGFX
-	ld de, vTiles2 tile $42
-	lb bc, BANK(BattleExtrasGFX), 3
-	call DecompressRequest2bpp
+	ld de, wBillsPC_ItemVWF
+	farcall CopyColoredMaleFemaleShinyTiles
+	ld hl, vTiles2 tile $42
+	ld de, wBillsPC_ItemVWF
+	lb bc, BANK(@), 3
+	call Get2bpp
 
 	; Box frame tiles and Pokérus symbols
 	ld hl, BillsPC_TileGFX
@@ -292,7 +294,7 @@ UseBillsPC:
 	call .WriteIconTilemap
 
 	; Update attribute map data
-	ld b, 2
+	ld b, MAPS_COPY_SET_DEFAULT_PALS
 	call SafeCopyTilemapAtOnce
 
 	; Copy LCD code to WRAM0
@@ -303,9 +305,9 @@ UseBillsPC:
 
 	; Set up for HBlank palette switching
 	ld a, LOW(wLCDBillsPC1)
-	ldh [hFunctionTargetLo], a
+	ldh [hLCDInterruptFunctionTargetLo], a
 	ld a, HIGH(wLCDBillsPC1)
-	ldh [hFunctionTargetHi], a
+	ldh [hLCDInterruptFunctionTargetHi], a
 	ld hl, rIE
 	set B_IE_STAT, [hl]
 
@@ -433,7 +435,9 @@ BillsPC_BlankTiles:
 
 BillsPC_SetCursorMode:
 	call _BillsPC_SetCursorMode
-	jmp BillsPC_SetPals
+BillsPC_SetPals:
+	call BillsPC_ApplyPals
+	jmp SetDefaultBGPAndOBP
 
 _BillsPC_SetCursorMode:
 ; Switches cursor mode and updates the cursor palette. Doesn't write palettes,
@@ -485,7 +489,7 @@ BillsPC_SafeRequest2bppInWRA6::
 	call RunFunctionInWRA6
 
 BillsPC_SafeGet2bpp:
-; Only copies graphics when doing so wont interfere with hblank palette usage.
+; Only copies graphics when doing so won't interfere with hblank palette usage.
 ; Otherwise, wait until next frame.
 	ldh a, [rLY]
 	cp $40
@@ -832,31 +836,6 @@ BillsPC_Withdraw:
 	ld b, 0
 	jr MoveCurMonToBox
 
-BillsPC_Deposit:
-	ld a, [wCurBox]
-	inc a
-	ld b, a
-	; fallthrough
-MoveCurMonToBox:
-	push bc
-	call BillsPC_GetCursorSlot
-	ld d, b
-	ld e, c
-	pop bc
-	ld c, 0
-	call BillsPC_SwapStorage
-	ret nz ; failed
-
-	; Perform movement animation.
-	ld c, a
-	push de
-	ld d, b
-	ld e, c
-	pop bc
-	push bc
-	call BillsPC_PerformQuickAnim
-	pop bc
-	; fallthrough
 CheckPartyShift:
 ; Shifts entries around to ensure there are no blank party entries.
 ; This is a purely graphical effect, internal PC functions has already
@@ -900,6 +879,34 @@ CheckPartyShift:
 	ld a, [hl]
 	and a
 	ret
+
+BillsPC_Deposit:
+	ld a, [wCurBox]
+	inc a
+	ld b, a
+	; fallthrough
+MoveCurMonToBox:
+	push bc
+	call BillsPC_GetCursorSlot
+	ld d, b
+	ld e, c
+	pop bc
+	ld c, 0
+	call BillsPC_SwapStorage
+	ret nz ; failed
+
+	; Perform movement animation.
+	ld c, a
+	push de
+	ld d, b
+	ld e, c
+	pop bc
+	push bc
+	call BillsPC_PerformQuickAnim
+	pop bc
+	call CheckPartyShift
+	; Refresh the portrait and details for the slot left under the cursor.
+	; fallthrough
 
 GetCursorMon:
 ; Prints data about Pokémon at cursor if nothing is held (underline to force).
@@ -1060,13 +1067,13 @@ _GetCursorMon:
 	call Get2bpp
 	pop af
 	and a
-	ld de, vTiles3 tile $00
+	ld de, vTiles3 tile $00 ; no item
 	jr z, .got_item_tile
-	ld d, a
-	call ItemIsMail
-	ld de, vTiles3 tile $1c
-	jr c, .got_item_tile
-	ld de, vTiles3 tile $1d
+	call BillsPC_GetItemIconOffset
+	ld hl, vTiles3 tile $1c ; item icons
+	add hl, de
+	ld d, h
+	ld e, l
 .got_item_tile
 	ld hl, vTiles3 tile $20
 	ld c, 1
@@ -1121,7 +1128,7 @@ _GetCursorMon:
 	ld [hl], OAM_BANK1
 .item_icon_done
 
-	ld b, 0
+	ld b, MAPS_COPY_SKIP_PALS
 	call SafeCopyTilemapAtOnce
 
 	; Clear text
@@ -1205,6 +1212,32 @@ _GetCursorMon:
 	jr nz, .item_loop_begin
 .ret_nz
 	or 1
+	ret
+
+BillsPC_GetItemIconOffset:
+; input: a = item ID
+; output: de = offset in tiles
+	ld d, 0
+	call ItemIsMail_a ; preserves a
+	ld e, HELDTYPE_MAIL tiles
+	ret c
+	cp FIRST_BERRY
+	jr c, .not_berry
+	cp FIRST_BERRY + NUM_BERRIES
+	ld e, HELDTYPE_BERRY tiles
+	ret c
+.not_berry
+	ld c, a
+	ld b, 0
+	ld hl, ItemAttributes + ITEMATTR_EFFECT
+	ld a, ITEMATTR_STRUCT_LENGTH
+	rst AddNTimes
+	ld a, BANK(ItemAttributes)
+	call GetFarByte
+	and a
+	ld e, HELDTYPE_INERT_ITEM tiles
+	ret z
+	ld e, HELDTYPE_ITEM tiles
 	ret
 
 BillsPC_CheckBagDisplay:
@@ -1638,6 +1671,7 @@ BillsPC_MoveIconData:
 	ld a, BANK(wOBPals1)
 	ldh [rWBK], a
 	xor a
+	assert NO_BG_MAP_TRANSFER == 0
 	ldh [hBGMapMode], a
 
 	; Copy palette data
@@ -1727,6 +1761,7 @@ BillsPC_MoveIconData:
 	xor a
 	ldh [rVBK], a
 	inc a
+	assert TRANSFER_TILEMAP == 1
 	ldh [hBGMapMode], a
 	ret
 
@@ -2052,6 +2087,7 @@ BillsPC_FinishQuickAnim:
 	ld c, a
 	push bc
 	xor a
+	assert NO_BG_MAP_TRANSFER == 0
 	ldh [hBGMapMode], a
 	inc a
 	ldh [rVBK], a
@@ -2313,10 +2349,11 @@ BillsPC_MoveItem:
 	call BillsPC_CursorPick1
 	pop bc
 
-	ld a, 1
-	ldh [rVBK], a
-	dec a
+	assert NO_BG_MAP_TRANSFER == 0
+	xor a
 	ldh [hBGMapMode], a
+	inc a ; 1
+	ldh [rVBK], a
 
 	; Load held item icon
 	ld hl, wShadowOAMSprite31
@@ -2340,6 +2377,7 @@ BillsPC_MoveItem:
 	xor a
 	ldh [rVBK], a
 	inc a
+	assert TRANSFER_TILEMAP == 1
 	ldh [hBGMapMode], a
 
 	call GetCursorMon
@@ -2349,16 +2387,14 @@ BillsPC_MoveItem:
 	ret
 
 BillsPC_LoadCursorItemIcon:
+	ld a, [wBillsPC_CursorItem]
+	call BillsPC_GetItemIconOffset
+	ld hl, HeldItemIcons
+	add hl, de
+	ld d, h
+	ld e, l
 	ld hl, vTiles3 tile $08
 	lb bc, BANK(HeldItemIcons), 1
-
-	ld a, [wBillsPC_CursorItem]
-	ld d, a
-	call ItemIsMail
-	ld de, HeldItemIcons ; mail icon
-	jr c, .got_item_tile
-	ld de, HeldItemIcons tile 1 ; regular item icon
-.got_item_tile
 	jmp BillsPC_SafeGet2bpp
 
 BillsPC_BagItem:
@@ -2414,7 +2450,7 @@ _BillsPC_BagItem:
 
 	call BillsPC_TakeMail
 	push af
-	ld b, 0
+	ld b, MAPS_COPY_SKIP_PALS
 	call SafeCopyTilemapAtOnce
 	pop af
 	sbc a
@@ -2470,6 +2506,7 @@ BillsPC_UpdateStorage_CheckMewtwo:
 .update
 	; Reload icon
 	xor a
+	assert NO_BG_MAP_TRANSFER == 0
 	ldh [hBGMapMode], a
 	inc a
 	ldh [rVBK], a
@@ -2495,6 +2532,7 @@ BillsPC_UpdateStorage_CheckMewtwo:
 	xor a
 	ldh [rVBK], a
 	inc a
+	assert TRANSFER_TILEMAP == 1
 	ldh [hBGMapMode], a
 .done
 	jmp PopBCDEHL
@@ -2650,16 +2688,11 @@ BillsPC_EggsCantHoldItemsText:
 
 BillsPC_CanReleaseMon:
 ; Verifies if the given mon in box b, slot c, can be released. Sets wTempMon.
-; Returns the following in a:
-; 0: Can release
-; 1: Can't release last healthy mon
-; 2: Can't release Egg
-; 3: Can't release mon knowing HMs
-; 4: Empty slot
+; Returns a `RELEASE_*` enum in a.
 	; Is there even anything there?
 	call GetStorageBoxMon
 	ld a, RELEASE_EMPTY
-	jr z, .done
+	ret z
 
 	; If we're dealing with our party, ensure that this isn't our last mon.
 	ld a, b
@@ -2676,24 +2709,29 @@ BillsPC_CanReleaseMon:
 	pop de
 	pop hl
 	ld a, RELEASE_LAST_HEALTHY
-	jr c, .done
+	ret c
 	; fallthrough
 .not_last_healthy
-	; Can't release Eggs.
 	ld a, [wTempMonIsEgg]
-	bit MON_IS_EGG_F, a
-	jr z, .not_egg
+	and 1 << MON_IS_EGG_F
+	jr nz, .is_egg
+	assert RELEASE_OK == 0
+	xor a
+	ret
 
+.is_egg
 	; Allow release of Bad Eggs.
 	ld a, [wTempMonNickname]
 	cp 'B' ; Assume "Bad Egg" (since the only alternative is "Egg").
 	ld a, RELEASE_EGG
-	ret nz
+	ret z
 
-.not_egg
-	xor a ; RELEASE_OK
-.done
-	and a
+	; Releasing Eggs is allowed after Togepi hatches, with different flavor text.
+	eventflagcheck EVENT_TOGEPI_HATCHED
+	ld a, RELEASE_EGG_BEFORE_TOGEPI
+	ret z
+	assert RELEASE_EGG_BEFORE_TOGEPI - 1 == RELEASE_EGG
+	dec a
 	ret
 
 RemoveStorageBoxMon_MaybeRespawn:
@@ -2724,6 +2762,13 @@ RemoveStorageBoxMon_MaybeRespawn:
 	jr nz, .loop
 
 	; This is ours. Check which, if any, beast we should respawn.
+	; All the beasts have 8-bit species, so a single extspecies check covers all.
+	assert HIGH(RAIKOU) == 0
+	assert HIGH(ENTEI) == 0
+	assert HIGH(SUICUNE) == 0
+	ld a, [wTempMonForm]
+	and EXTSPECIES_MASK
+	jr z, .done
 	ld a, [wTempMonSpecies]
 	cp RAIKOU
 	jr nz, .not_raikou
@@ -2771,7 +2816,8 @@ BillsPC_ReleaseAll:
 	jr z, .releases_done
 
 	call BillsPC_CanReleaseMon
-	jr nz, .failed_release
+	cp CANNOT_RELEASE
+	jr nc, .failed_release
 	inc d
 	push de
 	call RemoveStorageBoxMon_MaybeRespawn
@@ -2826,10 +2872,14 @@ BillsPC_ReleaseAll:
 	text "The Box is empty."
 	prompt
 
+; The only possible reason a Pokémon cannot be released is if it is an Egg *and*
+; you have not hatched the Mystery Egg (Togepi) yet. As such, if the .NothingReleased
+; or .TheRestWasnt messages are printed, it's because Eggs can't be released *yet*,
+; so they're accurate.
+
 .NothingReleased:
 	text "You can't release"
-	line "Eggs or #mon"
-	cont "with HM moves."
+	line "Eggs."
 	prompt
 
 .ReleasedXMon:
@@ -2839,25 +2889,26 @@ BillsPC_ReleaseAll:
 	prompt
 
 .TheRestWasnt:
-	text "The rest are Eggs"
-	line "or know HM moves."
+	text "The rest are Eggs."
 	prompt
 
 BillsPC_Release:
 	call BillsPC_GetCursorSlot
 	call BillsPC_CanReleaseMon
-	ld hl, BillsPC_LastPartyMon
-	dec a ; RELEASE_LAST_HEALTHY
-	jr z, .print
-	ld hl, .CantReleaseEgg
-	dec a ; RELEASE_EGG
-	jr z, .print
-	ld hl, .CantReleaseHMMons
-	dec a ; RELEASE_HM
-	jr z, .print
 
-	; We don't need to check for empty slot since we can't get to this menu in
-	; that case.
+	cp RELEASE_LAST_HEALTHY
+	ld hl, BillsPC_LastPartyMon
+	jmp z, BillsPC_PrintText
+
+	cp RELEASE_EGG_BEFORE_TOGEPI
+	ld hl, BillsPC_MysteriousEgg
+	jmp z, BillsPC_PrintText
+
+	; We don't need to check for RELEASE_EMPTY since we can't get to this menu
+	; in that case.
+
+	push af
+
 	call BillsPC_HideCursorAndMode
 	ld hl, .ReallyReleaseMon
 	call MenuTextbox
@@ -2873,14 +2924,22 @@ BillsPC_Release:
 
 	; Then release the mon.
 	call BillsPC_GetCursorSlot
+	pop af
 	push bc
+	push af
 	call RemoveStorageBoxMon_MaybeRespawn
 
 	; Print message and reload current cursor mon.
+	pop af
+	assert RELEASE_EGG == 1
+	dec a
+	ld hl, .ReleasedEgg
+	jr z, .got_text
 	ld hl, .WasReleasedOutside
+.got_text
 	call PrintText
 
-	call .done
+	call .finish
 	pop bc
 	lb de, -1, -1
 	call BillsPC_MoveIconData
@@ -2888,20 +2947,14 @@ BillsPC_Release:
 	jmp GetCursorMon
 
 .done
+	pop af
+.finish
 	call BillsPC_UpdateCursorLocation
 	jmp CloseWindow
 
-.print
-	jmp BillsPC_PrintText
-
-.CantReleaseEgg:
-	text "You can't release"
-	line "an Egg!"
-	prompt
-
-.CantReleaseHMMons:
-	text "You can't release"
-	line "<PK><MN> with HM moves!"
+.ReleasedEgg:
+	text "The Egg was sent"
+	line "to Prof.Elm."
 	prompt
 
 .ReallyReleaseMon:
@@ -3089,9 +3142,10 @@ BillsPC_ChangeBox:
 	call BillsPC_RefreshTheme
 	call DelayFrame ; Avoid screen tearing
 	call BillsPC_PrintBoxName
-	ld b, 0
+	ld b, MAPS_COPY_SKIP_PALS
 	call SafeCopyTilemapAtOnce
 	xor a
+	assert NO_BG_MAP_TRANSFER == 0
 	ldh [hBGMapMode], a
 	inc a
 	ldh [rVBK], a
@@ -3099,6 +3153,7 @@ BillsPC_ChangeBox:
 	xor a
 	ldh [rVBK], a
 	inc a
+	assert TRANSFER_TILEMAP == 1
 	ldh [hBGMapMode], a
 	ret
 
@@ -3401,15 +3456,18 @@ BillsPC_LastPartyMon:
 	line "healthy #mon!"
 	prompt
 
+BillsPC_MysteriousEgg:
+	text "That's a mysterious"
+	line "#mon Egg!"
+	prompt
+
 BillsPC_MustSaveToContinue:
 	text "Save the game to"
 	line "do this?"
 	done
 
 BillsPC_GameSaved:
-	text_far _SavedTheGameText
-	text_end
-
+	text_farend _SavedTheGameText
 BillsPC_PlaceHeldMon:
 ; Places held mon at the current cursor location. Might perform swaps, or even
 ; be aborted, depending on circumstances.
@@ -3505,10 +3563,6 @@ BillsPC_PlaceHeldMon:
 	ld [wBillsPC_CursorHeldSlot], a
 	ret
 
-BillsPC_SetPals:
-	call BillsPC_ApplyPals
-	jmp SetDefaultBGPAndOBP
-
 BillsPC_ApplyPals:
 ; Sets palettes. This writes palette data for HBlank row1 mons/etc into
 ; wBGPals1. This avoids wrong palette flickering for a single frame.
@@ -3587,7 +3641,7 @@ BillsPC_RestoreUI:
 	call _BillsPC_SetCursorMode
 	call BillsPC_ApplyPals
 	call GetCursorMon
-	ld b, 2
+	ld b, MAPS_COPY_SET_DEFAULT_PALS
 	call SafeCopyTilemapAtOnce
 
 	ld a, 71
@@ -3595,7 +3649,7 @@ BillsPC_RestoreUI:
 	ld hl, rIE
 	set B_IE_STAT, [hl]
 
-	ld a, 1
+	ld a, TRANSFER_TILEMAP
 	ldh [hBGMapMode], a
 	ret
 
@@ -3640,11 +3694,11 @@ BillsPC_CursorPosValid:
 	ret
 
 BillsPC_LCDCode:
-LOAD UNION "Misc 1326", WRAM0
+LOAD UNION "Misc 1300", WRAM0
 wLCDBillsPC1::
 	; Write boxmon palettes
 	ldh a, [rSTAT]
-	bit B_STAT_LYCF, a
+	bit B_STAT_LYC_EQ, a
 	jr z, .donepc
 	push hl
 	push bc
@@ -3679,9 +3733,9 @@ endr
 
 	; prepare for partymon write
 	ld a, LOW(wLCDBillsPC2)
-	ldh [hFunctionTargetLo], a
+	ldh [hLCDInterruptFunctionTargetLo], a
 	ld a, HIGH(wLCDBillsPC2)
-	ldh [hFunctionTargetHi], a
+	ldh [hLCDInterruptFunctionTargetHi], a
 	pop bc
 	pop hl
 .donepc
@@ -3755,9 +3809,9 @@ endr
 	dec c
 	jr nz, .busyloop
 	ld a, LOW(wLCDBillsPC3)
-	ldh [hFunctionTargetLo], a
+	ldh [hLCDInterruptFunctionTargetLo], a
 	ld a, HIGH(wLCDBillsPC3)
-	ldh [hFunctionTargetHi], a
+	ldh [hLCDInterruptFunctionTargetHi], a
 	pop de
 	pop bc
 	pop hl
@@ -3794,9 +3848,9 @@ endr
 	pop af
 	ldh [rWBK], a
 	ld a, LOW(wLCDBillsPC1)
-	ldh [hFunctionTargetLo], a
+	ldh [hLCDInterruptFunctionTargetLo], a
 	ld a, HIGH(wLCDBillsPC1)
-	ldh [hFunctionTargetHi], a
+	ldh [hLCDInterruptFunctionTargetHi], a
 	pop de
 	pop bc
 	pop hl

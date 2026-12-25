@@ -96,6 +96,12 @@ _HowManyShouldIMakeText::
 	line "make?"
 	done
 
+SECTION "_HowManyDoYouWantToSellText", ROMX
+_HowManyDoYouWantToSellText::
+	text "How many do you"
+	line "want to sell?"
+	done
+
 SECTION "_RecoveredSomeHPText", ROMX
 _RecoveredSomeHPText::
 	text_ram wStringBuffer1
@@ -651,12 +657,6 @@ _OPT_PokemonChannelText::
 	text "#mon"
 	done
 
-SECTION "_PokedexShowText", ROMX
-_PokedexShowText::
-	line ""
-	text_ram wStringBuffer1
-	done
-
 ; Pokémon Music Channel / Pokémusic
 
 SECTION "_BenIntroText1", ROMX
@@ -1029,12 +1029,12 @@ _BuenaRadioMidnightText8::
 
 SECTION "_BuenaRadioMidnightText9", ROMX
 _BuenaRadioMidnightText9::
-	text "I'm outta here!"
+	line "I'm outta here!"
 	done
 
 SECTION "_BuenaRadioMidnightText10", ROMX
 _BuenaRadioMidnightText10::
-	text "…"
+	line "…"
 	done
 
 SECTION "_BuenaOffTheAirText", ROMX
@@ -2131,7 +2131,9 @@ _RodBiteText::
 SECTION "_RodNothingText", ROMX
 _RodNothingText::
 	text "Not even a nibble!"
-	prompt
+
+	para "Keep fishing?"
+	done
 
 SECTION "_CantGetOffBikeText", ROMX
 _CantGetOffBikeText::
@@ -2979,16 +2981,6 @@ _OakPCText4::
 	line "Oak's PC closed."
 	done
 
-SECTION "_MemoryGameYeahText", ROMX
-_MemoryGameYeahText::
-	text " , yeah!"
-	done
-
-SECTION "_MemoryGameDarnText", ROMX
-_MemoryGameDarnText::
-	text "Darn…"
-	done
-
 SECTION "_StartMenuContestEndText", ROMX
 _StartMenuContestEndText::
 	text "Would you like to"
@@ -3343,17 +3335,6 @@ _SaveFileCorruptedText::
 	text "The save file is"
 	line "corrupted!"
 	prompt
-
-SECTION "_WindowPoppingErrorText", ROMX
-_WindowPoppingErrorText::
-	text "No windows avail-"
-	line "able for popping."
-	done
-
-SECTION "_ObjectEventText", ROMX
-_ObjectEventText::
-	text "Object event"
-	done
 
 SECTION "_GainedItemText", ROMX
 _GainedItemText::

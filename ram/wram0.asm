@@ -105,103 +105,16 @@ wTempoAdjustment:: db
 ; audio engine output
 wNoiseHit:: db
 
-SECTION "WRAM 0", WRAM0
 
-wMonType:: db
+SECTION "Video", WRAM0
 
-wCurSpecies::
-wCurMove::
-wCreditsSpawn::
-	db
+wBGMapBuffer:: ds 48
+wBGMapBufferEnd::
+wBGMapPalBuffer:: ds 48
+wBGMapPalBufferEnd::
+wBGMapBufferPtrs:: ds 48 ; 24 bg map addresses (16x8 tiles)
+wTileAnimationTimer:: db
 
-wTimeSinceText:: db
-
-wCurOptionsPage:: db
-
-wBattleTowerBattleEnded::
-	db
-
-wCurForm:: db
-
-wRNGState:: ds 4
-wRNGCumulativeDividerPlus:: dw
-wRNGCumulativeDividerMinus:: db
-
-wBoxAlignment:: db
-wInputType:: db
-wAutoInputAddress:: dw
-wAutoInputBank:: db
-wAutoInputLength:: db
-
-wMonStatusFlags:: db
-wGameLogicPaused:: db
-wSpriteUpdatesEnabled:: db
-wMapTimeOfDay:: db
-
-wPrevDexEntry:: db
-
-wPrevLandmark:: db
-wCurLandmark:: db
-wLandmarkSignTimer:: dw
-wLinkMode::
-; 0 not in link battle
-; 1 link battle
-; 4 mobile battle
-	db
-
-wPlayerNextMovement:: db
-wPlayerMovement:: db
-
-wMovementObject:: db
-wMovementDataPointer:: ds 3 ; dba
-
-wMovementByteWasControlSwitch:: db
-
-UNION
-wObjectPriorities:: ds NUM_OBJECT_STRUCTS
-NEXTU
-wMovementPointer:: dw
-	ds 2
-wTempObjectCopyMapObjectIndex:: db
-wTempObjectCopySprite:: db
-wTempObjectCopySpriteVTile:: db
-wTempObjectCopyPalette:: db
-wTempObjectCopyMovement:: db
-wTempObjectCopyRange:: db
-wTempObjectCopyX:: db
-wTempObjectCopyY:: db
-wTempObjectCopyRadius:: db
-ENDU
-
-wTileDown:: db
-wTileUp:: db
-wTileLeft:: db
-wTileRight:: db
-
-wTilePermissions::
-; set if tile behavior prevents
-; you from walking in that direction
-; bit 3: down
-; bit 2: up
-; bit 1: left
-; bit 0: right
-	db
-
-wPanningAroundTinyMap:: db
-wSavedXCoord:: db
-
-wLinkOtherPlayerGameID:: db
-wLinkOtherPlayerVersion:: dw
-wLinkOtherPlayerMinTradeVersion:: dw
-wLinkOtherPlayerGender:: db
-
-wPalFlags:: db
-
-wPlayerCurrentOAMSlot:: db
-
-wMapSetupFlags:: db
-
-wPrinterConnectionOpen:: db
 
 SECTION "Sprite Animations", WRAM0
 
@@ -253,6 +166,9 @@ wShadowOAMEnd::
 SECTION "Tilemap and Attrmap", WRAM0
 
 ; Some code depend on these being next to each other in memory.
+; Walking streams directly to wBGMapBuffer/wBGMapPalBuffer and does not
+; maintain these screen buffers. Call LoadMapPart before consuming a full
+; overworld screen (as map loading and ReanchorBGMap already do).
 wTilemap::
 ; 20x18 grid of 8x8 tiles
 	ds SCREEN_AREA
@@ -338,6 +254,7 @@ SECTION UNION "Misc 404", WRAM0
 wLinkMisc:: ds 10
 wLinkPlayerFixedPartyMon1ID:: ds 3
 	ds 37
+
 
 SECTION UNION "Misc 404", WRAM0
 ; polished link transfer buffer
@@ -665,7 +582,13 @@ wEnemyCharging:: db
 
 wGivingExperienceToExpShareHolders:: db
 
-wInAbility:: db ; disables animations for abilities among other things
+wInAbility::
+; bit 4: enemy ability visible
+; bit 3: player ability visible
+; bit 2: enemy ability pending
+; bit 1: player ability pending
+; bit 0: ongoing ability trigger
+	db
 
 wBattleEnded:: db
 
@@ -805,6 +728,7 @@ wPokegearRadioChannelAddr:: dw
 wPokegearRadioMusicPlaying:: db
 wPokegearNumberBuffer:: db
 wPokegearMapCursorSpawnpoint:: db
+wPokegearPhoneMaxContact:: db
 
 
 SECTION UNION "Misc 404", WRAM0
@@ -848,25 +772,6 @@ wDiscardPileEnd::
 wCardFlipEnd::
 
 
-;SECTION UNION "Misc 404", WRAM0
-;; memory game
-;	ds 172
-;
-;wMemoryGame::
-;wMemoryGameCards:: ds 9 * 5
-;wMemoryGameCardsEnd::
-;wMemoryGameLastCardPicked:: db
-;wMemoryGameCard1:: db
-;wMemoryGameCard2:: db
-;wMemoryGameCard1Location:: db
-;wMemoryGameCard2Location:: db
-;wMemoryGameNumberTriesRemaining:: db
-;wMemoryGameLastMatches:: ds 5
-;wMemoryGameCounter:: db
-;wMemoryGameNumCardsMatched:: db
-;wMemoryGameEnd::
-
-
 SECTION UNION "Misc 404", WRAM0
 ; Unown puzzle
 	ds 172
@@ -876,38 +781,15 @@ wPuzzlePieces:: ds 6 * 6
 wUnownPuzzleEnd::
 
 
-SECTION "Footprint Queue", WRAM0
-; volatile footprints in sand
-
-wFootprintQueue:: ds 3 * 2 + 1
-
-
-SECTION UNION "Misc 69", WRAM0 ; Giggidy
-
-	ds 69 ; it's free real estate
-
-
-SECTION UNION "Misc 69", WRAM0
-; mobile lights
-
-wMobileLightsStep:: db
-wMobileLightsFlags:: db
-wMobileLightsTimer:: db
-
-wcf65:: db
-wMobileAdapaterDevice:: db
-wcf64:: db
-
-SECTION UNION "Misc 1326", WRAM0
+SECTION UNION "Misc 1300", WRAM0
 ; overworld map
 
-; large enough for 45x20 NavelRockInside.ablk; (45+6)x(20+6) = 1326
-; was originally only 1300 bytes
-wOverworldMapBlocks:: ds 1326
+; large enough for 32x27 Route41.ablk; (32+6)x(27+6) = 1254
+wOverworldMapBlocks:: ds 1300
 wOverworldMapBlocksEnd::
 
 
-SECTION UNION "Misc 1326", WRAM0
+SECTION UNION "Misc 1300", WRAM0
 ; psychic inver party
 
 ; large enough for 4x4 KantoHouse1.asm in wOverworldMapBlocks
@@ -924,20 +806,20 @@ wInverGroup::
 	endr
 
 
-SECTION UNION "Misc 1326", WRAM0
+SECTION UNION "Misc 1300", WRAM0
 ; mobile data
 
-; Assumes map blockdata for Pokécenters never exceed 308 bytes (size of PCC).
-	ds 308
-
-; skip the next 131 bytes to ensure we are after wLinkMobileDataEnd
-	ds 131
+; Leave room for the largest Pokémon Center map and the link party.
+wMobileMapBlocks::
+	ds (GOLDENROD_POKECOM_CENTER_1F_WIDTH + 2 * MAP_CONNECTION_PADDING_WIDTH) * (GOLDENROD_POKECOM_CENTER_1F_HEIGHT + 2 * MAP_CONNECTION_PADDING_WIDTH)
+wMobileMapBlocksEnd::
+	ds 439 - (wMobileMapBlocksEnd - wMobileMapBlocks)
 
 ; mobile mail data
 wMobileLinkReceivedMail:: ds MAIL_STRUCT_LENGTH * PARTY_LENGTH
 wMobileLinkReceivedMailEnd:: db
 
-	ds 67 ; Giggidy
+	ds 41 ; padding
 
 wMobilePacket::
 wMobilePacketCommand:: db
@@ -1003,21 +885,21 @@ wPO_RNGPointer:: db
 wPO_BattleLog:: dw
 wPO_End::
 
-assert wPO_End - STARTOF("Misc 1326") == 1326
+assert wPO_End - STARTOF("Misc 1300") == 1300
 
 
-SECTION UNION "Misc 1326", WRAM0
+SECTION UNION "Misc 1300", WRAM0
 ; credits image
 
-wCreditsBlankFrame2bpp:: ds 8 * 8 * 2
+wCreditsBlankFrame2bpp:: ds 16 tiles
 
 
-SECTION UNION "Misc 1326", WRAM0
+SECTION UNION "Misc 1300", WRAM0
 ; Bill's PC
 
 	; LCD hblank code block. Labels are defined as part of the code.
 	ds $cf
-	assert BillsPC_LCDCode.End - BillsPC_LCDCode == @ - STARTOF("Misc 1326")
+	assert BillsPC_LCDCode.End - BillsPC_LCDCode == @ - STARTOF("Misc 1300")
 
 ; If you change ordering of this, remember to fix LCD hblank code too.
 ; Note that (as of when comment was written), hblank can't always keep up
@@ -1091,28 +973,29 @@ wSummaryMoveSwap:: db
 
 ; Used to align window buffer for DMA copying
 ; Feel free to use or move data, an assert will fail if the memory becomes misaligned
-ds 13
+ds 9
 assert @ % 16 == 0
 
 wSummaryScreenWindowBuffer:: ds 32 * 10
+wSummaryScreenPPTileBuffer:: ds 3 * TILE_1BPP_SIZE
 
-SECTION UNION "Misc 1326", WRAM0
+
+SECTION UNION "Misc 1300", WRAM0
 ; raw link data
 
 wLinkData:: ds 1300
 wLinkDataEnd::
 
 
-SECTION UNION "Misc 1326", WRAM0
-; link data members
+SECTION UNION "Misc 1300", WRAM0
+; decoded link data members (without the serial preamble)
 
 wLinkPlayerName:: ds NAME_LENGTH
 wLinkPartyCount:: db
-wLinkPartySpecies:: ds PARTY_LENGTH
-wLinkPartyEnd:: db ; older code doesn't check PartyCount
 
 UNION
 ; link player data
+wLinkPlayerID:: dw
 wLinkPlayerData::
 for n, 1, PARTY_LENGTH + 1
 wLinkPlayerPartyMon{d:n}:: party_struct wLinkPlayerPartyMon{d:n}
@@ -1128,7 +1011,7 @@ for n, 1, PARTY_LENGTH + 1
 wLinkPlayerPartyMon{d:n}Nickname:: ds MON_NAME_LENGTH
 endr
 wLinkPlayerDataEnd::
-assert wLinkPlayerDataEnd < wMobilePacket, "wLinkPlayerData spills into Mobile data"
+assert wLinkPlayerDataEnd <= wMobileLinkReceivedMail, "wLinkPlayerData spills into Mobile data"
 
 NEXTU
 ; link patch lists
@@ -1137,7 +1020,7 @@ wLinkPatchList2:: ds SERIAL_PATCH_LIST_LENGTH
 ENDU
 
 
-SECTION UNION "Misc 1326", WRAM0
+SECTION UNION "Misc 1300", WRAM0
 ; link mail data
 	ds 500
 
@@ -1156,7 +1039,7 @@ wLinkOTMailEnd::
 	ds 10
 
 
-SECTION UNION "Misc 1326", WRAM0
+SECTION UNION "Misc 1300", WRAM0
 ; received link mail data
 	ds 500
 
@@ -1164,7 +1047,7 @@ wLinkReceivedMail:: ds MAIL_STRUCT_LENGTH * PARTY_LENGTH
 wLinkReceivedMailEnd:: db
 
 
-SECTION UNION "Misc 1326", WRAM0
+SECTION UNION "Misc 1300", WRAM0
 
 ; GB Printer data
 wGameboyPrinterRAM::
@@ -1201,19 +1084,108 @@ wGameboyPrinterRAMEnd::
 wPrinterOpcode:: db
 
 
-SECTION "Video", WRAM0
+SECTION UNION "Misc 1300", WRAM0
 
-wBGMapBuffer:: ds 48
-wBGMapBufferEnd::
-wBGMapPalBuffer:: ds 48
-wBGMapPalBufferEnd::
-wBGMapBufferPtrs:: ds 48 ; 24 bg map addresses (16x8 tiles)
-
-wTileAnimBuffer:: ds 1 tiles
-wTileAnimationTimer:: db
+wMPNotes:: ds 3 * 256
 
 
-SECTION "More WRAM 0", WRAM0
+SECTION "WRAM 0", WRAM0
+
+wMonType:: db
+
+wCurSpecies::
+wCurMove::
+wCreditsSpawn::
+	db
+
+wTimeSinceText:: db
+
+wCurOptionsPage:: db
+
+wBattleTowerBattleEnded:: db
+
+wCurForm:: db
+
+wRNGState:: ds 4
+wRNGCumulativeDividerPlus:: dw
+wRNGCumulativeDividerMinus:: db
+
+wBoxAlignment:: db
+wInputType:: db
+wAutoInputAddress:: dw
+wAutoInputBank:: db
+wAutoInputLength:: db
+
+wMonStatusFlags:: db
+wGameLogicPaused:: db
+wSpriteUpdatesEnabled:: db
+wMapTimeOfDay:: db
+
+wPrevDexEntry:: db
+
+wPrevLandmark:: db
+wCurLandmark:: db
+wLandmarkSignTimer:: dw
+wLinkMode::
+; 0 not in link battle
+; 1 link battle
+; 4 mobile battle
+	db
+
+wPlayerNextMovement:: db
+
+wNumHits:: db
+
+wMovementObject:: db
+wMovementDataPointer:: ds 3 ; dba
+
+wMovementByteWasControlSwitch:: db
+
+UNION
+wObjectPriorities:: ds NUM_OBJECT_STRUCTS
+NEXTU
+wMovementPointer:: dw
+	ds 2
+wTempObjectCopyMapObjectIndex:: db
+wTempObjectCopySprite:: db
+wTempObjectCopySpriteVTile:: db
+wTempObjectCopyPalette:: db
+wTempObjectCopyMovement:: db
+wTempObjectCopyRange:: db
+wTempObjectCopyX:: db
+wTempObjectCopyY:: db
+wTempObjectCopyRadius:: db
+ENDU
+
+wTileDown:: db
+wTileUp:: db
+wTileLeft:: db
+wTileRight:: db
+
+wTilePermissions::
+; set if tile behavior prevents
+; you from walking in that direction
+; bit 3: down
+; bit 2: up
+; bit 1: left
+; bit 0: right
+	db
+
+wPanningAroundTinyMap:: db
+wSavedXCoord:: db
+
+wLinkOtherPlayerGameID:: db
+wLinkOtherPlayerVersion:: dw
+wLinkOtherPlayerMinTradeVersion:: dw
+wLinkOtherPlayerGender:: db
+
+wPalFlags:: db
+
+wPlayerCurrentOAMSlot:: db
+
+wMapSetupFlags:: db
+
+wPrinterConnectionOpen:: db
 
 wMemCGBLayout:: db
 
@@ -1294,10 +1266,6 @@ wCardFlipCursorY:: db
 wCardFlipCursorX:: db
 wCardFlipWhichCard:: db
 
-;NEXTU
-;; unused memory game
-;wMemoryGameCardChoice:: db
-
 NEXTU
 ; magnet train
 wMagnetTrainOffset:: db
@@ -1331,8 +1299,8 @@ wRandomValue::
 wEchoRAMTest::
 	db
 wPrinterQueueLength::
-wFrameCounter2:: db
-wUnusedTradeAnimPlayEvolutionMusic:: db
+wFrameCounter2::
+	db
 
 ENDU
 
@@ -1479,8 +1447,6 @@ wBGP:: db
 wOBP0:: db
 wOBP1:: db
 
-wNumHits:: db
-
 wOverworldWeatherTimer:: db
 wOverworldWeatherCooldown:: db
 wSpriteOverlapCount:: db
@@ -1489,11 +1455,40 @@ wPrevWeather:: db
 wCurWeather:: db
 wPrevOvercastIndex:: db
 
+wPalState:: db
+wPalWhiteState:: db
+
+wPalStates::
+wPrevPalStates::
+wPrevPalWeatherState:: db
+wPrevPalDarknessState:: db
+wPrevPalOvercastIndexState:: db
+wPrevPalTimeOfDayPalState:: db
+
+wCurPalStates::
+wCurPalWeatherState:: db
+wCurPalDarknessState:: db
+wCurPalOvercastIndexState:: db
+wCurPalTimeOfDayPalState:: db
+
+; volatile footprints in sand
+wFootprintQueue:: ds 3 * 2 + 1
+
+wColoredMaleFemaleShinyTiles:: ds 3 tiles
+
+wSpecialPalStart:: db
+wSpecialPalCount:: db
+
+wSPBuffer:: dw
+
 
 SECTION "Options", WRAM0
 
 wOptions3::
 ; bit 0: keyword abc/qwerty
+; bit 1: nicknames always ("Yes")
+; bit 2: nicknames never ("No")
+; (bits 1 and 2 are never both set; both clear = "Ask")
 ; bits 3-7: unused
 	db
 
@@ -1503,7 +1498,7 @@ wOptions1::
 ; bit 0-1: text delay
 ;   inst 0; fast 1; mid 2; slow 3
 ; bit 2-3: text autoscroll
-;   none 0; start 1; a+b 2; a or b 3
+;   none 0; start 1; b 2; a or b 3
 ; bit 4: turning step
 ; bit 5: no text delay
 ; bit 6: stereo off/on
@@ -1565,6 +1560,7 @@ wDaysSince:: db
 ; Temporary backup for options
 wOptionsBuffer:: db
 
+
 SECTION "SRAM Access Count", WRAM0
 
 ; Contains a count of the number of times SRAM has been opened in a
@@ -1572,9 +1568,30 @@ SECTION "SRAM Access Count", WRAM0
 ; when loading a savestate.
 wSRAMAccessCount:: db
 
-SECTION "Rom Checksum", WRAM0
+
+SECTION "ROM Checksum", WRAM0
 
 ; Contains a copy of the rom checksum, read from the header. Used as
 ; protection against people trying to load a save state for a save in
 ; a different rom version.
 wRomChecksum:: dw
+
+
+SECTION "Object Palette Scan Scratch", WRAM0
+
+; Per-call results of the first dynamic object palette allocation pass.
+wResolvedObjectPals:: ds NUM_OBJECT_STRUCTS
+
+; Invalidate the selected map rectangle palettes across text/menu rendering.
+wPaletteSwapNeedsReload:: db
+wPaletteSwapReloadMask:: db
+
+
+SECTION "Mobile Trade Animation", WRAM0
+
+wMobileLightsStep:: db
+wMobileLightsFlags:: db
+wMobileLightsTimer:: db
+wcf65:: db
+wMobileAdapaterDevice:: db
+wcf64:: db

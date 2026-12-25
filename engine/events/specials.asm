@@ -174,14 +174,6 @@ Special_CardFlip:
 	ld hl, _CardFlip
 	; fallthrough
 
-;Special_UnusedMemoryGame:
-;	call Special_CheckCoins
-;	ret c
-;	ld a, BANK(_MemoryGame)
-;	ld hl, _MemoryGame
-;	call Special_StartGameCornerGame
-;	ret
-
 Special_StartGameCornerGame:
 	call FarQueueScript
 	call FadeToMenu_BackupSprites
@@ -221,14 +213,10 @@ Special_CheckCoins:
 
 .NoCoinsText:
 	; You have no coins.
-	text_far _NoCoinsText
-	text_end
-
+	text_farend _NoCoinsText
 .NoCoinCaseText:
 	; You don't have a COIN CASE.
-	text_far _NoCoinCaseText
-	text_end
-
+	text_farend _NoCoinCaseText
 Special_CheckLuckyNumberShowFlag:
 	ld hl, wLuckyNumberShowFlag
 	bit LUCKYNUMBERSHOW_GAME_OVER_F, [hl]
@@ -339,7 +327,7 @@ CheckIfTrendyPhraseIsLucky:
 
 RespawnOneOffs:
 	eventflagreset EVENT_BEAT_FLANNERY
-	eventflagreset EVENT_BEAT_KATY
+	eventflagreset EVENT_BEAT_LARRY
 	eventflagreset EVENT_BEAT_KUKUI
 	eventflagreset EVENT_BEAT_LAWRENCE
 	eventflagreset EVENT_BEAT_MARLON_AGAIN
@@ -446,7 +434,6 @@ RespawnOneOffs:
 	jr nz, .CaughtHoOh
 	eventflagreset EVENT_TIN_TOWER_ROOF_HO_OH
 	eventflagreset EVENT_FOUGHT_HO_OH
-	eventflagreset EVENT_EUSINES_HOUSE_EUSINE
 .CaughtHoOh
 
 	ld de, ENGINE_PLAYER_CAUGHT_GALARIAN_ARTICUNO
@@ -472,6 +459,9 @@ RespawnRoamingRaikou:
 	ld [wRoamMon1Species], a
 	ld a, 50
 	ld [wRoamMon1Level], a
+	assert HIGH(RAIKOU) == 0
+	ld a, PLAIN_FORM
+	ld [wRoamMon1Form], a
 	ld a, GROUP_ROUTE_42
 	ld [wRoamMon1MapGroup], a
 	ld a, MAP_ROUTE_42
@@ -485,6 +475,9 @@ RespawnRoamingEntei:
 	ld [wRoamMon2Species], a
 	ld a, 50
 	ld [wRoamMon2Level], a
+	assert HIGH(ENTEI) == 0
+	ld a, PLAIN_FORM
+	ld [wRoamMon2Form], a
 	ld a, GROUP_ROUTE_37
 	ld [wRoamMon2MapGroup], a
 	ld a, MAP_ROUTE_37
@@ -498,6 +491,9 @@ RespawnRoamingSuicune:
 	ld [wRoamMon3Species], a
 	ld a, 50
 	ld [wRoamMon3Level], a
+	assert HIGH(SUICUNE) == 0
+	ld a, PLAIN_FORM
+	ld [wRoamMon3Form], a
 	ld a, GROUP_ROUTE_38
 	ld [wRoamMon3MapGroup], a
 	ld a, MAP_ROUTE_38

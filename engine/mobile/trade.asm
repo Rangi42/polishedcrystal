@@ -21,6 +21,9 @@ LoadMobileTradeScreenGFX:
 	jmp DecompressRequest2bpp
 
 DoNextStepForMobileTradeLights:
+	ldh a, [hMobile]
+	and a
+	ret z
 	ld a, [wMobileLightsTimer]
 	and %1111111
 	jr nz, .done
@@ -169,8 +172,6 @@ Unknown_10327a:
 	db $00, $00, $01, $03
 
 MobileTradeAnimation:
-	xor a
-	ld [wUnusedTradeAnimPlayEvolutionMusic], a
 	ld hl, wPlayerTrademonSenderName
 	ld de, wOTTrademonSenderName
 	call MobileLinkTradeAnim_LoadTradePlayerNames
@@ -213,9 +214,6 @@ RunMobileTradeAnimSequence:
 	push af
 	set NO_TEXT_SCROLL, [hl]
 	call .TradeAnimLayout
-	ld a, [wUnusedTradeAnimPlayEvolutionMusic] ; TODO: figure out what can be removed if this is unused (presumably this and next 2 lines)
-	and a
-	jr nz, .anim_loop
 	ld e, MUSIC_EVOLUTION
 	call PlayMusic2
 .anim_loop
@@ -248,7 +246,7 @@ RunMobileTradeAnimSequence:
 	ldh [rVBK], a
 	hlbgcoord 0, 0
 	ld bc, STARTOF(VRAM) + SIZEOF(VRAM) - vBGMap0
-	ld a, " "
+	ld a, ' '
 	rst ByteFill
 	ld hl, MobileTradeGameBoyLZ
 	ld de, vTiles2 tile $31
@@ -340,7 +338,7 @@ MobileTradeAnim_GetFrontpic:
 	ld [wCurForm], a
 	call GetBaseData
 	pop de
-	predef_jump GetFrontpic
+	farjp GetFrontpic
 
 MobileTradeAnim_GetNickname:
 	push de
@@ -366,131 +364,13 @@ MobileTradeAnim_ShowGivemonFrontpic:
 	xor a
 	ldh [hGraphicStartTile], a
 	lb bc, 7, 7
-	predef PlaceGraphic
+	farcall PlaceGraphic
 	jmp ApplyTilemapInVBlank
-
-MobileShowPlayerTrademonStats:
-	ld de, wPlayerTrademonIsEgg
-	ld a, [de]
-	bit MON_IS_EGG_F, a
-	ld de, wPlayerTrademonSpecies
-	jr nz, MobileTrademonStats_Egg
-	call MobileTrademonStats_MonTemplate
-	ld de, wPlayerTrademonSpecies
-	call MobileTrademonStats_PrintSpeciesNumber
-	ld de, wPlayerTrademonSpeciesName
-	call MobileTrademonStats_PrintSpeciesName
-	ld a, [wPlayerTrademonCaughtData]
-	ld de, wPlayerTrademonOTName
-	call MobileTrademonStats_PrintOTName
-	ld de, wPlayerTrademonID
-	call MobileTrademonStats_PrintTrademonID
-	jr MobileTrademonStats_WaitBGMap
-
-MobileShowOTTrademonStats:
-	ld de, wOTTrademonIsEgg
-	ld a, [de]
-	bit MON_IS_EGG_F, a
-	ld de, wOTTrademonSpecies
-	jr nz, MobileTrademonStats_Egg
-	call MobileTrademonStats_MonTemplate
-	ld de, wOTTrademonSpecies
-	call MobileTrademonStats_PrintSpeciesNumber
-	ld de, wOTTrademonSpeciesName
-	call MobileTrademonStats_PrintSpeciesName
-	ld a, [wOTTrademonCaughtData]
-	ld de, wOTTrademonOTName
-	call MobileTrademonStats_PrintOTName
-	ld de, wOTTrademonID
-	call MobileTrademonStats_PrintTrademonID
-	jr MobileTrademonStats_WaitBGMap
-
-MobileTrademonStats_MonTemplate:
-	call WaitTop
-	call MobileTradeAnim_BlankTileMap
-	ld a, HIGH(vBGMap1)
-	ldh [hBGMapAddress + 1], a
-	hlcoord 3, 0
-	lb bc, $6, $d
-	call Textbox
-	hlcoord 4, 0
-	ld de, MobileTrademonStats_OTMonData
-	rst PlaceString
-	ret
-
-MobileTrademonStats_Egg:
-	call WaitTop
-	call MobileTradeAnim_BlankTileMap
-	ld a, HIGH(vBGMap1)
-	ldh [hBGMapAddress + 1], a
-	hlcoord 3, 0
-	lb bc, $6, $d
-	call Textbox
-	hlcoord 4, 2
-	ld de, MobileTrademonStats_EggData
-	rst PlaceString
-	; fallthrough
-
-MobileTrademonStats_WaitBGMap:
-	call ApplyTilemapInVBlank
-	call WaitTop
-	ld a, HIGH(vBGMap0)
-	ldh [hBGMapAddress + 1], a
-	ret
-
-MobileTrademonStats_OTMonData:
-	db   "─── №."
-	next ""
-	next "OT/"
-	next "<ID>№.@"
-
-MobileTrademonStats_EggData:
-	db   "Egg"
-	next "OT/?????"
-	next "<ID>№.?????@"
-
-MobileTrademonStats_PrintSpeciesNumber:
-	hlcoord 10, 0
-	lb bc, PRINTNUM_LEADINGZEROS | 1, 3
-	call PrintNum
-	ld [hl], " "
-	ret
-
-MobileTrademonStats_PrintSpeciesName:
-	hlcoord 4, 2
-	rst PlaceString
-	ret
-
-MobileTrademonStats_PrintOTName:
-	cp 3
-	jr c, .caught_gender_okay
-	xor a
-.caught_gender_okay
-	push af
-	hlcoord 7, 4
-	rst PlaceString
-	inc bc
-	pop af
-	ld hl, .Gender
-	ld d, 0
-	ld e, a
-	add hl, de
-	ld a, [hl]
-	ld [bc], a
-	ret
-
-.Gender:
-	db " ", "♂", "♀"
-
-MobileTrademonStats_PrintTrademonID:
-	hlcoord 7, 6
-	lb bc, PRINTNUM_LEADINGZEROS | 2, 5
-	jmp PrintNum
 
 MobileTradeAnim_BlankTileMap:
 	hlcoord 0, 0
 	ld bc, SCREEN_WIDTH * SCREEN_HEIGHT
-	ld a, " "
+	ld a, ' '
 	rst ByteFill
 	ret
 
@@ -547,7 +427,7 @@ MobileTradeAnim_ShowPlayerMonToBeSent:
 	ld a, $50
 	ldh [hWY], a
 	call DelayFrame
-	call MobileShowPlayerTrademonStats
+	farcall ShowPlayerTrademonStats
 	ld a, [wPlayerTrademonSpecies]
 	ld [wCurPartySpecies], a
 	ld a, [wPlayerTrademonPersonality]
@@ -600,7 +480,7 @@ MobileTradeAnim_ShowPlayerMonToBeSent:
 	call PlaySFX
 	hlcoord 0, 0
 	ld bc, 12 * SCREEN_WIDTH
-	ld a, " "
+	ld a, ' '
 	rst ByteFill
 	ld c, 80
 	call WaitMobileTradeSpriteAnims
@@ -770,7 +650,6 @@ MobileTradeAnim_05:
 	ld de, SFX_THROW_BALL
 	call PlaySFX
 	jmp MobileTradeAnim_AdvanceScriptPointer
-	
 MobileTradeAnim_GetTradeMon1:
 	ld c, 40
 	call WaitMobileTradeSpriteAnims
@@ -897,7 +776,7 @@ MobileTradeAnim_ShowOTMonFromTrade:
 	call ClearSprites
 	ld de, SFX_BALL_POOF
 	call PlaySFX
-	call MobileShowOTTrademonStats
+	farcall ShowOTTrademonStats
 	xor a
 	ldh [hSCX], a
 	ldh [hSCY], a
@@ -1229,7 +1108,7 @@ AnimatePlayerTrademonFrontpic:
 	ld [wCurPartySpecies], a
 	hlcoord 7, 2
 	lb de, $0, ANIM_MON_TRADE
-	predef_jump AnimateFrontpic
+	farjp AnimateFrontpic
 
 GetPlayerTrademonFrontpic:
 	ld a, [wPlayerTrademonSpecies]
@@ -1239,20 +1118,20 @@ GetPlayerTrademonFrontpic:
 	ld [wCurForm], a
 	call GetBaseData
 	ld de, vTiles2
-	predef_jump FrontpicPredef
+	farjp PrepareAnimatedFrontpic
 
-MobileTradeSpritesGFX: INCBIN "gfx/mobile/mobile_trade_sprites.2bpp.lz"
-MobileTradeGFX: INCBIN "gfx/mobile/mobile_trade.2bpp.lz"
+MobileTradeSpritesGFX: INCBIN "gfx/mobile/mobile_trade_sprites.2bpp.lzp"
+MobileTradeGFX: INCBIN "gfx/mobile/mobile_trade.2bpp.lzp"
 MobileCable1GFX: INCBIN "gfx/mobile/mobile_cable_1.2bpp"
 MobileCable2GFX: INCBIN "gfx/mobile/mobile_cable_2.2bpp"
-MobileTradeScreenGFX:: INCBIN "gfx/mobile/mobile_trade_screen.2bpp.lz"
-MobileTradeLightsGFX:: INCBIN "gfx/mobile/mobile_trade_lights.2bpp.lz"
-MobileTradeBallPoofCableGFX:  INCBIN "gfx/trade/ball_poof_cable.2bpp.lz"
-MobileTradeGameBoyLZ: INCBIN "gfx/trade/game_boy_cable.2bpp.lz"
+MobileTradeScreenGFX:: INCBIN "gfx/mobile/mobile_trade_screen.2bpp.lzp"
+MobileTradeLightsGFX:: INCBIN "gfx/mobile/mobile_trade_lights.2bpp.lzp"
+MobileTradeBallPoofCableGFX:  INCBIN "gfx/mobile/ball_poof_cable.2bpp.lzp"
+MobileTradeGameBoyLZ: INCBIN "gfx/trade/game_boy_cable.2bpp.lzp"
 
-MobileTradeTilemapLZ: INCBIN "gfx/mobile/mobile_trade.tilemap.lz"
+MobileTradeTilemapLZ: INCBIN "gfx/mobile/mobile_trade.tilemap.lzp"
 
-MobileTradeAttrmapLZ: INCBIN "gfx/mobile/mobile_trade.attrmap.lz"
+MobileTradeAttrmapLZ: INCBIN "gfx/mobile/mobile_trade.attrmap.lzp"
 
 MobileTradeOB1Palettes: INCLUDE "gfx/mobile/mobile_trade_ob1.pal"
 MobileTradeOB2Palettes: INCLUDE "gfx/mobile/mobile_trade_ob2.pal"

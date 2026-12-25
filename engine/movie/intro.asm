@@ -58,46 +58,47 @@ IntroSceneJumper:
 	call StandardStackJumpTable
 
 .Jumptable:
-	dw IntroScene1
-	dw IntroScene2
-	dw IntroScene3
-	dw IntroScene4
-	dw IntroScene5
-	dw IntroScene6
-	dw IntroScene7
-	dw IntroScene8
-	dw IntroScene9
-	dw IntroScene10
-	dw IntroScene11
-	dw IntroScene12
-	dw IntroScene13
-	dw IntroScene14
-	dw IntroScene15
-	dw IntroScene16
-	dw IntroScene17
-	dw IntroScene18
-	dw IntroScene19
-	dw IntroScene20
-	dw IntroScene21
-	dw IntroScene22
-	dw IntroScene23
-	dw IntroScene24
-	dw IntroScene25
-	dw IntroScene26
-	dw IntroScene27
-	dw IntroScene28
+	dw Scene_UnownA_Setup
+	dw Scene_UnownA
+	dw Scene_ScrollOutdoors_Setup
+	dw Scene_ScrollOutdoors
+	dw Scene_UnownHI_Setup
+	dw Scene_UnownHI
+	dw Scene_ScrollThenSuicuneZoomingBy_Setup
+	dw Scene_ScrollThenSuicuneZoomingBy
+	dw Scene_GrassRustleThenWooperAndPichu_Setup
+	dw Scene_GrassRustleThenWooperAndPichu
+	dw Scene_Unowns_Setup
+	dw Scene_Unowns
+	dw Scene_SuicuneRunsThenJumps_Setup
+	dw Scene_SuicuneRunsThenJumps
+	dw Scene_SuicuneAppears_Setup
+	dw Scene_SuicuneAppears
+	dw Scene_SuicuneCloseUp_Setup
+	dw Scene_SuicuneCloseUp
+	dw Scene_UnownsAroundSuicune_Setup
+	dw Scene_UnownsAroundSuicune
+	dw Scene_SuicuneFadesAway
+	dw Scene_WaitAndDeinitSprites
+	dw Scene_ResetFrameCounter
+	dw Scene_FadeToWhite
+	dw Scene_Wait
+	dw Scene_SpellOut_Setup
+	dw Scene_SpellOut
+	dw Scene_FinalFadeOut
 
 NextIntroScene:
 	ld hl, wJumptableIndex
 	inc [hl]
 	ret
 
-IntroScene1:
+Scene_UnownA_Setup:
 ; Setup the next scene.
-	call Intro_ClearBGPals
+	call Intro_CutToBlackAndPause
 	call ClearSprites
 	call ClearTileMap
 	xor a
+	assert NO_BG_MAP_TRANSFER == 0
 	ldh [hBGMapMode], a
 	ld a, $1
 	ldh [rVBK], a
@@ -143,7 +144,7 @@ IntroScene1:
 	ld [wIntroSceneTimer], a
 	jr NextIntroScene
 
-IntroScene2:
+Scene_UnownA:
 ; First Unown (A) fades in, pulses, then fades out.
 	ld hl, wIntroSceneFrameCounter
 	ld a, [hl]
@@ -163,12 +164,13 @@ IntroScene2:
 	xor a
 	jmp CrystalIntro_UnownFade
 
-IntroScene3:
+Scene_ScrollOutdoors_Setup:
 ; More setup. Transition to the outdoor scene.
-	call Intro_ClearBGPals
+	call Intro_CutToBlackAndPause
 	call ClearSprites
 	call ClearTileMap
 	xor a
+	assert NO_BG_MAP_TRANSFER == 0
 	ldh [hBGMapMode], a
 	ld a, $1
 	ldh [rVBK], a
@@ -184,7 +186,7 @@ IntroScene3:
 	ld [wIntroSceneFrameCounter], a
 	jmp NextIntroScene
 
-IntroScene4:
+Scene_ScrollOutdoors:
 ; Scroll the outdoor panorama for a bit.
 	call Intro_PerspectiveScrollBG
 	ld hl, wIntroSceneFrameCounter
@@ -194,14 +196,15 @@ IntroScene4:
 	inc [hl]
 	ret
 
-IntroScene5:
+Scene_UnownHI_Setup:
 ; Go back to the Unown.
-	call Intro_ClearBGPals
+	call Intro_CutToBlackAndPause
 	call ClearSprites
 	call ClearTileMap
 	ld hl, rIE
 	res B_IE_STAT, [hl]
 	xor a
+	assert NO_BG_MAP_TRANSFER == 0
 	ldh [hBGMapMode], a
 	ldh [hLCDCPointer], a
 	ld a, $1
@@ -248,7 +251,7 @@ IntroScene5:
 	ld [wIntroSceneTimer], a
 	jmp NextIntroScene
 
-IntroScene6:
+Scene_UnownHI:
 ; Two more Unown (I, H) fade in.
 	ld hl, wIntroSceneFrameCounter
 	ld a, [hl]
@@ -286,12 +289,13 @@ IntroScene6:
 	ld a, $1
 	jmp CrystalIntro_UnownFade
 
-IntroScene7:
+Scene_ScrollThenSuicuneZoomingBy_Setup:
 ; Back to the outdoor scene.
-	call Intro_ClearBGPals
+	call Intro_CutToBlackAndPause
 	call ClearSprites
 	call ClearTileMap
 	xor a
+	assert NO_BG_MAP_TRANSFER == 0
 	ldh [hBGMapMode], a
 
 	ld a, $1
@@ -325,7 +329,7 @@ IntroScene7:
 	ld [wIntroSceneTimer], a
 	jmp NextIntroScene
 
-IntroScene8:
+Scene_ScrollThenSuicuneZoomingBy:
 ; Scroll the scene, then show Suicune running across the screen.
 	ld hl, wIntroSceneFrameCounter
 	ld a, [hl]
@@ -352,7 +356,7 @@ IntroScene8:
 	farcall DeinitializeAllSprites
 	jmp NextIntroScene
 
-IntroScene9:
+Scene_GrassRustleThenWooperAndPichu_Setup:
 ; Set up the next scene (same bg).
 	ld hl, rIE
 	res B_IE_STAT, [hl]
@@ -372,7 +376,7 @@ IntroScene9:
 	ld bc, 3 * SCREEN_WIDTH
 	ld a, $3
 	rst ByteFill
-	ld a, $2
+	ld a, TRANSFER_ATTRMAP
 	ldh [hBGMapMode], a
 	call DelayFrame
 	call DelayFrame
@@ -383,6 +387,7 @@ IntroScene9:
 	call DelayFrame
 	call DelayFrame
 	xor a
+	assert NO_BG_MAP_TRANSFER == 0
 	ldh [hBGMapMode], a
 	ldh [hBGMapAddress], a
 	ld [wGlobalAnimXOffset], a
@@ -390,7 +395,7 @@ IntroScene9:
 	ld [wIntroSceneFrameCounter], a
 	jmp NextIntroScene
 
-IntroScene10:
+Scene_GrassRustleThenWooperAndPichu:
 ; Wooper and Pichu enter.
 	call Intro_RustleGrass
 	ld hl, wIntroSceneFrameCounter
@@ -415,14 +420,15 @@ IntroScene10:
 	ld de, SFX_INTRO_PICHU
 	jmp PlaySFX
 
-IntroScene11:
+Scene_Unowns_Setup:
 ; Back to Unown again.
-	call Intro_ClearBGPals
+	call Intro_CutToBlackAndPause
 	call ClearSprites
 	call ClearTileMap
 	ld hl, rIE
 	res B_IE_STAT, [hl]
 	xor a
+	assert NO_BG_MAP_TRANSFER == 0
 	ldh [hBGMapMode], a
 	ldh [hLCDCPointer], a
 	ld a, $1
@@ -466,7 +472,7 @@ IntroScene11:
 	ld [wIntroSceneTimer], a
 	jmp NextIntroScene
 
-IntroScene12:
+Scene_Unowns:
 ; Even more Unown.
 	call .PlayUnownSound
 	ld hl, wIntroSceneFrameCounter
@@ -533,12 +539,13 @@ IntroScene12:
 	dbw $b0, SFX_INTRO_UNOWN_2
 	db -1
 
-IntroScene13:
+Scene_SuicuneRunsThenJumps_Setup:
 ; Switch scenes again.
-	call Intro_ClearBGPals
+	call Intro_CutToBlackAndPause
 	call ClearSprites
 	call ClearTileMap
 	xor a
+	assert NO_BG_MAP_TRANSFER == 0
 	ldh [hBGMapMode], a
 	ld a, $1
 	ldh [rVBK], a
@@ -565,7 +572,7 @@ IntroScene13:
 	ld [wIntroSceneTimer], a
 	jmp NextIntroScene
 
-IntroScene14:
+Scene_SuicuneRunsThenJumps:
 ; Suicune runs then jumps.
 	ldh a, [hSCX]
 	sub 10
@@ -605,12 +612,13 @@ IntroScene14:
 	ld [wGlobalAnimXOffset], a
 	ret
 
-IntroScene15:
+Scene_SuicuneAppears_Setup:
 ; Transition to a new scene.
-	call Intro_ClearBGPals
+	call Intro_CutToBlackAndPause
 	call ClearSprites
 	call ClearTileMap
 	xor a
+	assert NO_BG_MAP_TRANSFER == 0
 	ldh [hBGMapMode], a
 	ld a, $1
 	ldh [rVBK], a
@@ -668,14 +676,14 @@ IntroScene15:
 	ld [wIntroSceneTimer], a
 	jmp NextIntroScene
 
-IntroScene16:
+Scene_SuicuneAppears:
 ; Suicune shows its face. An Unown appears in front.
 	ld hl, wIntroSceneFrameCounter
 	ld a, [hl]
 	inc [hl]
 	cp $80
 	jmp nc, NextIntroScene
-	call Intro_Scene16_AnimateSuicune
+	call Scene_SuicuneAppears_AnimateSuicune
 	ldh a, [hSCY]
 	and a
 	ret z
@@ -683,12 +691,13 @@ IntroScene16:
 	ldh [hSCY], a
 	ret
 
-IntroScene17:
+Scene_SuicuneCloseUp_Setup:
 ; ...
-	call Intro_ClearBGPals
+	call Intro_CutToBlackAndPause
 	call ClearSprites
 	call ClearTileMap
 	xor a
+	assert NO_BG_MAP_TRANSFER == 0
 	ldh [hBGMapMode], a
 	ld a, $1
 	ldh [rVBK], a
@@ -731,7 +740,7 @@ IntroScene17:
 	ld [wIntroSceneTimer], a
 	jmp NextIntroScene
 
-IntroScene18:
+Scene_SuicuneCloseUp:
 ; Suicune close up.
 	ld hl, wIntroSceneFrameCounter
 	ld a, [hl]
@@ -745,12 +754,13 @@ IntroScene18:
 	ldh [hSCX], a
 	ret
 
-IntroScene19:
+Scene_UnownsAroundSuicune_Setup:
 ; More setup.
-	call Intro_ClearBGPals
+	call Intro_CutToBlackAndPause
 	call ClearSprites
 	call ClearTileMap
 	xor a
+	assert NO_BG_MAP_TRANSFER == 0
 	ldh [hBGMapMode], a
 	ld a, $1
 	ldh [rVBK], a
@@ -809,7 +819,7 @@ IntroScene19:
 	ld [wIntroSceneTimer], a
 	jmp NextIntroScene
 
-IntroScene20:
+Scene_UnownsAroundSuicune:
 ; Suicune running away. A bunch of Unown appear.
 	ld hl, wIntroSceneFrameCounter
 	ld a, [hl]
@@ -838,20 +848,21 @@ IntroScene20:
 	srl a
 	srl a
 	ld [wIntroSceneTimer], a
-	jmp Intro_Scene20_AppearUnown
+	jmp Scene_UnownsAroundSuicune_AppearUnown
 
-IntroScene21:
+Scene_SuicuneFadesAway:
 ; Suicune gets more distant and turns black.
 	call Intro_ColoredSuicuneFrameSwap
 	ld c, 3
 	call DelayFrames
 	xor a
+	assert NO_BG_MAP_TRANSFER == 0
 	ldh [hBGMapMode], a
 	ld [wIntroSceneFrameCounter], a
 	ld [wIntroSceneTimer], a
 	jmp NextIntroScene
 
-IntroScene22:
+Scene_WaitAndDeinitSprites:
 	ld hl, wIntroSceneFrameCounter
 	ld a, [hl]
 	inc [hl]
@@ -860,12 +871,12 @@ IntroScene22:
 	farcall DeinitializeAllSprites
 	jmp NextIntroScene
 
-IntroScene23:
+Scene_ResetFrameCounter:
 	xor a
 	ld [wIntroSceneFrameCounter], a
 	jmp NextIntroScene
 
-IntroScene24:
+Scene_FadeToWhite:
 ; Fade to white.
 	ld hl, wIntroSceneFrameCounter
 	ld a, [hl]
@@ -880,14 +891,14 @@ IntroScene24:
 	ld a, c
 	and $1c
 	add a
-	jmp Intro_Scene24_ApplyPaletteFade
+	jmp Scene_FadeToWhite_ApplyPaletteFade
 
 .done
 	ld a, $40
 	ld [wIntroSceneFrameCounter], a
 	jmp NextIntroScene
 
-IntroScene25:
+Scene_Wait:
 ; Wait around a bit.
 	ld a, [wIntroSceneFrameCounter]
 	dec a
@@ -895,12 +906,13 @@ IntroScene25:
 	ld [wIntroSceneFrameCounter], a
 	ret
 
-IntroScene26:
+Scene_SpellOut_Setup:
 ; Load the final scene.
 	call ClearBGPalettes
 	call ClearSprites
 	call ClearTileMap
 	xor a
+	assert NO_BG_MAP_TRANSFER == 0
 	ldh [hBGMapMode], a
 	ld a, $1
 	ldh [rVBK], a
@@ -943,7 +955,7 @@ IntroScene26:
 	ld [wIntroSceneTimer], a
 	jmp NextIntroScene
 
-IntroScene27:
+Scene_SpellOut:
 ; Spell out C R Y S T A L with Unown.
 	ld hl, wIntroSceneTimer
 	inc [hl]
@@ -967,7 +979,7 @@ IntroScene27:
 	ld [wIntroSceneFrameCounter], a
 	ret
 
-IntroScene28:
+Scene_FinalFadeOut:
 ; Cut out when the music ends, and lead into the title screen.
 	ld hl, wIntroSceneFrameCounter
 	ld a, [hl]
@@ -986,7 +998,7 @@ IntroScene28:
 	set 7, [hl]
 	ret
 
-Intro_Scene24_ApplyPaletteFade:
+Scene_FadeToWhite_ApplyPaletteFade:
 ; load the (a)th palette from .FadePals to all wBGPals2
 	ld hl, .FadePals
 	ld e, a
@@ -1209,7 +1221,7 @@ rept 8
 endr
 endc
 
-Intro_Scene20_AppearUnown:
+Scene_UnownsAroundSuicune_AppearUnown:
 ; Spawn the palette for the nth Unown
 	ld a, [wIntroSceneTimer]
 	and $7
@@ -1371,13 +1383,14 @@ Intro_LoadTilemap:
 	ldh [rWBK], a
 	ret
 
-Intro_Scene16_AnimateSuicune:
+Scene_SuicuneAppears_AnimateSuicune:
 	ld a, [wIntroSceneFrameCounter]
 	and $3
 	jr z, Intro_ColoredSuicuneFrameSwap
 	cp $3
 	ret nz
 	xor a
+	assert NO_BG_MAP_TRANSFER == 0
 	ldh [hBGMapMode], a
 	ret
 
@@ -1398,7 +1411,7 @@ Intro_ColoredSuicuneFrameSwap:
 	ld a, c
 	or b
 	jr nz, .loop
-	ld a, $1
+	ld a, TRANSFER_TILEMAP
 	ldh [hBGMapMode], a
 	ret
 
@@ -1435,7 +1448,7 @@ Intro_SetCGBPalUpdate:
 	ldh [hCGBPalUpdate], a
 	ret
 
-Intro_ClearBGPals:
+Intro_CutToBlackAndPause:
 	ldh a, [rWBK]
 	push af
 	ld a, $5
@@ -1546,13 +1559,13 @@ Intro_PerspectiveScrollBG:
 	ret
 
 IntroSuicuneRunGFX:
-INCBIN "gfx/intro/suicune_run.2bpp.lz"
+INCBIN "gfx/intro/suicune_run.2bpp.lzp"
 
 IntroPichuWooperGFX:
-INCBIN "gfx/intro/pichu_wooper.2bpp.lz"
+INCBIN "gfx/intro/pichu_wooper.2bpp.lzp"
 
 IntroTilemap003:
-INCBIN "gfx/intro/003.tilemap.lz"
+INCBIN "gfx/intro/003.tilemap.lzp"
 
 Intro_SetupCommonScenery:
 	ld hl, IntroBackgroundGFX
@@ -1593,88 +1606,88 @@ Intro_SetupCommonScenery:
 	ret
 
 IntroBackgroundGFX:
-INCBIN "gfx/intro/background.2bpp.lz"
+INCBIN "gfx/intro/background.2bpp.lzp"
 
 IntroTilemap004:
-INCBIN "gfx/intro/004.tilemap.lz"
+INCBIN "gfx/intro/004.tilemap.lzp"
 
 Palette_e5edd:
 INCLUDE "gfx/intro/background.pal"
 
 IntroUnownsGFX:
-INCBIN "gfx/intro/unowns.2bpp.lz"
+INCBIN "gfx/intro/unowns.2bpp.lzp"
 
 IntroPulseGFX:
-INCBIN "gfx/intro/pulse.2bpp.lz"
+INCBIN "gfx/intro/pulse.2bpp.lzp"
 
 IntroTilemap002:
-INCBIN "gfx/intro/002.tilemap.lz"
+INCBIN "gfx/intro/002.tilemap.lzp"
 
 IntroTilemap001:
-INCBIN "gfx/intro/001.tilemap.lz"
+INCBIN "gfx/intro/001.tilemap.lzp"
 
 IntroTilemap006:
-INCBIN "gfx/intro/006.tilemap.lz"
+INCBIN "gfx/intro/006.tilemap.lzp"
 
 IntroTilemap005:
-INCBIN "gfx/intro/005.tilemap.lz"
+INCBIN "gfx/intro/005.tilemap.lzp"
 
 IntroTilemap008:
-INCBIN "gfx/intro/008.tilemap.lz"
+INCBIN "gfx/intro/008.tilemap.lzp"
 
 IntroTilemap007:
-INCBIN "gfx/intro/007.tilemap.lz"
+INCBIN "gfx/intro/007.tilemap.lzp"
 
 Palette_365ad:
 INCLUDE "gfx/intro/unowns.pal"
 
 IntroCrystalUnownsGFX:
-INCBIN "gfx/intro/crystal_unowns.2bpp.lz"
+INCBIN "gfx/intro/crystal_unowns.2bpp.lzp"
 
 IntroTilemap017:
-INCBIN "gfx/intro/017.tilemap.lz"
+INCBIN "gfx/intro/017.tilemap.lzp"
 
 IntroTilemap015:
-INCBIN "gfx/intro/015.tilemap.lz"
+INCBIN "gfx/intro/015.tilemap.lzp"
 
 Palette_e679d:
 INCLUDE "gfx/intro/crystal_unowns.pal"
 
 IntroSuicuneCloseGFX:
-INCBIN "gfx/intro/suicune_close.2bpp.lz"
+INCBIN "gfx/intro/suicune_close.2bpp.lzp"
 
 IntroTilemap012:
-INCBIN "gfx/intro/012.tilemap.lz"
+INCBIN "gfx/intro/012.tilemap.lzp"
 
 IntroTilemap011:
-INCBIN "gfx/intro/011.tilemap.lz"
+INCBIN "gfx/intro/011.tilemap.lzp"
 
 Palette_e6d6d:
 INCLUDE "gfx/intro/suicune_close.pal"
 
 IntroSuicuneJumpGFX:
-INCBIN "gfx/intro/suicune_jump.2bpp.lz"
+INCBIN "gfx/intro/suicune_jump.2bpp.lzp"
 
 IntroSuicuneBackGFX:
-INCBIN "gfx/intro/suicune_back.2bpp.lz"
+INCBIN "gfx/intro/suicune_back.2bpp.lzp"
 
 IntroTilemap010:
-INCBIN "gfx/intro/010.tilemap.lz"
+INCBIN "gfx/intro/010.tilemap.lzp"
 
 IntroTilemap009:
-INCBIN "gfx/intro/009.tilemap.lz"
+INCBIN "gfx/intro/009.tilemap.lzp"
 
 IntroTilemap014:
-INCBIN "gfx/intro/014.tilemap.lz"
+INCBIN "gfx/intro/014.tilemap.lzp"
 
 IntroTilemap013:
-INCBIN "gfx/intro/013.tilemap.lz"
+INCBIN "gfx/intro/013.tilemap.lzp"
 
 Palette_e77dd:
 INCLUDE "gfx/intro/suicune.pal"
 
 IntroUnownBackGFX:
-INCBIN "gfx/intro/unown_back.2bpp.lz"
+INCBIN "gfx/intro/unown_back.2bpp.lzp"
 
 IntroGrass1GFX:
 INCBIN "gfx/intro/grass1.2bpp"

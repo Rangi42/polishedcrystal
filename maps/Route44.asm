@@ -2,6 +2,7 @@ Route44_MapScriptHeader:
 	def_scene_scripts
 
 	def_callbacks
+	callback MAPCALLBACK_CMDQUEUE, Route44SetUpPaletteSwap
 
 	def_warp_events
 	warp_event 56,  7, ICE_PATH_1F, 1
@@ -24,7 +25,7 @@ Route44_MapScriptHeader:
 	object_event 43,  2, SPRITE_POKEMANIAC, SPRITEMOVEDATA_SPINCLOCKWISE, 0, 0, -1, 0, OBJECTTYPE_GENERICTRAINER, 3, GenericTrainerPokemaniacZach, -1
 	object_event 51,  5, SPRITE_BIRD_KEEPER, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, 0, OBJECTTYPE_TRAINER, 2, TrainerBird_keeperVance1, -1
 	object_event 41, 15, SPRITE_ACE_TRAINER_M, SPRITEMOVEDATA_STANDING_LEFT, 0, 0, -1, 0, OBJECTTYPE_GENERICTRAINER, 5, GenericTrainerCooltrainermAllen, -1
-	object_event 31, 14, SPRITE_ACE_TRAINER_F, SPRITEMOVEDATA_STANDING_LEFT, 0, 0, -1, 0, OBJECTTYPE_GENERICTRAINER, 5, GenericTrainerCooltrainerfCybil, -1
+	object_event 32, 14, SPRITE_ACE_TRAINER_F, SPRITEMOVEDATA_STANDING_LEFT, 0, 0, -1, 0, OBJECTTYPE_GENERICTRAINER, 5, GenericTrainerCooltrainerfCybil, -1
 	fruittree_event  9,  5, FRUITTREE_ROUTE_44, ASPEAR_BERRY, PAL_NPC_BROWN
 	itemball_event 30,  8, MAX_REVIVE, 1, EVENT_ROUTE_44_MAX_REVIVE
 	itemball_event 45,  4, ULTRA_BALL, 1, EVENT_ROUTE_44_ULTRA_BALL
@@ -32,6 +33,14 @@ Route44_MapScriptHeader:
 
 	object_const_def
 	const ROUTE44_VETERAN_M
+
+Route44SetUpPaletteSwap:
+	usepaletteswap .PaletteSwap
+	endcallback
+
+.PaletteSwap:
+	paletteswap 48, 63, 0, 255, PAL_BG_YELLOW, PAL_BG_YELLOW, SnowPalettes
+	db -1 ; end
 
 Route44VeteranmScript:
 	checkevent EVENT_GOT_ROCKY_HELMET_FROM_ROUTE_44_LEADER
@@ -70,8 +79,7 @@ Route44VeteranmScript:
 	opentext
 	writetext .AfterText1
 	promptbutton
-	verbosegiveitem ROCKY_HELMET
-	iffalse_endtext
+	verbosegiveitem ROCKY_HELMET, iffalse_endtext
 	setevent EVENT_GOT_ROCKY_HELMET_FROM_ROUTE_44_LEADER
 	jumpthisopenedtext
 
@@ -208,8 +216,7 @@ Bird_keeperVance1Script:
 	checkevent EVENT_GOT_CARBOS_FROM_VANCE
 	iftruefwd .ReceivedCarbosBefore
 	scall Route44RematchGiftM
-	verbosegiveitem CARBOS
-	iffalsefwd VancePackFull
+	verbosegiveitem CARBOS, iffalsefwd VancePackFull
 	setevent EVENT_GOT_CARBOS_FROM_VANCE
 	sjumpfwd Route44NumberAcceptedM
 
@@ -220,8 +227,7 @@ Bird_keeperVance1Script:
 	opentext
 	writetext BirdKeeperVance2BeatenText
 	waitbutton
-	verbosegiveitem CARBOS
-	iffalsefwd VancePackFull
+	verbosegiveitem CARBOS, iffalsefwd VancePackFull
 	clearevent EVENT_VANCE_CARBOS
 	setevent EVENT_GOT_CARBOS_FROM_VANCE
 	sjumpfwd Route44NumberAcceptedM
@@ -350,18 +356,15 @@ FisherWilton1Script:
 	checkevent EVENT_WILTON_HAS_POKE_BALL
 	iftruefwd .PokeBall
 .UltraBall:
-	verbosegiveitem ULTRA_BALL
-	iffalsefwd .Route44PackFullM
+	verbosegiveitem ULTRA_BALL, iffalsefwd .Route44PackFullM
 	sjumpfwd .ItemReceived
 
 .GreatBall:
-	verbosegiveitem GREAT_BALL
-	iffalsefwd .Route44PackFullM
+	verbosegiveitem GREAT_BALL, iffalsefwd .Route44PackFullM
 	sjumpfwd .ItemReceived
 
 .PokeBall:
-	verbosegiveitem POKE_BALL
-	iffalsefwd .Route44PackFullM
+	verbosegiveitem POKE_BALL, iffalsefwd .Route44PackFullM
 .ItemReceived:
 	clearflag ENGINE_WILTON_HAS_ITEM
 	sjump Route44NumberAcceptedM

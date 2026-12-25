@@ -498,13 +498,23 @@ LoadPortraitMailGFX:
 	ld b, $a
 	call Mail_DrawRowLoop
 	call LovelyEonMail_PlaceIcons
-	ld a, MON_FORM
-	call GetPartyParamLocationAndValue
+	pop hl
+	call MailGFX_PlaceMessage
+
+	call IsCurPartySpeciesAPokemon
+	ret c
+
+	ld hl, wTempMailForm
+	bit MON_EXTSPECIES_F, [hl]
+	jr z, .got_form
+	assert HIGH(NUM_SPECIES) == 1
+	cp LOW(NUM_SPECIES) + 1
+	ret nc
+.got_form
+	ld a, [hl]
 	ld [wCurForm], a
 	hlcoord 1, 10
-	call PrepMonFrontpic
-	pop hl
-	jmp MailGFX_PlaceMessage
+	jmp PrepMonFrontpic
 
 LoadMusicMailGFX:
 	push bc
@@ -617,11 +627,11 @@ MailGFX_PlaceMessage:
 	call CloseSRAM
 	ld hl, wTempMailAuthor
 	ld de, wMonOrItemNameBuffer
-	ld bc, NAME_LENGTH - 1
+	ld bc, PLAYER_NAME_LENGTH
 	rst CopyBytes
 	ld a, '@'
 	ld [wTempMailAuthor], a
-	ld [wMonOrItemNameBuffer + NAME_LENGTH - 1], a
+	ld [de], a
 	ld de, wTempMailMessage
 	hlcoord 2, 7
 	rst PlaceString

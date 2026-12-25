@@ -1,30 +1,18 @@
 LoadWildMonData:
 	call _GrassWildmonLookup
-	jr c, .copy
-	ld hl, wMornEncounterRate
-	xor a
-	ld [hli], a ; morn rate
-	ld [hli], a ; day rate
-	ld [hli], a ; nite rate
-	ld [hl], a  ; eve rate
-	jr .done_copy
-
-.copy
-	inc hl
-	inc hl
-	ld de, wMornEncounterRate
-	ld bc, 3
-	rst CopyBytes
-	ld [de], a ; eve rate = nite rate
-.done_copy
+	call .get_rate
+	ld [wGrassEncounterRate], a
 	call _WaterWildmonLookup
+	call .get_rate
+	ld [wWaterEncounterRate], a
+	ret
+
+.get_rate:
 	ld a, 0 ; no-optimize a = 0
-	jr nc, .no_copy
+	ret nc
 	inc hl
 	inc hl
 	ld a, [hl]
-.no_copy
-	ld [wWaterEncounterRate], a
 	ret
 
 GetWildLocations:
@@ -66,10 +54,10 @@ GetWildLocations:
 	jr .got_vars
 
 .grass_vars
-	ld a, 6 - (NUM_GRASSMON * 3) ; 6 = first morning species (5=level)
+	ld a, 4 - NUM_GRASSMON * 3 ; 4 = first morning species (3=level)
 	inc e
 .loop
-	add (NUM_GRASSMON * 3)
+	add NUM_GRASSMON * 3
 	dec e
 	jr nz, .loop
 	ld e, a
@@ -168,23 +156,18 @@ TryWildEncounter::
 	call GetMapEncounterRate
 	call ApplyMusicEffectOnEncounterRate
 	call ApplyCleanseTagEffectOnEncounterRate
-	call SetBattlerLevel
 	call ApplyAbilityEffectsOnEncounterMon
 	call Random
 	cp b
 	ret
 
 GetMapEncounterRate:
-	ld hl, wMornEncounterRate
 	call CheckOnWater
-	ld a, wWaterEncounterRate - wMornEncounterRate
+	ld a, [wWaterEncounterRate]
 	jr z, .ok
-	ld a, [wTimeOfDay]
+	ld a, [wGrassEncounterRate]
 .ok
-	ld c, a
-	ld b, 0
-	add hl, bc
-	ld b, [hl]
+	ld b, a
 	ret
 
 ApplyMusicEffectOnEncounterRate::
@@ -261,17 +244,15 @@ _ChooseWildEncounter:
 	xor a ; BATTLETYPE_NORMAL
 	ld [wBattleType], a
 
-	inc hl
-	inc hl
-	inc hl
+	inc hl ; skip map group
+	inc hl ; skip map number
+	inc hl ; skip encounter chance
 	push bc
 	call CheckOnWater
 	pop bc
 	ld de, WaterMonProbTable
 	ld b, NUM_WATERMON
 	jr z, .got_table
-	inc hl
-	inc hl
 	call GetTimeOfDayNotEve
 	push bc
 	ld bc, NUM_GRASSMON * 3
@@ -316,8 +297,19 @@ _ChooseWildEncounter:
 .get_random_mon
 	dec c
 	push hl ; wild mon data pointer
-	ld a, 100
+
+; Roll [0, 100) normally, or [LONG_GRASS_BIAS, 100) in long grass for more rare encounters.
+	ld a, [wPlayerTileCollision]
+	cp COLL_LONG_GRASS
+	ld a, 100 - LONG_GRASS_BIAS
+	ld b, LONG_GRASS_BIAS
+	jr z, .got_prob_params
+	add b ; a = 100
+	ld b, 0
+.got_prob_params
 	call RandomRange
+	add b
+
 	ld b, -1
 	ld h, d
 	ld l, e
@@ -408,7 +400,7 @@ _ChooseWildEncounter:
 	cp c
 	jr z, .loadwildmon
 	inc c
-	jr nz, .get_random_mon
+	jmp nz, .get_random_mon
 
 .loadwildmon
 	ld a, [wCurForm]
@@ -459,12 +451,18 @@ CheckRepelEffect::
 	ret
 
 ApplyAbilityEffectsOnEncounterMon:
-; Consider making the abilities more useful in non-faithful
+; Keep the encounter rate in b for the handler to modify.
 	call GetLeadAbility
 	and a
 	ret z
+	push bc
 	ld hl, .AbilityEffects
-	jmp BattleJumptable
+	ld de, 3
+	call IsInArray
+	pop bc
+	ret nc
+	inc hl
+	jmp IndirectHL
 
 .AbilityEffects:
 	dbw ARENA_TRAP,    .ArenaTrap
@@ -484,7 +482,7 @@ ApplyAbilityEffectsOnEncounterMon:
 	dbw STENCH,        .Stench
 	dbw VITAL_SPIRIT,  .VitalSpirit
 	dbw WHITE_SMOKE,   .WhiteSmoke
-	dbw -1, -1
+	db -1
 
 .ArenaTrap:
 .Illuminate:
@@ -495,17 +493,24 @@ ApplyAbilityEffectsOnEncounterMon:
 	ld b, $ff
 	ret
 
+.Intimidate:
+.KeenEye:
+; Halve encounter rate if enemy is 5+ levels below leading nonfainted mon
+	call SetBattlerLevel
+	ld a, [wCurPartyLevel]
+	add 5 - 1
+	cp c
+	ret nc
+	; fallthrough
 .Infiltrator:
 .QuickFeet:
 .Stench:
 .WhiteSmoke:
-.halve_encounter_rate
-	srl b
-.avoid_rate_underflow
+; Keep a minimum rate of 1 without enabling encounters at 0.
 	ld a, b
-	and a
-	ret nz
-	ld b, 1
+	cp 2
+	ret c
+	srl b
 	ret
 
 .Hustle:
@@ -514,22 +519,28 @@ ApplyAbilityEffectsOnEncounterMon:
 ; Vanilla 3gen+: 50% to force upper bound in a level range
 ; Since we don't have level ranges, 50% to increase level by 1/8 (min 1)
 	call Random
-	rrca
+	add a
 	ret c
-	ld a, c
+	ld a, [wBattleType]
+	cp BATTLETYPE_ROAMING
+	ret z
+	ld hl, wCurPartyLevel
+	ld a, [hl]
+	rrca
+	rrca
+	inc a ; round x.5+ up
+	rrca
+	and %11111
+	jr nz, .got_increment
+	inc a
+.got_increment
+	add [hl]
 	cp MAX_LEVEL
-	ret nc
-	inc c
+	jr c, .store_level
+	ld a, MAX_LEVEL
+.store_level
+	ld [hl], a
 	ret
-
-.Intimidate:
-.KeenEye:
-; Halve encounter rate if enemy is 5+ levels below leading nonfainted mon
-	ld a, [wCurPartyLevel]
-	add 5
-	cp c
-	ret nc
-	jr .halve_encounter_rate
 
 .FlashFire:
 	push bc
@@ -695,6 +706,12 @@ InitRoamMons:
 	ld [wRoamMon1Level], a
 	ld [wRoamMon2Level], a
 
+; form
+	assert HIGH(RAIKOU) == 0 && HIGH(ENTEI) == 0
+	ld a, PLAIN_FORM
+	ld [wRoamMon1Form], a
+	ld [wRoamMon2Form], a
+
 ; raikou starting map
 	ld a, GROUP_ROUTE_42
 	ld [wRoamMon1MapGroup], a
@@ -753,6 +770,11 @@ CheckEncounterRoamMon:
 	ld [wTempWildMonSpecies], a
 	ld a, [hl]
 	ld [wCurPartyLevel], a
+	; Load form from roaming mon data
+	ld bc, wRoamMon1Form - wRoamMon1Level
+	add hl, bc
+	ld a, [hl]
+	ld [wWildMonForm], a
 	ld a, BATTLETYPE_ROAMING
 	ld [wBattleType], a
 
@@ -932,7 +954,7 @@ RandomPhoneRareWildMon:
 
 .GetGrassmon:
 	push hl
-	ld bc, 5 + 4 * 3 ; Location of the level of the 5th wild Pokemon in that map
+	ld bc, 2 + 1 + 4 * 3 ; Location of the level of the 5th wild Pokemon in that map
 	add hl, bc
 	call GetTimeOfDayNotEve
 	ld bc, NUM_GRASSMON * 3
@@ -952,7 +974,7 @@ RandomPhoneRareWildMon:
 	ld b, a
 	ld [wCurForm], a
 	pop hl
-	ld de, 5 + 0 * 3
+	ld de, 2 + 1 + 0 * 3
 	add hl, de
 	inc hl ; Species index of the most common Pokemon on that route
 	ld d, 4
@@ -997,9 +1019,7 @@ RandomPhoneRareWildMon:
 
 .SawRareMonText:
 	; I just saw some rare @  in @ . I'll call you if I see another rare #MON, OK?
-	text_far _JustSawSomeRareMonText
-	text_end
-
+	text_farend _JustSawSomeRareMonText
 RandomPhoneWildMon:
 	farcall GetCallerLocation
 	ld d, b
@@ -1012,7 +1032,7 @@ RandomPhoneWildMon:
 	call LookUpWildmonsForMapDE
 
 .ok
-	ld bc, 5 + 0 * 3
+	ld bc, 2 + 1 + 0 * 3
 	add hl, bc
 	call GetTimeOfDayNotEve
 	ld bc, NUM_GRASSMON * 3
@@ -1069,7 +1089,7 @@ RandomPhoneMon:
 	bit TRNTYPE_NICKNAME, a
 	jr nz, .got_mon
 
-	; TRAINERTYPE_NORMAL uses 3 bytes per mon (Level, Species, Form)
+	; All trainers use at least 3 bytes per mon (Level, Species, Form)
 	ld c, 3
 	; TRAINERTYPE_ITEM uses 1 more byte
 	bit TRNTYPE_ITEM, a

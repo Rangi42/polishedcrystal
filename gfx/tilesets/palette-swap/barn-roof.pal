@@ -1,0 +1,27 @@
+if !DEF(MONOCHROME)
+
+; regular
+	RGB 21,21,21, 13,13,13, 09,09,09, 07,07,07 ; morn
+	RGB 21,21,21, 13,13,13, 09,09,09, 07,07,07 ; day
+	RGB 11,11,19, 07,07,12, 04,04,07, 00,00,00 ; nite
+	RGB 18,16,16, 11,10,10, 08,06,06, 06,05,05 ; eve
+; overcast
+	RGB 15,15,15, 09,09,09, 06,06,06, 04,04,04 ; morn
+	RGB 15,15,15, 09,09,09, 06,06,06, 04,04,04 ; day
+	RGB 08,08,11, 05,05,07, 02,02,04, 00,00,00 ; nite
+	RGB 13,11,11, 08,07,07, 05,03,03, 03,02,02 ; eve
+
+else
+
+; regular
+	MONOCHROME_RGB_FOUR       ; morn
+	MONOCHROME_RGB_FOUR       ; day
+	MONOCHROME_RGB_FOUR_NIGHT ; nite
+	MONOCHROME_RGB_FOUR       ; eve
+; overcast
+	MONOCHROME_RGB_FOUR       ; morn
+	MONOCHROME_RGB_FOUR       ; day
+	MONOCHROME_RGB_FOUR_NIGHT ; nite
+	MONOCHROME_RGB_FOUR       ; eve
+
+endc

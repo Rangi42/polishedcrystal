@@ -9,6 +9,14 @@ DEF LAST_TALKED EQU -2
 	const STRING_BUFFER_5 ; use wStringBuffer5
 DEF NUM_STRING_BUFFERS EQU const_value
 
+; GetEusineState / UpdateEusineVisibility results
+	const_def
+	const EUSINE_SEARCHING
+	const EUSINE_RESEARCHING
+	const EUSINE_LEFT_CELADON
+	const EUSINE_FAREWELL_PENDING
+	const EUSINE_TRAVELING
+
 DEF STRING_BUFFER_LENGTH EQU 19
 
 ; checkmoney/takemoney accounts
@@ -110,7 +118,12 @@ DEF CALLBACK_SIZE     EQU  3 ; callback
 DEF WARP_EVENT_SIZE   EQU  5 ; warp_event
 DEF COORD_EVENT_SIZE  EQU  5 ; coord_event
 DEF BG_EVENT_SIZE     EQU  5 ; bg_event
-DEF OBJECT_EVENT_SIZE EQU 13 ; object_event
+DEF OBJECT_EVENT_SIZE EQU 12 ; object_event
+assert OBJECT_EVENT_SIZE == MAPOBJECT_LENGTH - 1 ; discount MAPOBJECT_OBJECT_STRUCT_ID
+
+; A coord_event for scene -1 will always activate,
+; regardless of the map's scene variable value.
+DEF SCENE_ALWAYS EQU -1
 
 ; bg_event types
 ; TryBGEvent arguments (see engine/overworld/events.asm)
@@ -355,6 +368,7 @@ DEF NUM_PAINTINGS EQU const_value
 	const OPP_CAL
 	const OPP_CARRIE
 	const OPP_JACKY
+	const OPP_EUNA
 	const OPP_EN
 	const OPP_MADOKA
 DEF NUM_TRAINER_HOUSE_OPPONENTS EQU const_value - 1

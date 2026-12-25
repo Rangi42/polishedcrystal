@@ -15,25 +15,16 @@ LoadFrame::
 
 ApplyTilemap::
 ; Tell VBlank to update BG Map
-	ld a, 1
+	ld a, TRANSFER_TILEMAP
 	ldh [hBGMapMode], a
 	ld a, [wSpriteUpdatesEnabled]
 	and a
-	ld b, 3
+	ld b, MAPS_COPY_USE_CUR_PAL_SETTING
 	jr nz, SafeCopyTilemapAtOnce
-	ld b, 1 << 3 | 3
-
+	ld b, MAPS_COPY_USE_CUR_PAL_SETTING | MAPS_COPY_NO_ATTRS
 ; fallthrough
 SafeCopyTilemapAtOnce::
-; copies the tile&attr map at once
-; without any tearing
-; input:
-; b: 0 = no palette copy
-;    1 = copy raw palettes
-;    2 = set palettes and copy
-;    3 = use whatever was in hCGBPalUpdate
-; bit 2: if set, clear hOAMUpdate
-; bit 3: if set, only update tilemap
+; copies the tile&attr map at once without any tearing
 	farjp _SafeCopyTilemapAtOnce
 
 CopyTilemapAtOnce::
@@ -78,6 +69,7 @@ Request2bpp::
 	ldh a, [hBGMapMode]
 	push af
 	xor a
+	assert NO_BG_MAP_TRANSFER == 0
 	ldh [hBGMapMode], a
 
 	call WriteVCopyRegistersToHRAM
@@ -86,31 +78,31 @@ Request2bpp::
 	jr c, .handleLoop
 ; fallthrough to vblank copy handler if LY is too high
 .loop
-	ldh a, [hTilesPerCycle]
+	ldh a, [hNbTilesToCopy]
 	sub $10
-	ldh [hTilesPerCycle], a
+	ldh [hNbTilesToCopy], a
 	jr c, .copyRemainingTilesAndExit
 	jr nz, .copySixteenTilesAndContinue
 .copyRemainingTilesAndExit
 	add $10
 	ldh [hRequested2bpp], a
 	xor a
-	ldh [hTilesPerCycle], a
+	ldh [hNbTilesToCopy], a
 	call DelayFrame
 	ldh a, [hRequested2bpp]
 	and a
 	jr z, .clearTileCountAndFinish
 .addUncopiedTilesToCount
 	ld b, a
-	ldh a, [hTilesPerCycle]
+	ldh a, [hNbTilesToCopy]
 	add b
-	ldh [hTilesPerCycle], a
+	ldh [hNbTilesToCopy], a
 	xor a
 	ldh [hRequested2bpp], a
 	jr .handleLoop
 .clearTileCountAndFinish
 	xor a
-	ldh [hTilesPerCycle], a
+	ldh [hNbTilesToCopy], a
 	jr .done
 .copySixteenTilesAndContinue
 	ld a, $10
@@ -182,6 +174,7 @@ _Request1bpp:
 	ldh a, [hBGMapMode]
 	push af
 	xor a
+	assert NO_BG_MAP_TRANSFER == 0
 	ldh [hBGMapMode], a
 
 	call WriteVCopyRegistersToHRAM
@@ -189,31 +182,31 @@ _Request1bpp:
 	cp $88
 	jr c, .handleLoop
 .loop
-	ldh a, [hTilesPerCycle]
+	ldh a, [hNbTilesToCopy]
 	sub 16
-	ldh [hTilesPerCycle], a
+	ldh [hNbTilesToCopy], a
 	jr c, .copyRemainingTilesAndExit
 	jr nz, .copySixteenTilesAndContinue
 .copyRemainingTilesAndExit
 	add 16
 	ldh [hRequested1bpp], a
 	xor a
-	ldh [hTilesPerCycle], a
+	ldh [hNbTilesToCopy], a
 	call DelayFrame
 	ldh a, [hRequested1bpp]
 	and a
 	jr z, .clearTileCountAndFinish
 .addUncopiedTilesToCount
 	ld b, a
-	ldh a, [hTilesPerCycle]
+	ldh a, [hNbTilesToCopy]
 	add b
-	ldh [hTilesPerCycle], a
+	ldh [hNbTilesToCopy], a
 	xor a
 	ldh [hRequested1bpp], a
 	jr .handleLoop
 .clearTileCountAndFinish
 	xor a
-	ldh [hTilesPerCycle], a
+	ldh [hNbTilesToCopy], a
 	jr .done
 .copySixteenTilesAndContinue
 	ld a, 16
@@ -232,7 +225,7 @@ _Request1bpp:
 
 HBlankCopy1bpp:
 	di
-	ld [hSPBuffer], sp
+	ld [wSPBuffer], sp
 	ld hl, hRequestedVTileDest
 	ld a, [hli]
 	ld e, a
@@ -285,9 +278,9 @@ rept 2
 	ld [hli], a
 	ld [hli], a
 endr
-	ldh a, [hTilesPerCycle]
+	ldh a, [hNbTilesToCopy]
 	dec a
-	ldh [hTilesPerCycle], a
+	ldh [hNbTilesToCopy], a
 	jr nz, .outerLoop
 	jr DoneHBlankCopy
 
@@ -327,9 +320,9 @@ rept 2
 	ld a, d
 	ld [hli], a
 endr
-	ldh a, [hTilesPerCycle]
+	ldh a, [hNbTilesToCopy]
 	dec a
-	ldh [hTilesPerCycle], a
+	ldh [hNbTilesToCopy], a
 	jr nz, .outerLoop
 	jr DoneHBlankCopy
 
@@ -339,7 +332,7 @@ ContinueHBlankCopy:
 	ld [hRequestedVTileDest], sp
 	scf
 DoneHBlankCopy:
-	ld sp, hSPBuffer
+	ld sp, wSPBuffer
 	pop hl
 	ld sp, hl
 	reti
@@ -354,10 +347,10 @@ WriteVCopyRegistersToHRAM:
 	ld a, h
 	ldh [hRequestedVTileDest + 1], a
 	ld a, c
-	ldh [hTilesPerCycle], a
+	ldh [hNbTilesToCopy], a
 	ret
 
-VRAMToVRAMCopy::
+VRAMToVRAMCopy:
 	lb bc, STAT_MODE, LOW(rSTAT) ; predefine for speed and size
 	jr .waitNoHBlank2
 .outerLoop2
@@ -382,8 +375,66 @@ endr
 	ld a, l
 	and $f
 	jr nz, .waitNoHBlank2
-	ldh a, [hTilesPerCycle]
+	ldh a, [hNbTilesToCopy]
 	dec a
-	ldh [hTilesPerCycle], a
+	ldh [hNbTilesToCopy], a
 	jr nz, .outerLoop2
 	jr DoneHBlankCopy
+
+HBlankCopy2bpp:
+	di
+	ld [wSPBuffer], sp
+	ld hl, hRequestedVTileDest
+	ld a, [hli]
+	ld e, a
+	ld a, [hli]
+	ld d, a ; destination
+
+	ld sp, hl ; source
+	pop hl
+	ld sp, hl ; set source to sp
+	ld a, h ; save source high byte for later
+	ld h, d ; exchange hl and de
+	ld l, e
+; vram to vram copy check:
+	cp HIGH(vTiles0) ; is source in RAM?
+	jr c, .innerLoop
+	cp HIGH(STARTOF(VRAM) + SIZEOF(VRAM)) ; is source past VRAM
+	jr nc, .innerLoop
+	jr VRAMToVRAMCopy
+.outerLoop
+	ldh a, [rLY]
+	cp $88
+	jmp nc, ContinueHBlankCopy
+.innerLoop
+	pop bc
+	pop de
+.waitNoHBlank
+	ldh a, [rSTAT]
+	and STAT_MODE
+	jr z, .waitNoHBlank
+.waitHBlank
+	ldh a, [rSTAT]
+	and STAT_MODE
+	jr nz, .waitHBlank
+; preloads r us
+	ld a, c
+	ld [hli], a
+	ld a, b
+	ld [hli], a
+	ld a, e
+	ld [hli], a
+	ld a, d
+	ld [hli], a
+rept 6
+	pop de
+	ld a, e
+	ld [hli], a
+	ld a, d
+	ld [hli], a
+endr
+	ldh a, [hNbTilesToCopy]
+	dec a
+	ldh [hNbTilesToCopy], a
+	jr nz, .outerLoop
+	jmp DoneHBlankCopy

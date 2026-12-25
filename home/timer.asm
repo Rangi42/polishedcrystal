@@ -18,13 +18,12 @@ Timer::
 	ldh [hMobile], a
 
 	; Request next byte
-	ld l, LOW(rSC)
-	ld [hl], SC_START | SC_FAST | SC_INTERNAL
+	ld a, SC_START | SC_FAST | SC_INTERNAL
+	ldh [rSC], a
 
 	; Set the timer up for the next interrupt.
 	ld a, MOBILE_TMA
-	ld l, LOW(rTIMA)
-	ld [hl], a
+	ldh [rTIMA], a
 .dont_send
 	pop af
 	reti

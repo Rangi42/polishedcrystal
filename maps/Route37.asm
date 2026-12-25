@@ -18,10 +18,11 @@ Route37_MapScriptHeader:
 	object_event  7, 12, SPRITE_TWIN, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, 0, OBJECTTYPE_GENERICTRAINER, 1, GenericTrainerTwinsToriandtil2, -1
 	object_event 14, 11, SPRITE_PSYCHIC, SPRITEMOVEDATA_STANDING_RIGHT, 0, 0, -1, 0, OBJECTTYPE_GENERICTRAINER, 3, GenericTrainerPsychicGreg, -1
 	object_event  4,  6, SPRITE_BEAUTY, SPRITEMOVEDATA_STANDING_RIGHT, 0, 0, -1, 0, OBJECTTYPE_GENERICTRAINER, 3, GenericTrainerBeautyCallie, -1
-	object_event  9,  6, SPRITE_BEAUTY, SPRITEMOVEDATA_STANDING_LEFT, 0, 0, -1, 0, OBJECTTYPE_GENERICTRAINER, 3, GenericTrainerBeautyCassandra, -1
+	object_event  9,  6, SPRITE_BEAUTY, SPRITEMOVEDATA_STANDING_LEFT, 0, 0, -1, PAL_NPC_DARK_BLUE, OBJECTTYPE_TRAINER, 3, TrainerBeautyCassandra, -1
 	fruittree_event 13,  5, FRUITTREE_ROUTE_37_1, RED_APRICORN, PAL_NPC_RED
 	fruittree_event 16,  5, FRUITTREE_ROUTE_37_2, BLU_APRICORN, PAL_NPC_BLUE
 	fruittree_event 15,  7, FRUITTREE_ROUTE_37_3, BLK_APRICORN, PAL_NPC_BLACK
+	fruittree_event  1, 24, FRUITTREE_ROUTE_36, RAWST_BERRY, PAL_NPC_TEAL
 
 	object_const_def
 	const ROUTE37_SUNNY
@@ -78,10 +79,31 @@ SunnyScript:
 .MetSunny:
 	writetext SunnyGivesGiftText
 	promptbutton
-	verbosegiveitem MAGNET
-	iffalsefwd SunnyDoneScript
+	verbosegiveitem MAGNET, iffalsefwd SunnyDoneScript
 	setevent EVENT_GOT_MAGNET_FROM_SUNNY
-	jumpopenedtext SunnyGaveGiftText
+	jumpthisopenedtext
+
+	text "Sunny: That thing…"
+
+	para "Um…"
+
+	para "…What was it now…"
+
+	para "…"
+
+	para "Oh! I remember"
+	line "now!"
+
+	para "A #mon that"
+	line "knows Electric"
+
+	para "moves should hold"
+	line "it."
+
+	para "My sis Monica said"
+	line "it powers up"
+	cont "Electric moves!"
+	done
 
 SunnySundayScript:
 	writetext SunnySundayText
@@ -90,7 +112,12 @@ SunnyDoneScript:
 	endtext
 
 SunnyNotSundayScript:
-	jumpopenedtext SunnyNotSundayText
+	jumpthisopenedtext
+
+	text "Sunny: Isn't today"
+	line "Sunday?"
+	cont "Um… I forgot!"
+	done
 
 GenericTrainerBeautyCallie:
 	generictrainer BEAUTY, CALLIE, EVENT_BEAT_BEAUTY_CALLIE, BeautyCallieSeenText, BeautyCallieBeatenText
@@ -99,8 +126,12 @@ GenericTrainerBeautyCallie:
 	line "and skilled too!"
 	done
 
-GenericTrainerBeautyCassandra:
-	generictrainer BEAUTY, CASSANDRA, EVENT_BEAT_BEAUTY_CASSANDRA, BeautyCassandraSeenText, BeautyCassandraBeatenText
+TrainerBeautyCassandra:
+	trainer BEAUTY, CASSANDRA, EVENT_BEAT_BEAUTY_CASSANDRA, BeautyCassandraSeenText, BeautyCassandraBeatenText, 0, .Script, TRAINERPAL_DARK_BEAUTY
+
+.Script:
+	endifjustbattled
+	jumpthistextfaceplayer
 
 	text "People like you"
 	line "are skilled even"
@@ -155,28 +186,6 @@ SunnyGivesGiftText:
 	cont "you!"
 	done
 
-SunnyGaveGiftText:
-	text "Sunny: That thing…"
-
-	para "Um…"
-
-	para "…What was it now…"
-
-	para "…"
-
-	para "Oh! I remember"
-	line "now!"
-
-	para "A #mon that"
-	line "knows Electric"
-
-	para "moves should hold"
-	line "it."
-
-	para "My sis Monica said"
-	line "it powers up"
-	cont "Electric moves!"
-	done
 
 SunnySundayText:
 	text "Sunny: My sisters"
@@ -189,11 +198,6 @@ SunnySundayText:
 	line "than me!"
 	done
 
-SunnyNotSundayText:
-	text "Sunny: Isn't today"
-	line "Sunday?"
-	cont "Um… I forgot!"
-	done
 
 BeautyCallieSeenText:
 	text "Oh, you're a cute"

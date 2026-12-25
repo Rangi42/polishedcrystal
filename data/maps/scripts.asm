@@ -32,7 +32,6 @@ SECTION "Pokemon Center Scripts 4", ROMX
 
 INCLUDE "maps/SilverCavePokeCenter1F.asm"
 INCLUDE "maps/ShamoutiPokeCenter1F.asm"
-INCLUDE "maps/Route3PokeCenter1F.asm"
 INCLUDE "maps/Route10PokeCenter1F.asm"
 INCLUDE "maps/Route32PokeCenter1F.asm"
 INCLUDE "maps/GoldenrodPokecomCenter1F.asm"
@@ -75,7 +74,6 @@ SECTION "New Bark Scripts", ROMX
 INCLUDE "maps/NewBarkTown.asm"
 INCLUDE "maps/ElmsHouse.asm"
 INCLUDE "maps/ElmsLab.asm"
-INCLUDE "maps/PlayersNeighborsHouse.asm"
 
 
 SECTION "New Bark Scripts 2", ROMX
@@ -83,7 +81,8 @@ SECTION "New Bark Scripts 2", ROMX
 INCLUDE "maps/PlayersHouse1F.asm"
 INCLUDE "maps/PlayersHouse2F.asm"
 INCLUDE "maps/LyrasHouse1F.asm"
-INCLUDE "maps/LyrasHouse2F.asm"
+INCLUDE "maps/LyrasHouse2F.asm" ; shares text with PlayersHouse2F.asm
+INCLUDE "maps/PlayersNeighborsHouse.asm" ; shares text with PlayersHouse2F.asm
 
 
 SECTION "Cherrygrove Scripts", ROMX
@@ -101,6 +100,7 @@ SECTION "Cherrygrove Bay Scripts", ROMX
 INCLUDE "maps/CherrygroveBay.asm"
 INCLUDE "maps/Route32Coast.asm"
 INCLUDE "maps/Route32CoastHouse.asm"
+INCLUDE "maps/CherrygroveTrainTrack.asm"
 
 
 SECTION "Dark Cave Scripts", ROMX
@@ -254,11 +254,12 @@ INCLUDE "maps/RadioTower4F.asm"
 INCLUDE "maps/RadioTower5F.asm"
 
 
-SECTION "Underground Warehouse Scripts", ROMX
+SECTION "Goldenrod Underground Scripts", ROMX
 
-INCLUDE "maps/UndergroundWarehouse.asm"
-INCLUDE "maps/UndergroundPathSwitchRoomEntrances.asm"
-INCLUDE "maps/WarehouseEntrance.asm"
+INCLUDE "maps/GoldenrodUndergroundWarehouse.asm"
+INCLUDE "maps/GoldenrodUndergroundSwitchRoom.asm"
+INCLUDE "maps/GoldenrodUndergroundEntrances.asm"
+INCLUDE "maps/GoldenrodUnderground.asm"
 
 
 SECTION "Magnet Tunnel Scripts", ROMX
@@ -271,7 +272,7 @@ INCLUDE "maps/MagnetTunnelInside.asm"
 SECTION "National Park Scripts", ROMX
 
 INCLUDE "maps/NationalPark.asm"
-INCLUDE "maps/NationalParkBugContest.asm"
+INCLUDE "maps/NationalParkBugContest.asm" ; shares text with NationalPark.asm
 
 
 SECTION "Ecruteak Scripts", ROMX
@@ -526,6 +527,7 @@ INCLUDE "maps/MountMoonB1F.asm"
 INCLUDE "maps/MountMoonB2F.asm"
 INCLUDE "maps/MountMoonGiftShop.asm"
 INCLUDE "maps/MountMoonSquare.asm"
+INCLUDE "maps/MountMoonSquareCableCarGate.asm"
 
 
 SECTION "Cerulean Scripts", ROMX
@@ -655,7 +657,7 @@ INCLUDE "maps/CeladonDeptStore2F.asm"
 INCLUDE "maps/CeladonDeptStore3F.asm"
 INCLUDE "maps/CeladonDeptStore4F.asm"
 INCLUDE "maps/CeladonDeptStore5F.asm"
-INCLUDE "maps/CeladonDeptStore6F.asm"
+INCLUDE "maps/CeladonDeptStoreRoof.asm"
 INCLUDE "maps/CeladonDeptStoreElevator.asm"
 
 
@@ -741,7 +743,7 @@ INCLUDE "maps/FightingDojo.asm"
 INCLUDE "maps/CopycatsHouse1F.asm"
 INCLUDE "maps/CopycatsHouse2F.asm"
 INCLUDE "maps/MrPsychicsHouse.asm"
-INCLUDE "maps/Underground.asm"
+INCLUDE "maps/UndergroundPath.asm"
 
 
 SECTION "Silph Co Scripts", ROMX
@@ -762,8 +764,11 @@ INCLUDE "maps/FuchsiaCity.asm"
 INCLUDE "maps/FuchsiaMart.asm"
 INCLUDE "maps/FuchsiaGym.asm"
 INCLUDE "maps/FuchsiaBillSpeechHouse.asm"
+INCLUDE "maps/FuchsiaFishingSpeechHouse.asm"
 INCLUDE "maps/FuchsiaSafariBallHouse.asm"
 INCLUDE "maps/SafariZoneWardensHome.asm"
+INCLUDE "maps/FuchsiaAquarium1F.asm"
+INCLUDE "maps/FuchsiaAquarium2F.asm"
 INCLUDE "maps/LuckyIsland.asm"
 
 
@@ -776,8 +781,8 @@ INCLUDE "maps/SafariZoneWest.asm"
 INCLUDE "maps/SafariZoneHubRestHouse.asm"
 INCLUDE "maps/SafariZoneNorthRestHouse.asm"
 INCLUDE "maps/SafariZoneEastRestHouse.asm"
-INCLUDE "maps/SafariZoneWestRestHouse1.asm"
-INCLUDE "maps/SafariZoneWestRestHouse2.asm"
+INCLUDE "maps/SafariZoneWestRestHouse.asm"
+INCLUDE "maps/SafariZoneWestSecretHouse.asm"
 INCLUDE "maps/SafariZoneFuchsiaGate.asm"
 
 
@@ -907,7 +912,8 @@ INCLUDE "maps/NavelRockRoof.asm"
 
 SECTION "Faraway Island Scripts", ROMX
 
-INCLUDE "maps/FarawayIsland.asm"
+INCLUDE "maps/FarawayIslandNorth.asm"
+INCLUDE "maps/FarawayIslandSouth.asm"
 INCLUDE "maps/FarawayJungle.asm"
 
 
@@ -920,6 +926,7 @@ INCLUDE "maps/Route2North.asm"
 INCLUDE "maps/Route2NuggetSpeechHouse.asm"
 INCLUDE "maps/Route2South.asm"
 INCLUDE "maps/Route3.asm"
+INCLUDE "maps/Route3CableCarGate.asm"
 INCLUDE "maps/Route4.asm"
 
 
@@ -928,13 +935,13 @@ SECTION "Routes 5-8 Scripts", ROMX
 INCLUDE "maps/Route5.asm"
 INCLUDE "maps/Route5CleanseTagSpeechHouse.asm"
 INCLUDE "maps/Route5SaffronCityGate.asm"
-INCLUDE "maps/Route5UndergroundEntrance.asm"
-INCLUDE "maps/Route6.asm"
+INCLUDE "maps/Route5UndergroundPathEntrance.asm"
+INCLUDE "maps/Route6.asm" ; shares text with Route5.asm
 INCLUDE "maps/Route6SaffronGate.asm"
-INCLUDE "maps/Route6UndergroundEntrance.asm"
+INCLUDE "maps/Route6UndergroundPathEntrance.asm"
 INCLUDE "maps/Route7.asm"
 INCLUDE "maps/Route7SaffronGate.asm"
-INCLUDE "maps/Route8.asm"
+INCLUDE "maps/Route8.asm" ; shares text with Route7.asm
 INCLUDE "maps/Route8SaffronGate.asm"
 
 
@@ -955,9 +962,9 @@ INCLUDE "maps/Route12Gate2F.asm"
 INCLUDE "maps/Route12North.asm"
 INCLUDE "maps/Route12South.asm"
 INCLUDE "maps/Route12SuperRodHouse.asm"
-INCLUDE "maps/Route13East.asm"
-INCLUDE "maps/Route13West.asm"
+INCLUDE "maps/Route13.asm"
 INCLUDE "maps/Route14.asm"
+INCLUDE "maps/Route14LuckyIslandDual.asm"
 
 
 SECTION "Routes 15-17 Scripts", ROMX
@@ -969,11 +976,11 @@ INCLUDE "maps/Route16FuchsiaSpeechHouse.asm"
 INCLUDE "maps/Route16Gate.asm"
 INCLUDE "maps/Route1617Gate.asm"
 INCLUDE "maps/Route1617Gate2F.asm"
-INCLUDE "maps/Route16Northeast.asm"
-INCLUDE "maps/Route16Northwest.asm"
-INCLUDE "maps/Route16South.asm"
+INCLUDE "maps/Route16East.asm"
+INCLUDE "maps/Route16North.asm"
 INCLUDE "maps/Route16West.asm"
-INCLUDE "maps/Route17.asm"
+INCLUDE "maps/Route17North.asm"
+INCLUDE "maps/Route17South.asm"
 
 
 SECTION "Routes 18-20 Scripts", ROMX
@@ -992,7 +999,8 @@ SECTION "Routes 21-23 Scripts", ROMX
 INCLUDE "maps/Route21.asm"
 INCLUDE "maps/Route22.asm"
 INCLUDE "maps/Route22Past.asm"
-INCLUDE "maps/Route23.asm"
+INCLUDE "maps/Route23North.asm"
+INCLUDE "maps/Route23South.asm"
 
 
 SECTION "Routes 24-26 Scripts", ROMX

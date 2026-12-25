@@ -2,7 +2,7 @@ ROM0
 	org $0000
 	"NULL"
 	org $0000
-	"rst00 EntryPoint"
+	"rst00 CrashRst0"
 	org $0008
 	"rst08 Bankswitch"
 	org $0010
@@ -16,7 +16,7 @@ ROM0
 	org $0030
 	"rst30 PlaceString"
 	org $0038
-	"rst38 Predef"
+	"rst38 CrashRst38"
 	org $0040
 	"vblank"
 	org $0048
@@ -207,6 +207,12 @@ ROMX $49
 	"Psychic Inver"
 	"PsychicInverGroup"
 
+ROMX $4A
+	"Dynamic Pals System"
+
+ROMX $7B
+	"Mobile Communication"
+
 VRAM $0
 	"VRAM0"
 
@@ -218,16 +224,20 @@ WRAM0
 	"Stack"
 	align 8
 	"Sprites"
+	"Sprite Animations"
+	"Video"
+	"Audio RAM"
 	"Tilemap and Attrmap"
 	"Misc 404"
-	"Footprint Queue"
-	"Misc 69"
-	"Misc 1326"
+	"Misc 1300"
+	"WRAM 0"
+	"Object Palette Scan Scratch"
+	"Mobile Trade Animation"
 	org $cff0
 	"Options"
 	org $cffd
 	"SRAM Access Count"
-	"Rom Checksum"
+	"ROM Checksum"
 
 WRAMX $1
 	org $d000
@@ -238,12 +248,12 @@ WRAMX $1
 
 WRAMX $2
 	org $d000
-	"Music Player RAM"
-	"Mobile Adapter Config"
 	align 8
 	"Sound Stack"
 	"Pic Animations RAM"
 	"Sprites Backup"
+	"Used Storage"
+	"Mobile Adapter Config"
 
 WRAMX $3
 	org $d000

@@ -37,8 +37,6 @@ DoPlayerMovement::
 
 .TranslateIntoMovement:
 	ld a, [wPlayerState]
-	and a ; cp PLAYER_NORMAL
-	jr z, .Normal
 	cp PLAYER_SURF
 	jr z, .Surf
 	cp PLAYER_SURF_PIKA
@@ -46,7 +44,7 @@ DoPlayerMovement::
 	cp PLAYER_SKATE
 	jr z, .Ice
 
-.Normal:
+; normal/run/bike
 	call .CheckForced
 	call .GetAction
 	call .CheckTile
@@ -94,6 +92,7 @@ DoPlayerMovement::
 	ld a, [wWalkingDirection]
 	cp STANDING
 	call nz, .BumpSound
+.Standing:
 	call .StandInPlace
 	xor a
 	ret
@@ -108,11 +107,6 @@ DoPlayerMovement::
 	and a
 	call z, .BumpSound
 	call ._WalkInPlace
-	xor a
-	ret
-
-.Standing:
-	call .StandInPlace
 	xor a
 	ret
 
@@ -183,7 +177,6 @@ DoPlayerMovement::
 .finish
 	call .DoStep
 	ld a, 5
-	scf
 	ret
 
 .CheckTurning:
@@ -208,7 +201,6 @@ DoPlayerMovement::
 	ld a, STEP_TURN
 	call .DoStep
 	ld a, 2
-	scf
 	ret
 
 .not_turning
@@ -220,22 +212,19 @@ DoPlayerMovement::
 ; Surfing actually calls .TrySurf directly instead of passing through here.
 	ld a, [wPlayerState]
 	cp PLAYER_SURF
-	jr z, .TrySurf
+	jmp z, .TrySurf
 	cp PLAYER_SURF_PIKA
-	jr z, .TrySurf
+	jmp z, .TrySurf
 
 	call .CheckLandPerms
 	jr c, .bump
 
 	ld a, [wPanningAroundTinyMap]
 	and a
-	jr nz, .walk
+	jr nz, .pan
 
 	call .CheckNPC
-	and a
-	jr z, .bump
-	cp 2
-	jr z, .bump
+	jr c, .bump
 
 	ld a, [wSpinning]
 	and a
@@ -245,63 +234,71 @@ DoPlayerMovement::
 	cp COLL_ICE
 	jr z, .ice
 
-	call .RunCheck
-	jr z, .run
+	ld a, [wPlayerState]
+	cp PLAYER_BIKE
+	jr z, .bike_or_skate
+	cp PLAYER_SKATE
+	jr z, .bike_or_skate
 
-; Downhill riding is slower when not moving down.
-	call .BikeCheck
+; At this point, [wPlayerState] is either PLAYER_NORMAL or PLAYER_RUN
+
+	ld a, [wWalkingDirection]
+	cp STANDING
+	jr z, .walk
+
+	ld a, [wPlayerTileCollision]
+	cp COLL_LONG_GRASS
+	jr z, .walk
+
+	call .RunCheck
 	jr nz, .walk
 
+; run
+	call .StopWalking
+	ld a, STEP_RUN
+	call .DoStep
+; Trainer faces player if they're running
+	push af
+	call CheckTrainerRun ; we know [wWalkingDirection] is not STANDING, so always call this
+	pop af
+	ret
+
+.bike_or_skate
+; Long grass can still be biked through, but slowly.
+	ld a, [wPlayerTileCollision]
+	cp COLL_LONG_GRASS
+	jr z, .pan
+
+; Downhill riding is slower when not moving down.
 	ld hl, wOWState
 	bit OWSTATE_BIKING_DOWNHILL, [hl]
 	jr z, .fast
 
 	ld a, [wWalkingDirection]
 	cp DOWN
-	jr z, .fast
-
-	ld a, STEP_WALK
-	call .DoStep
-	scf
-	ret
+	jr nz, .pan
 
 .fast
 	ld a, STEP_BIKE
-	call .DoStep
-	scf
-	ret
+	jmp .DoStep
 
 .walk
+	call .StopRunning
+.pan
 	ld a, STEP_WALK
-	call .DoStep
-	scf
-	ret
+	jmp .DoStep
 
 .ice
+	call .StopRunning
 	ld a, STEP_ICE
-	call .DoStep
-	scf
-	ret
-
-.run
-	ld a, STEP_RUN
-	call .DoStep
-; Trainer faces player if they're running
-	push af
-	ld a, [wWalkingDirection]
-	cp STANDING
-	call nz, CheckTrainerRun
-	pop af
-	scf
-	ret
+	jmp .DoStep
 
 .spin
+	call .StopRunning
 	ld de, SFX_SQUEAK
 	call PlaySFX
 	ld a, STEP_SPIN
-	call .DoStep
-	scf
-	ret
+	jmp .DoStep
 
 .bump
 	xor a
@@ -311,11 +308,7 @@ DoPlayerMovement::
 .TrySurf:
 
 	call .CheckNPC
-	and a
-	jr z, .surf_bump
-	cp 2
-	jr z, .surf_bump
-
+	jr c, .surf_bump
 	call .CheckSurfPerms
 	jr c, .surf_bump
 
@@ -326,17 +319,14 @@ DoPlayerMovement::
 	set OWSTATE_SURF, a
 	ld [wOWState], a
 	ld a, STEP_FAST
-	call .DoStep
-	scf
-	ret
+	jmp .DoStep
 
 .ExitWater:
-	call .GetOutOfWater
+	call .StartWalking
 	call PlayMapMusic
 	ld a, STEP_WALK
 	call .DoStep
 	ld a, 6
-	scf
 	ret
 
 .surf_bump
@@ -377,12 +367,17 @@ DoPlayerMovement::
 	call .CheckWalkable
 	jr c, .DontJump
 
+	call .StopRunning
 	ld de, SFX_JUMP_OVER_LEDGE
 	call PlaySFX
+	ld a, [wPlayerState]
+	cp PLAYER_BIKE
+	ld a, STEP_BIKE_LEDGE
+	jr z, .bike_ledge
 	ld a, STEP_LEDGE
+.bike_ledge
 	call .DoStep
 	ld a, 7
-	scf
 	ret
 
 .DontJump:
@@ -426,7 +421,6 @@ DoPlayerMovement::
 	ld a, STEP_STAIRS
 	call .DoStep
 	ld a, 7
-	scf
 	ret
 
 .FacingStairsTable:
@@ -448,10 +442,17 @@ DoPlayerMovement::
 	ld d, 0
 	ld hl, .EdgeWarps
 	add hl, de
+	ld a, [hl]
+	cp COLL_WARP_CARPET_DOWN
 	ld a, [wPlayerTileCollision]
+	jr nz, .not_down
+	cp COLL_CAVE_MOUTH_GLOW
+	jr z, .facing_edge_warp
+.not_down
 	cp [hl]
 	jr nz, .not_warp
 
+.facing_edge_warp
 	ld a, TRUE
 	ld [wWalkingIntoEdgeWarp], a
 	ld a, [wPlayerDirection]
@@ -464,8 +465,8 @@ DoPlayerMovement::
 	jr nc, .not_warp
 
 	call .StandInPlace
-	scf
 	ld a, 1
+	scf
 	ret
 
 .not_warp
@@ -491,8 +492,12 @@ DoPlayerMovement::
 	ld a, [wWalkingDirection]
 	ld e, a
 	cp STANDING
-	jr z, .StandInPlace
+	jr nz, .continue
+	call .StandInPlace
+	scf
+	ret
 
+.continue
 	add hl, de
 	ld a, [hl]
 	ld [wMovementAnimation], a
@@ -502,14 +507,16 @@ DoPlayerMovement::
 	ld a, [hl]
 	ld [wPlayerTurningDirection], a
 
+	; Leave the final cooldown tick for DoOverworldWeather to finish.
 	ld a, [wOverworldWeatherCooldown]
-	and a
-	jr z, .no_cooldown
+	cp 2
+	jr c, .no_cooldown
 	dec a
 	ld [wOverworldWeatherCooldown], a
 .no_cooldown
 
 	ld a, 4
+	scf
 	ret
 
 .Steps:
@@ -527,6 +534,7 @@ DoPlayerMovement::
 	dw .SpinStep
 	dw .Fast ; x2
 	dw .StairsStep
+	dw .FastJumpStep
 	assert_table_length NUM_STEPS
 
 .SlowStep:
@@ -544,7 +552,7 @@ DoPlayerMovement::
 	big_step_up
 	big_step_left
 	big_step_right
-.Run
+.Run:
 	run_step_down
 	run_step_up
 	run_step_left
@@ -589,6 +597,11 @@ DoPlayerMovement::
 	stairs_step_up
 	stairs_step_left
 	stairs_step_right
+.FastJumpStep
+	fast_jump_step_down
+	fast_jump_step_up
+	fast_jump_step_left
+	fast_jump_step_right
 
 .StandInPlace:
 	ld a, movement_step_sleep_1
@@ -709,10 +722,8 @@ endc
 	dw wTileDown
 
 .CheckNPC:
-; Returns 0 if there is an NPC in front that you can't move
-; Returns 1 if there is no NPC in front
-; Returns 2 if there is a movable NPC in front. The game actually treats
-; this the same as an NPC in front (bump).
+; Returns carry if there is an NPC in front
+; Updates object state if there is a Strength boulder in front
 	xor a
 	ldh [hMapObjectIndexBuffer], a
 ; Load the next X coordinate into d
@@ -728,57 +739,35 @@ endc
 	add e
 	ld e, a
 ; Find an object struct with coordinates equal to d,e
-	farcall IsNPCAtCoord
-	jr nc, .no_npc
-	call .CheckStrengthBoulder
-	jr c, .no_bump
-
-	xor a ; bump
-	ret
-
-.no_npc
-	ld a, 1
-	ret
-
-.no_bump
-	ld a, 2
-	ret
-
-.CheckStrengthBoulder:
-
+	farcall IsNPCAtCoord ; returns carry if there is an NPC at the coord
+	ret nc
+; There is an object in front, so return carry, but update if it's a Strength boulder
 	ld hl, wOWState
 	bit OWSTATE_STRENGTH, [hl]
 	jr z, .not_boulder
-
 	ld hl, OBJECT_WALKING
 	add hl, bc
 	ld a, [hl]
 	cp STANDING
 	jr nz, .not_boulder
-
 	ld hl, OBJECT_PALETTE
 	add hl, bc
-	bit 6, [hl]
+	bit STRENGTH_BOULDER_F, [hl]
 	jr z, .not_boulder
-
+; Update state for the Strength boulder
 	ld hl, OBJECT_FLAGS2
 	add hl, bc
-	set 2, [hl]
-
+	set BOULDER_MOVING_F, [hl]
 	ld a, [wWalkingDirection]
 	ld d, a
 	ld hl, OBJECT_RANGE
 	add hl, bc
 	ld a, [hl]
-	and $fc
+	and %11111100
 	or d
 	ld [hl], a
-
-	scf
-	ret
-
 .not_boulder
-	xor a
+	scf
 	ret
 
 .CheckLandPerms:
@@ -789,65 +778,46 @@ endc
 	ld d, a
 	ld a, [wFacingDirection]
 	and d
-	jr nz, .NotWalkable
+	scf
+	ret nz
 
 	ld a, [wWalkingTileCollision]
 	call .CheckWalkable
-	jr c, .NotWalkable
+	ret c
 
 	xor a
 	ret
 
-.NotWalkable:
-	scf
-	ret
-
 .CheckSurfPerms:
-; Return 0 if moving in water, or 1 if moving onto land.
-; Otherwise, return carry.
+; Return carry if bumping into something while moving in water
 
 	ld a, [wTilePermissions]
 	ld d, a
 	ld a, [wFacingDirection]
 	and d
-	jr nz, .NotSurfable
+	scf
+	ret nz
 
 	ld a, [wWalkingTileCollision]
 	call .CheckSurfable
-	jr c, .NotSurfable
+	ret c
 
 	and a
 	ret
 
-.NotSurfable:
-	scf
-	ret
-
-.BikeCheck:
-	ld a, [wPlayerState]
-	cp PLAYER_BIKE
-	ret z
-	cp PLAYER_SKATE
-	ret
-
 .RunCheck:
-	; Check if we have regular movement active
-	ld a, [wPlayerState]
-	and a ; cp PLAYER_NORMAL
-	ret nz
-
-	; If RUNNING_SHOES is active, invert B button effect.
-	push hl
-	ld hl, wOptions2
+	; Return z if Running Shoes are active
+	; - if [wOptions2] does not have the RUNNING_SHOES bit set, then B should be held down
+	; - if [wOptions2] has the RUNNING_SHOES bit set, then B should not be held down
+	; => Return z if [wOptions2]'s RUNNING_SHOES bit != [hJoypadDown]'s PAD_B bit
 	ldh a, [hJoypadDown]
 	and PAD_B
-
-	; We want to return z on success, not nz.
-	cpl
-
-	; PAD_B is bit 1, RUNNING_SHOES is bit 3
+rept RUNNING_SHOES - B_PAD_B ; 3 - 1 = 2
 	add a
-	add a
+endr
+	cpl ; we want to return z on success, not nz
+	push hl
+	ld hl, wOptions2
 	xor [hl]
 	pop hl
 	and 1 << RUNNING_SHOES
@@ -878,7 +848,7 @@ endc
 	ret
 
 .Land:
-	ld a, 1
+	ld a, TRUE
 	and a
 	ret
 
@@ -896,10 +866,24 @@ endc
 	ld de, SFX_BUMP
 	jmp PlaySFX
 
-.GetOutOfWater:
-	push bc
-	ld a, PLAYER_NORMAL
+.StopWalking:
+	ld a, [wPlayerState]
+	and a ; cp PLAYER_NORMAL
+	ret nz
+.StartRunning:
+	ld a, PLAYER_RUN
+	jr .UpdatePlayerState
+
+.StopRunning:
+	ld a, [wPlayerState]
+	assert PLAYER_RUN == 1
+	dec a
+	ret nz
+.StartWalking:
+	xor a ; ld a, PLAYER_NORMAL
+.UpdatePlayerState
 	ld [wPlayerState], a
+	push bc
 	call UpdatePlayerSprite ; UpdateSprites
 	pop bc
 	ret
@@ -943,9 +927,11 @@ CheckTrainerRun:
 	ld hl, MAPOBJECT_TYPE
 	add hl, de
 	ld a, [hl]
-	cp OBJECTTYPE_TRAINER
+	and $0f
+	sub OBJECTTYPE_TRAINER
 	jr z, .trainer
-	cp OBJECTTYPE_GENERICTRAINER
+	assert OBJECTTYPE_TRAINER + 1 == OBJECTTYPE_GENERICTRAINER
+	dec a ; cp OBJECTTYPE_GENERICTRAINER
 	jr nz, .next
 .trainer
 

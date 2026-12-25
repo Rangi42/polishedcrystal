@@ -75,7 +75,7 @@ DEF NOISE_CHAN_F EQU 2 ; bit set in CHAN5-CHAN7
 	const SOUND_LOOPING    ; 2
 	const SOUND_SFX        ; 3
 	const SOUND_NOISE      ; 4
-	const SOUND_REST       ; 5
+	const SOUND_CRY        ; 5
 
 ; Flags2
 	const_def
@@ -120,3 +120,6 @@ DEF MUSIC_FADE_IN_F EQU 7
 	const COND_ADVANTAGE    ; 1
 	const COND_DISADVANTAGE ; 2
 	const COND_FINAL_MON    ; 3
+
+; tempo offset (allows tempo amounts to fit in one byte)
+DEF TEMPO_OFFSET EQU 50
