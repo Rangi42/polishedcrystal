@@ -14,9 +14,9 @@ I've had vague plans to make a Pokémon game for years. I'm very impressed by th
 
 **[Download the latest official release](https://github.com/Rangi42/polishedcrystal/releases/latest)**
 
-For v3.3.0, download `polishedcrystal-3.3.0.gbc` or `polishedcrystal-faithful-3.3.0.gbc`. See the [FAQ](FAQ.md#which-file-do-i-need-to-play) for help choosing a file or applying an IPS patch.
+For v3.3.0, download `polishedcrystal-3.3.0.gbc` or `polishedcrystal-faithful-3.3.0.gbc`. See the [FAQ](FAQ.md#which-file-do-i-need-to-play) for help choosing a file.
 
-**Upgrading to v3.3.0?** Even [v3.2.3](https://github.com/Rangi42/polishedcrystal/releases/tag/v3.2.3) saves need to be patched. Save near the stairs on the second floor of a Pokémon Center in your old game, back up your save, and use the [Polished Crystal Save Patcher](https://fellowship-of-the-roms.github.io/polished-save-patcher/) on a copy. [Read the upgrade instructions](FAQ.md#how-do-i-upgrade-my-save) before you play.
+**Upgrading to v3.3.0?** Even [v3.2.3](https://github.com/Rangi42/polishedcrystal/releases/tag/v3.2.3) saves need to be patched. Save near the stairs on the second floor of a Pokémon Center in your old game, back up your save, and use the [Polished Crystal Save Patcher](https://fellowship-of-the-roms.github.io/polished-save-patcher/) on a copy.
 
 ## What’s New in v3.3.0
 
