@@ -41,7 +41,7 @@ cd polishedcrystal
 mkdir rgbds
 ```
 
-Then download [**rgbds 1.0.4**](https://rgbds.gbdev.io/). (If you're building an older release of Polished Crystal, you may need an older version of RGBDS.) Extract the archive and put all the .exe and .dll files in polishedcrystal/rgbds.
+Then download [**rgbds 1.0.5**](https://rgbds.gbdev.io/). (If you're building an older release of Polished Crystal, you may need an older version of RGBDS.) Extract the archive and put all the .exe and .dll files in polishedcrystal/rgbds.
 
 Now you're ready to [build **polishedcrystal**](#build-polishedcrystal).
 
@@ -64,7 +64,7 @@ To install the software required for **polishedcrystal**:
 sudo apt install make gcc g++ git
 ```
 
-Then follow the [**rgbds** instructions](https://rgbds.gbdev.io/install/linux) to install **rgbds 1.0.4**.
+Then follow the [**rgbds** instructions](https://rgbds.gbdev.io/install/linux) to install **rgbds 1.0.5**.
 
 ### OpenSUSE
 
@@ -74,7 +74,7 @@ To install the software required for **polishedcrystal**:
 sudo zypper install make gcc g++ git
 ```
 
-Then follow the [**rgbds** instructions](https://rgbds.gbdev.io/install/linux) to install **rgbds 1.0.4**.
+Then follow the [**rgbds** instructions](https://rgbds.gbdev.io/install/linux) to install **rgbds 1.0.5**.
 
 ### Arch Linux
 
@@ -101,7 +101,7 @@ If your distro is not listed here, try to find the required software below in it
 - `git`
 - `rgbds`
 
-If `rgbds` is not available, you'll need to follow the [**rgbds** instructions](https://rgbds.gbdev.io/install#building-from-source) to build **rgbds 1.0.4** from source.
+If `rgbds` is not available, you'll need to follow the [**rgbds** instructions](https://rgbds.gbdev.io/install#building-from-source) to build **rgbds 1.0.5** from source.
 
 Now you're ready to [build **polishedcrystal**](#build-polishedcrystal).
 
