@@ -12,30 +12,23 @@ I've had vague plans to make a Pokémon game for years. I'm very impressed by th
 
 ## Download and Play
 
-The **current official release** is **v3.2.3** (the “Polished Crystal” release). It's fully playable from start to finish and includes major overhauls to gameplay, mechanics, and quality of life. A more detailed changelog is forthcoming, but you can find the major highlights below.
+**[Download the latest official release](https://github.com/Rangi42/polishedcrystal/releases/latest)**
 
-- **[Download v3.2.3 here](https://github.com/Rangi42/polishedcrystal/releases/tag/v3.2.3)**
+For v3.3.0, download `polishedcrystal-3.3.0.gbc` or `polishedcrystal-faithful-3.3.0.gbc`. See the [FAQ](FAQ.md#which-file-do-i-need-to-play) for help choosing a file.
 
-The previous official version was [v3.1.1](https://github.com/Rangi42/polishedcrystal/releases/tag/v3.1.1) (February 1, 2025).
+**Upgrading to v3.3.0?** Even [v3.2.3](https://github.com/Rangi42/polishedcrystal/releases/tag/v3.2.3) saves need to be patched. Save near the stairs on the second floor of a Pokémon Center in your old game, back up your save, and use the [Polished Crystal Save Patcher](https://fellowship-of-the-roms.github.io/polished-save-patcher/) on a copy.
 
-*If you have any questions about playing or patching, [read the FAQ](FAQ.md)!*
+## What’s New in v3.3.0
 
-## What’s New in v3.2.3
+Here are some highlights since [v3.2.3](https://github.com/Rangi42/polishedcrystal/releases/tag/v3.2.3) (December 12, 2025).
 
-Below is a brief summary of the major changes and additions. A more detailed changelog will be released soon.
+- **A fourth player character**, Krys, based on the prototype design for Kris.
+- **New places to visit**, including a cable car from Route 3 to Mt. Moon Square and a zoo and aquarium in Fuchsia City.
+- **Daily weather changes** in parts of Johto and Kanto, and drifting cherry blossoms in Cherrygrove City and Cherrygrove Bay.
+- **Fossil revival in Johto** at the Ruins of Alph Research Center.
+- **New menu options** for nicknaming Pokémon and fishing again when nothing bites. Hidden Power’s type now appears on the summary screen and in battle.
 
-- **Customizable New Game Setup:** You can now toggle Natures and Abilities on/off, choose how EVs work (classic no-limit, modern 510 limit, or disabled), and configure various other gameplay options before starting a new adventure.
-- **DVs No Longer Determine Natures/Shininess/Gender/Unown Form:** DVs still affect color variation (slightly different hues for the same species), but everything else is now handled separately.
-- **Overhauled Battle Engine and HUD:**
-  - Abilities are now supported.
-  - Moves have been updated to behave more like their modern counterparts.
-  - Minor HUD improvements make battles more streamlined.
-- **Revamped Move Animations:** Many moves have updated animations.
-- **Optimized Engine and 60fps Overworld:** The game engine has been heavily optimized for smoother performance, and the overworld now runs at 60 frames per second.
-- **Storage System Redesign:** The PC storage interface is more like modern Pokémon games. You can switch boxes, move Pokémon around, and manage your party with minimal saving hassles.
-- **HGSS-Inspired Pokédex:** The new Pokédex includes base stats, egg groups, and a more comprehensive encounter map showing *all* methods of obtaining Pokémon.
-- **Enhanced Overworld Weather:** Instead of just darkening the screen, you’ll now see proper rain, snow, or sandstorms in applicable areas.
-- **Revamped Summary Screen:** Replaces the vanilla stats screen. Shows nature, abilities, seen and caught data, and more.
+See the [full changelog](CHANGELOG.md) for more additions, changes, and bug fixes. It contains spoilers.
 
 ## Features
 
