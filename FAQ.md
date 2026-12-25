@@ -11,6 +11,7 @@ If you have a question about playing Polished Crystal, or think you've found a b
 ### Contents
 
 * [Which file do I need to play?](#which-file-do-i-need-to-play)
+* [How do I upgrade my save?](#how-do-i-upgrade-my-save)
 * [Which emulator should I use?](#which-emulator-should-i-use)
 * [Are there cheat codes?](#are-there-cheat-codes)
 * [Is there documentation for all the {Pokémon, items, moves, etc}?](#is-there-documentation-for-all-the-pokémon-items-moves-etc)
@@ -34,18 +35,34 @@ If you have a question about playing Polished Crystal, or think you've found a b
 
 ### Which file do I need to play?
 
-The [3.2.3 release](https://github.com/Rangi42/polishedcrystal/releases/tag/v3.2.3) provides .gbc files and .sym files. You only need a .gbc file to play; they're ROMs, not patches. I recommend playing `polishedcrystal-3.2.3.gbc`, or `polishedcrystal-faithful-3.2.3.gbc` if you want a more faithful canon experience, without changes to Pokémon base stats or types.
+You only need one `.gbc` file from the [latest official release](https://github.com/Rangi42/polishedcrystal/releases/latest) to play. For v3.3.0, I recommend `polishedcrystal-3.3.0.gbc`, or `polishedcrystal-faithful-3.3.0.gbc` if you prefer Pokémon with base stats and types closer to the official games.
+
+If you prefer to patch your own copy of Pokémon Crystal, use the corresponding `.ips` file instead. Use the English v1.0 ROM listed below. The `.patch` files are for 3DS Virtual Console. Neither type of patch upgrades your save.
 
 Don't download the debug ROMs; they're for beta testing, not start-to-finish playthroughs. If you're aware of this and you want to help test for bugs, get a debug ROM, talk to your room's radio to unlock many things, and hold A+B to walk through walls.
 
 The [2.2.0 release](https://github.com/Rangi42/polishedcrystal/releases/tag/v2.2.0) is not recommended for general play (it is very old, not supported for bugfixes and not the latest stable release). Only make use of this if you have an existing 2.x save and don't want to start over, since 2.x saves are not compatible with version 3.0.0 and above and cannot be patched.
 
-This is the ROM you should use for patching 2.2.0:
+The v3.3.0 and v2.2.0 IPS patches use the same base ROM.
 
 * Pokémon - Crystal Version (UE) (V1.0) [C][!].gbc
-  (`md5: 9f2922b235a5eeb78d65594e82ef5dde`)
+  * MD5 `9f2922b235a5eeb78d65594e82ef5dde`
+  * SHA-1 `f4cd194bdee0d04ca4eac29e09b8e4e9d818c133`
 
-It's identical to the one built by the [pokecrystal](https://github.com/pret/pokecrystal) project.
+It's identical to `pokecrystal.gbc` built by the [pokecrystal](https://github.com/pret/pokecrystal) project.
+
+
+### How do I upgrade my save?
+
+To continue playing in v3.3.0, update your save from v3.0.0-beta through v3.2.3 to save version 11.
+
+1. In your old game, save near the stairs on the second floor of a Pokémon Center. Close your emulator and back up your original `.sav` or `.srm` file.
+2. Open a copy of the file in the [Polished Crystal Save Patcher](https://fellowship-of-the-roms.github.io/polished-save-patcher/). Choose **Version 11 (3.3.0)** and click **Patch Save**.
+3. Load the patched save with v3.3.0, choose **Continue**, and go straight downstairs and out of the Pokémon Center before interacting with anything.
+
+If you tried an early v3.3.0 build, patch your original pre-v3.3.0 save again. The patcher can't update a version 11 save a second time or carry over progress made since the original save. Emulator save states aren't supported.
+
+Both players must update to v3.3.0 to trade or battle with each other.
 
 
 ### Which emulator should I use?
@@ -243,4 +260,4 @@ The faithful version does not change those things, besides updating stats to the
 
 ### How can I switch from the faithful to the non-faithful version of the game?
 
-There is no need to reset your progress. The save file for one is compatible with the other. Download the other version of the game (the .gbc file), and replace your current game file with the alternative version. Ensure that both your save file and new game file have the same file name. This completes the switch - load up your game in your emulator and continue playing.
+You can switch between regular and Faithful within the same release without resetting your progress. Download the other `.gbc` file and give your save file the same name as the ROM, keeping the save file's extension. If you're also upgrading from an older release, [update your save first](#how-do-i-upgrade-my-save).
