@@ -304,7 +304,7 @@ LoadMapPals::
 	; Switch to palettes WRAM bank
 	ldh a, [rWBK]
 	push af
-	ld a, $5
+	ld a, BANK(wBGPals1)
 	ldh [rWBK], a
 
 	ld hl, wBGPals1
