@@ -103,27 +103,18 @@ endc
 	call LoadMenuTextbox
 if !DEF(DEBUG)
 	call NoYesBox
-	pop af
+	pop bc ; restore the text options without changing the menu's carry flag
+	ld a, b
 	ld [wOptions1], a
-	ld a, [wMenuCursorY]
-	dec a
-	call CloseWindow ; preserves af
-	jr z, .refused
 else
 	call YesNoBox
-	ld a, [wMenuCursorY]
-	dec a
-	call CloseWindow ; preserves af
-	jr nz, .refused
 endc
+	call CloseWindow ; preserves af
+	ret c
 .erase
 	call ErasePreviousSave
 .ok
 	and a
-	ret
-
-.refused
-	scf
 	ret
 
 CompareLoadedAndSavedPlayerID:
