@@ -64,9 +64,9 @@ OptionsDescriptions:
 
 	para "Switch: tells you"
 	line "the next foe, then"
-	cont "offers a switch."
+	cont "lets you switch."
 
-	para "Predict: offers a"
+	para "Predict: lets you"
 	line "switch without"
 	cont "naming the foe."
 	prompt
