@@ -68,7 +68,7 @@ Additional resource:
 ![town-map](screenshots/town-map.png)
   
 ![lyra](screenshots/lyra.png)
-![cherrygrove-city](screenshots/cherrygrove-city.png)
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="screenshots/cherrygrove-city.png"><img src="screenshots/cherrygrove-city.gif" alt="Cherry blossoms falling in Cherrygrove City"></picture>
 ![pokemon-center](screenshots/pokemon-center.png)
 ![bag](screenshots/bag.png)
   
@@ -87,7 +87,7 @@ Additional resource:
 ![cowgirl](screenshots/cowgirl.png)
 <picture><source media="(prefers-reduced-motion: reduce)" srcset="screenshots/olivine-city.png"><img src="screenshots/olivine-city.gif" alt="Waves at the Olivine City docks"></picture>
   
-![remoraid](screenshots/remoraid.png)
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="screenshots/cable-car.png"><img src="screenshots/cable-car.gif" alt="Riding the cable car from Route 3 to Mt. Moon Square"></picture>
 ![team-rocket](screenshots/team-rocket.png)
 ![steelix](screenshots/steelix.png)
 ![custom-map](screenshots/custom-map.png)
@@ -114,7 +114,7 @@ Additional resource:
   
 ![fighting-dojo](screenshots/fighting-dojo.png)
 ![silph-co](screenshots/silph-co.png)
-![stormy-beach](screenshots/stormy-beach.png)
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="screenshots/stormy-beach.png"><img src="screenshots/stormy-beach.gif" alt="Rain and a flash of lightning at Stormy Beach"></picture>
 ![rock-tunnel](screenshots/rock-tunnel.png)
   
 ![safari-zone](screenshots/safari-zone.png)
