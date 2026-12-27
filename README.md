@@ -62,13 +62,13 @@ Additional resource:
 
 ## Screenshots
 
-![title-screen](screenshots/title-screen.png)
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="screenshots/title-screen.png"><img src="screenshots/title-screen.gif" alt="Polished Crystal v3.3.0 title screen"></picture>
 ![which-photo](screenshots/which-photo.png)
 ![running-shoes](screenshots/running-shoes.png)
 ![town-map](screenshots/town-map.png)
   
 ![lyra](screenshots/lyra.png)
-![cherrygrove-city](screenshots/cherrygrove-city.png)
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="screenshots/cherrygrove-city.png"><img src="screenshots/cherrygrove-city.gif" alt="Cherry blossoms falling in Cherrygrove City"></picture>
 ![pokemon-center](screenshots/pokemon-center.png)
 ![bag](screenshots/bag.png)
   
@@ -85,9 +85,9 @@ Additional resource:
 ![wonder-trade](screenshots/wonder-trade.png)
 ![ecruteak-shrine](screenshots/ecruteak-shrine.png)
 ![cowgirl](screenshots/cowgirl.png)
-![olivine-city](screenshots/olivine-city.png)
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="screenshots/olivine-city.png"><img src="screenshots/olivine-city.gif" alt="Waves at the Olivine City docks"></picture>
   
-![remoraid](screenshots/remoraid.png)
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="screenshots/cable-car.png"><img src="screenshots/cable-car.gif" alt="Riding the cable car from Route 3 to Mt. Moon Square"></picture>
 ![team-rocket](screenshots/team-rocket.png)
 ![steelix](screenshots/steelix.png)
 ![custom-map](screenshots/custom-map.png)
@@ -100,21 +100,21 @@ Additional resource:
 ![leppa-berry](screenshots/leppa-berry.png)
 ![regional-forms](screenshots/regional-forms.png)
 ![move-reminder](screenshots/move-reminder.png)
-![moves](screenshots/moves.png)
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="screenshots/moves.png"><img src="screenshots/moves.gif" alt="Dratini’s Summary screen showing the details of its four moves"></picture>
   
-![sylveon-moonblast](screenshots/sylveon-moonblast.png)
-![togetic-fairy-wind](screenshots/togetic-fairy-wind.png)
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="screenshots/sylveon-moonblast.png"><img src="screenshots/sylveon-moonblast.gif" alt="The moon rises as Sylveon uses Moonblast"></picture>
+![togetic-dazzling-gleam](screenshots/togetic-dazzling-gleam.png)
 ![aerodactyl-fossil](screenshots/aerodactyl-fossil.png)
 ![cerulean-city](screenshots/cerulean-city.png)
   
 ![celadon-city](screenshots/celadon-city.png)
-![weather](screenshots/weather.png)
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="screenshots/weather.png"><img src="screenshots/weather.gif" alt="Rain falling at the Lake of Rage"></picture>
 ![viridian-forest](screenshots/viridian-forest.png)
 ![mismagius](screenshots/mismagius.png)
   
 ![fighting-dojo](screenshots/fighting-dojo.png)
 ![silph-co](screenshots/silph-co.png)
-![stormy-beach](screenshots/stormy-beach.png)
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="screenshots/stormy-beach.png"><img src="screenshots/stormy-beach.gif" alt="Rain and a flash of lightning at Stormy Beach"></picture>
 ![rock-tunnel](screenshots/rock-tunnel.png)
   
 ![safari-zone](screenshots/safari-zone.png)
