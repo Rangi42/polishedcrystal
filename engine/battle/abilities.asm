@@ -607,6 +607,8 @@ TargetFaintAbilities:
 	dbw -1, -1
 
 InnardsOutAbility:
+	call GetFutureSightUser
+	ret nz
 	call BeginAndShowUserAbility
 	call SwitchTurn
 	ld a, [wDamageTaken]
