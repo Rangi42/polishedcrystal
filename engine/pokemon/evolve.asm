@@ -300,44 +300,19 @@ CheckHowToEvolve:
 	pop bc
 	dec b
 	jr nz, .party_loop
-	jmp .next
+	jr .next
 
 .holding
 	ld a, d
 	call CompareEvolutionTime
-	jmp nc, .next
+	jr nc, .next
 
 .check_held_item
 	ld a, [wTempMonItem]
 	cp e
-	jmp nz, .next
+	jr nz, .next
 	xor a
 	ld [wTempMonItem], a
-
-	; If we're currently in a battle, wipe in-battle held item records.
-	ld a, [wBattleMode]
-	and a
-	jr z, .proceed
-
-	; Delete current battler's item if applicable
-	ld a, [wCurPartyMon]
-	ld c, a
-	ld a, [wCurBattleMon]
-	cp c
-	jr nz, .battler_item_done
-	xor a
-	ld [wBattleMonItem], a
-
-.battler_item_done
-	; Delete backup item if it matches the evolution item.
-	ld hl, wPartyBackupItems
-	ld b, 0
-	add hl, bc
-	ld a, [hl]
-	cp e
-	jr nz, .proceed
-	xor a
-	ld [hl], a
 	jr .proceed
 
 .location
@@ -442,6 +417,45 @@ TryToEvolve:
 	pop af
 	ret c
 
+	; If we're currently in a battle, wipe in-battle held item records.
+	ld a, [wBattleMode]
+	and a
+	jr z, .proceed
+
+	; CheckHowToEvolve cleared wTempMonItem if we used a held item.
+	ld a, [wTempMonItem]
+	and a
+	jr nz, .proceed
+	ld a, MON_ITEM
+	call GetPartyParamLocationAndValue
+	and a
+	jr z, .proceed
+	ld e, a
+
+	; Delete current battler's item if applicable
+	ld a, [wCurPartyMon]
+	ld c, a
+	ld a, [wCurBattleMon]
+	cp c
+	jr nz, .battler_item_done
+	ld a, [wBattleMonItem]
+	cp e
+	jr nz, .battler_item_done ; Trick gave us a different item
+	xor a
+	ld [wBattleMonItem], a
+
+.battler_item_done
+	; Delete backup item if it matches the evolution item.
+	ld hl, wPartyBackupItems
+	ld b, 0
+	add hl, bc
+	ld a, [hl]
+	cp e
+	jr nz, .proceed
+	xor a
+	ld [hl], a
+
+.proceed
 	ld hl, Text_CongratulationsYourPokemon
 	call PrintText
 
