@@ -103,7 +103,7 @@ Additional resource:
 ![moves](screenshots/moves.png)
   
 ![sylveon-moonblast](screenshots/sylveon-moonblast.png)
-![togetic-fairy-wind](screenshots/togetic-fairy-wind.png)
+![togetic-dazzling-gleam](screenshots/togetic-dazzling-gleam.png)
 ![aerodactyl-fossil](screenshots/aerodactyl-fossil.png)
 ![cerulean-city](screenshots/cerulean-city.png)
   
