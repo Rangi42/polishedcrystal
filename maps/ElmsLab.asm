@@ -449,7 +449,7 @@ ElmAskBattleScript:
 	setlasttalked ELMSLAB_ELM
 	readvar VAR_BADGES
 	ifless 2, .Team1
-	ifless 4, .Team2
+	ifless 7, .Team2
 	ifless 8, .Team3
 	loadtrainer PROF_ELM, 4
 	sjumpfwd .GotTeam
