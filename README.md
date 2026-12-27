@@ -62,7 +62,7 @@ Additional resource:
 
 ## Screenshots
 
-![title-screen](screenshots/title-screen.png)
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="screenshots/title-screen.png"><img src="screenshots/title-screen.gif" alt="Polished Crystal v3.3.0 title screen"></picture>
 ![which-photo](screenshots/which-photo.png)
 ![running-shoes](screenshots/running-shoes.png)
 ![town-map](screenshots/town-map.png)
@@ -85,7 +85,7 @@ Additional resource:
 ![wonder-trade](screenshots/wonder-trade.png)
 ![ecruteak-shrine](screenshots/ecruteak-shrine.png)
 ![cowgirl](screenshots/cowgirl.png)
-![olivine-city](screenshots/olivine-city.png)
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="screenshots/olivine-city.png"><img src="screenshots/olivine-city.gif" alt="Waves at the Olivine City docks"></picture>
   
 ![remoraid](screenshots/remoraid.png)
 ![team-rocket](screenshots/team-rocket.png)
@@ -100,15 +100,15 @@ Additional resource:
 ![leppa-berry](screenshots/leppa-berry.png)
 ![regional-forms](screenshots/regional-forms.png)
 ![move-reminder](screenshots/move-reminder.png)
-![moves](screenshots/moves.png)
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="screenshots/moves.png"><img src="screenshots/moves.gif" alt="Dratini’s Summary screen showing the details of its four moves"></picture>
   
-![sylveon-moonblast](screenshots/sylveon-moonblast.png)
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="screenshots/sylveon-moonblast.png"><img src="screenshots/sylveon-moonblast.gif" alt="The moon rises as Sylveon uses Moonblast"></picture>
 ![togetic-dazzling-gleam](screenshots/togetic-dazzling-gleam.png)
 ![aerodactyl-fossil](screenshots/aerodactyl-fossil.png)
 ![cerulean-city](screenshots/cerulean-city.png)
   
 ![celadon-city](screenshots/celadon-city.png)
-![weather](screenshots/weather.png)
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="screenshots/weather.png"><img src="screenshots/weather.gif" alt="Rain falling at the Lake of Rage"></picture>
 ![viridian-forest](screenshots/viridian-forest.png)
 ![mismagius](screenshots/mismagius.png)
   
