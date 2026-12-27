@@ -86,11 +86,9 @@ TiffanyHangUpText:
 	done
 
 TiffanyFoundItemText:
-	text "I bought some Pink"
-	line "Bows at Goldenrod"
-
-	para "Dept.Store for my"
-	line "Clefairy."
+	text "I bought a set of"
+	line "Fairy Feathers"
+	cont "for my Clefairy."
 
 	para "I got too many, so"
 	line "I'll give you one!"
