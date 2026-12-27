@@ -8084,7 +8084,7 @@ CherylGroup:
 		tr_evs 252 HP, 36 Atk
 		tr_moves BODY_SLAM, EARTHQUAKE, POISON_JAB, ROCK_SLIDE
 	tr_mon 56, CLEFABLE @ LIGHT_CLAY, FEMALE
-		tr_extra CUTE_CHARM, DEF_UP_ATK_DOWN
+		tr_extra UNAWARE, DEF_UP_ATK_DOWN
 		tr_evs 252 HP, 36 Def
 		tr_moves MOONBLAST, HEALINGLIGHT, REFLECT, LIGHT_SCREEN
 	tr_mon 56, WIGGLYTUFF @ THROAT_SPRAY, FEMALE
@@ -8818,7 +8818,7 @@ ValerieGroup:
 	def_trainer_class VALERIE
 	def_trainer 1, "Valerie"
 	tr_mon 37, CLEFABLE, FEMALE
-		tr_extra CUTE_CHARM
+		tr_extra MAGIC_GUARD
 		tr_evs 224 HP
 		tr_moves DISARM_VOICE, MINIMIZE, BATON_PASS, METRONOME
 	tr_mon 37, MR__MIME, FEMALE

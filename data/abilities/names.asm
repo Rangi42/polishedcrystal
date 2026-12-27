@@ -145,6 +145,7 @@ AbilityNames:
 	dw SlushRush
 	dw Galvanize
 	dw Corrosion
+	dw InnardsOut
 	dw Fluffy
 	dw TanglingHair
 	dw ScreenCleaner
@@ -307,6 +308,7 @@ Berserk:         rawchar "Berserk@"
 SlushRush:       rawchar "Slush Rush@"
 Galvanize:       rawchar "Galvanize@"
 Corrosion:       rawchar "Corrosion@"
+InnardsOut:      rawchar "Innards Out@"
 Fluffy:          rawchar "Fluffy@"
 TanglingHair:    rawchar "Tangling Hair@"
 ScreenCleaner:   rawchar "Screen Cleaner@"
