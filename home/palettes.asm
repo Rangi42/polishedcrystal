@@ -72,7 +72,7 @@ DmgToCgbBGPals::
 	ldh a, [rWBK]
 	push af
 
-	ld a, 5 ; gfx
+	ld a, BANK(wBGPals1)
 	ldh [rWBK], a
 
 ; copy & reorder bg pal buffer
@@ -139,7 +139,7 @@ DmgToCgbObjPal0::
 
 	ldh a, [rWBK]
 	push af
-	ld a, 5 ; gfx
+	ld a, BANK(wOBPals1)
 	ldh [rWBK], a
 
 	ld hl, wOBPals2
@@ -165,7 +165,7 @@ DmgToCgbObjPal1::
 
 	ldh a, [rWBK]
 	push af
-	ld a, 5 ; gfx
+	ld a, BANK(wOBPals1)
 	ldh [rWBK], a
 
 	ld hl, wOBPals2 palette 1
