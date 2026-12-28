@@ -15,7 +15,7 @@ CopyDVsToColorVaryDVs:
 
 	ldh a, [rWBK]
 	push af
-	ld a, $5
+	ld a, BANK(wColorVaryDVs)
 	ldh [rWBK], a
 
 	ld hl, wColorVaryDVs
@@ -207,7 +207,7 @@ endc
 .continue
 	ldh a, [rWBK]
 	push af
-	ld a, $5
+	ld a, BANK(wColorVaryDVs)
 	ldh [rWBK], a
 
 	ld bc, wColorVaryDVs

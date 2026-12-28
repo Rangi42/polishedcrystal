@@ -122,7 +122,7 @@ HealMachineAnim:
 .FlashPalettes:
 	ldh a, [rWBK]
 	push af
-	ld a, $5
+	ld a, BANK(wOBPals2)
 	ldh [rWBK], a
 
 	ld hl, wOBPals2 palette 7

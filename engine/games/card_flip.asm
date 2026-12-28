@@ -1457,7 +1457,7 @@ CardFlip_InitAttrPals:
 
 	ldh a, [rWBK]
 	push af
-	ld a, $5
+	ld a, BANK(wBGPals1)
 	ldh [rWBK], a
 	ld hl, .palettes
 	ld de, wBGPals1

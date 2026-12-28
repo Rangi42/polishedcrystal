@@ -28,10 +28,8 @@ BattleCommand_skillswap:
 	; Reset variables related to abilities
 	ld hl, wPlayerSubStatus1
 	res SUBSTATUS_UNBURDEN, [hl]
-	res SUBSTATUS_FLASH_FIRE, [hl]
 	ld hl, wEnemySubStatus1
 	res SUBSTATUS_UNBURDEN, [hl]
-	res SUBSTATUS_FLASH_FIRE, [hl]
 	xor a
 	ld [wPlayerCudChewBerry], a
 	ld [wEnemyCudChewBerry], a

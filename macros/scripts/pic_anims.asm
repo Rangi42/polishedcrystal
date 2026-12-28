@@ -1,5 +1,6 @@
 DEF pending_anim_byte = 0
 DEF pic_anim_len = 0
+DEF pic_anim_repeating = 0
 
 MACRO frame
 	DEF pic_anim_len += 1
@@ -22,6 +23,7 @@ ENDM
 
 	const endanim_command ; $ff
 MACRO endanim
+	assert !pic_anim_repeating, "setrepeat without dorepeat"
 	DEF pic_anim_len += 1
 	assert pic_anim_len <= MAX_PIC_ANIM_LENGTH, "pic anim is too long: {d:pic_anim_len}"
 	db PIC_ANIM_END_MASK | pending_anim_byte
@@ -31,9 +33,11 @@ ENDM
 
 	const setrepeat_command ; $fe
 MACRO setrepeat
+	assert !pic_anim_repeating, "nested setrepeat"
+	DEF pic_anim_repeating = 1
 	DEF pic_anim_len += 1
 	DEF n = \1 ; amount of times to repeat
-	assert n <= PIC_ANIM_PARAM_MASK, "setrepeat amount is too large: {d:n}"
+	assert 0 < n && n <= PIC_ANIM_PARAM_MASK, "invalid setrepeat amount: {d:n}"
 	if pending_anim_byte
 		db pending_anim_byte
 	endc
@@ -42,6 +46,8 @@ ENDM
 
 	const dorepeat_command ; $fd
 MACRO dorepeat
+	assert pic_anim_repeating, "dorepeat without setrepeat"
+	DEF pic_anim_repeating = 0
 	DEF pic_anim_len += 1
 	DEF n = \1 ; command offset to jump to
 	assert n <= PIC_ANIM_PARAM_MASK, "dorepeat offset is too large: {d:n}"

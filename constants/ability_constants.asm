@@ -148,6 +148,7 @@
 	const SLUSH_RUSH
 	const GALVANIZE
 	const CORROSION
+	const INNARDS_OUT
 	const FLUFFY
 	const TANGLING_HAIR
 	const SCREEN_CLEANER
