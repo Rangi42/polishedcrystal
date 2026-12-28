@@ -1148,86 +1148,17 @@ GetUserSwitchTarget:
 
 SendInUserPkmn:
 ; sends in the new pokémon
-	; Reset all volatiles not preserved by Baton Pass.
-	call BreakAttractionAndResetMirrorHerb
-	ld a, BATTLE_VARS_SUBSTATUS1
-	call GetBattleVarAddr
-	ld a, 1 << SUBSTATUS_CURSE
-	and [hl]
-	ld [hli], a
-	; substatus2
-	xor a
-	ld [hli], a
-	; substatus3
-	ld a, 1 << SUBSTATUS_CONFUSED ; only flag here that should be preserved
-	and [hl]
-	ld [hli], a
-	; substatus4
-	ld a, 1 << SUBSTATUS_FOCUS_ENERGY | 1 << SUBSTATUS_SUBSTITUTE | 1 << SUBSTATUS_LEECH_SEED
-	and [hl]
-	ld [hl], a
-
-	call GetTurnsTaken
-	ld [hl], 0
-
-	; Reset Disable, Encore, and Cud Chew statuses
-	ldh a, [hBattleTurn]
-	and a
-	ld hl, wPlayerDisableCount
-	ld de, wPlayerEncoreCount
-	ld bc, wPlayerCudChewBerry
-	jr z, .got_encore_and_disable
-	ld hl, wEnemyDisableCount
-	ld de, wEnemyEncoreCount
-	ld bc, wEnemyCudChewBerry
-.got_encore_and_disable
-	xor a
-	ld [hl], a
-	ld [de], a
-	ld [bc], a
-
-	ldh a, [hBattleTurn]
-	and a
-	jr nz, .reset_used_moves_done
-	ld hl, wPlayerUsedMoves
-rept NUM_MOVES - 1
-	ld [hli], a
-endr
-	ld [hl], a
-
-.reset_used_moves_done
-	; for non-baton pass, just reset everything
+	; Reset volatiles, more if Baton Pass wasn't used.
 	ld a, [wDeferredSwitch]
 	bit SWITCH_BATON_PASS, a
-	jr nz, .volatile_done
-	ld a, BATTLE_VARS_SUBSTATUS1
-	call GetBattleVarAddr
-	xor a
-	ld [hli], a
-	ld [hli], a
-	ld [hli], a
-	ld [hl], a
+	push af
+	call nz, NewUserMonStatus_BatonPass
+	pop af
+	call z, NewUserMonStatus
 
 	ld a, EFFECTIVE
 	ld [wTypeModifier], a
-	ld bc, NUM_LEVEL_STATS
-	ldh a, [hBattleTurn]
-	and a
-	ld hl, wPlayerStatLevels
-	jr z, .got_stat_levels
-	ld hl, wEnemyStatLevels
-.got_stat_levels
-	ld a, BASE_STAT_LEVEL
-	rst ByteFill
-	ldh a, [hBattleTurn]
-	and a
-	jr nz, .new_enemy_mon_status
-	call NewBattleMonStatus
-	jr .volatile_done
-.new_enemy_mon_status
-	call NewEnemyMonStatus
 
-.volatile_done
 	; Starting with 8gen, ability ignorance no longer affects the move user,
 	; but does affect other Pokémon on the move user's side. This includes
 	; Pokémon switched into the same slot during move execution.
@@ -2116,7 +2047,7 @@ FaintUserPokemon:
 	call HasUserFainted
 	ret nz
 
-	call BreakAttractionAndResetMirrorHerb
+	call ResetMutualVolatiles
 
 	xor a
 	ld [wPlayerWrapCount], a
@@ -3067,29 +2998,66 @@ _CheckActiveSubPic:
 	bit SWITCH_BATON_PASS, a
 	ret
 
-NewEnemyMonStatus:
+NewUserMonStatus_BatonPass:
+	ldh a, [hBattleTurn]
+	and a
+	jmp z, NewBattleMonStatus_BatonPass
+NewEnemyMonStatus_BatonPass:
+	call ResetMutualVolatiles
+	ld hl, wEnemySubStatus1
+	call ResetBatonPassSubstatuses
 	xor a
 	ld [wEnemySelectedMove], a
-	ld [wLastPlayerCounterMove], a
-	ld [wLastEnemyCounterMove], a
 	ld [wLastEnemyMove], a
+	ld [wEnemyDisableCount], a
+	ld [wEnemyEncoreCount], a
+	ld [wEnemyCudChewBerry], a
+	ld [wEnemyProtectCount], a
+	ld [wEnemyToxicCount], a
+	ld [wEnemyTurnsTaken], a
+	ret
+
+ResetBatonPassSubstatuses:
+	ld a, 1 << SUBSTATUS_CURSE
+	and [hl]
+	ld [hli], a
+	xor a
+	ld [hli], a
+	; substatus2
+	xor a
+	ld [hli], a
+	; substatus3
+	ld a, 1 << SUBSTATUS_CONFUSED ; only flag here that should be preserved
+	and [hl]
+	ld [hli], a
+	; substatus4
+	ld a, 1 << SUBSTATUS_FOCUS_ENERGY | 1 << SUBSTATUS_SUBSTITUTE | 1 << SUBSTATUS_LEECH_SEED
+	and [hl]
+	ld [hl], a
+	ret
+
+NewUserMonStatus:
+	ldh a, [hBattleTurn]
+	and a
+	jr z, NewBattleMonStatus
+NewEnemyMonStatus:
+	call NewEnemyMonStatus_BatonPass
+	xor a
 	ld hl, wEnemySubStatus1
 	ld [hli], a
 	ld [hli], a
 	ld [hli], a
 	ld [hl], a
-	ld [wEnemyDisableCount], a
-	ld [wEnemyEncoreCount], a
-	ld [wEnemyProtectCount], a
-	ld [wEnemyToxicCount], a
 	ld [wEnemyPerishCount], a
-	ld [wPlayerWrapCount], a
-	ld [wEnemyWrapCount], a
-	ld [wEnemyTurnsTaken], a
+	ld hl, wEnemyStatLevels
+	ld bc, NUM_LEVEL_STATS
+	ld a, BASE_STAT_LEVEL
+	rst ByteFill
+
+	; Reset Mean Look used by the player
 	ld hl, wPlayerSubStatus2
 	res SUBSTATUS_CANT_RUN, [hl]
 	; fallthrough
-
 ResetEnemyAbility:
 	push hl
 	ld hl, wEnemyMonPersonality
@@ -3102,6 +3070,45 @@ ResetEnemyAbility:
 	xor a
 	ret
 
+NewBattleMonStatus_BatonPass:
+	call ResetMutualVolatiles
+	ld hl, wPlayerSubStatus1
+	call ResetBatonPassSubstatuses
+	xor a
+	ld [wPlayerSelectedMove], a
+	ld [wLastPlayerMove], a
+	ld [wPlayerDisableCount], a
+	ld [wPlayerEncoreCount], a
+	ld [wPlayerCudChewBerry], a
+	ld [wPlayerProtectCount], a
+	ld [wPlayerToxicCount], a
+	ld [wPlayerTurnsTaken], a
+
+	; Reset AI-related move info since we are about to switch to a new mon.
+	ld hl, wPlayerUsedMoves
+rept NUM_MOVES - 1
+	ld [hli], a
+endr
+	ld [hl], a
+	ret
+
+NewBattleMonStatus:
+	call NewBattleMonStatus_BatonPass
+	ld hl, wPlayerSubStatus1
+	ld [hli], a
+	ld [hli], a
+	ld [hli], a
+	ld [hl], a
+	ld [wPlayerPerishCount], a
+	ld hl, wPlayerStatLevels
+	ld bc, NUM_LEVEL_STATS
+	ld a, BASE_STAT_LEVEL
+	rst ByteFill
+
+	; Reset Mean Look used by the enemy
+	ld hl, wEnemySubStatus2
+	res SUBSTATUS_CANT_RUN, [hl]
+	; fallthrough
 ResetPlayerAbility:
 	push hl
 	ld hl, wBattleMonPersonality
@@ -3243,35 +3250,13 @@ SendOutPlayerMon:
 	ldh [hBGMapMode], a
 	ret
 
-NewBattleMonStatus:
+ResetMutualVolatiles:
+; Reset volatiles that rely on the presence of both current battlers.
 	xor a
-	ld [wPlayerSelectedMove], a
 	ld [wLastPlayerCounterMove], a
 	ld [wLastEnemyCounterMove], a
-	ld [wLastPlayerMove], a
-	ld hl, wPlayerSubStatus1
-	ld [hli], a
-	ld [hli], a
-	ld [hli], a
-	ld [hl], a
-	ld hl, wPlayerUsedMoves
-rept NUM_MOVES - 1
-	ld [hli], a
-endr
-	ld [hl], a
-	ld [wPlayerDisableCount], a
-	ld [wPlayerEncoreCount], a
-	ld [wPlayerProtectCount], a
-	ld [wPlayerToxicCount], a
-	ld [wPlayerPerishCount], a
-	ld [wEnemyWrapCount], a
 	ld [wPlayerWrapCount], a
-	ld [wPlayerTurnsTaken], a
-	ld hl, wEnemySubStatus2
-	res SUBSTATUS_CANT_RUN, [hl]
-	jmp ResetPlayerAbility
-
-BreakAttractionAndResetMirrorHerb:
+	ld [wEnemyWrapCount], a
 	ld hl, wPlayerSubStatus1
 	res SUBSTATUS_IN_LOVE, [hl]
 	ld hl, wEnemySubStatus1
