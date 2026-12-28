@@ -161,6 +161,7 @@ AbilityFlags:
 	abilflag SLUSH_RUSH
 	abilflag GALVANIZE
 	abilflag CORROSION
+	abilflag INNARDS_OUT
 	abilflag FLUFFY, IGNORABLE
 	abilflag TANGLING_HAIR
 	abilflag SCREEN_CLEANER

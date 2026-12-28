@@ -4356,9 +4356,6 @@ BattleCommand_damagecalc:
 	call GetBattleVar
 	bit SUBSTATUS_FLASH_FIRE, a
 	jr z, .no_flash_fire
-	call GetOpponentIgnorableAbility
-	cp NEUTRALIZING_GAS
-	jr z, .no_flash_fire
 	ld a, BATTLE_VARS_MOVE_TYPE
 	call GetBattleVar
 	cp FIRE

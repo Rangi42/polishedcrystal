@@ -62,11 +62,13 @@ OptionsDescriptions:
 	para "Set: just sends"
 	line "out the next foe."
 
-	para "Switch: lets you"
-	line "switch first."
+	para "Switch: tells you"
+	line "the next foe, then"
+	cont "lets you switch."
 
-	para "Predict: tells"
-	line "you the next foe."
+	para "Predict: lets you"
+	line "switch without"
+	cont "naming the foe."
 	prompt
 
 .Nicknames:

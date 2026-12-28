@@ -603,7 +603,24 @@ UserFaintAbilities:
 
 TargetFaintAbilities:
 	dbw AFTERMATH, AftermathAbility
+	dbw INNARDS_OUT, InnardsOutAbility
 	dbw -1, -1
+
+InnardsOutAbility:
+	call GetFutureSightUser
+	ret nz
+	call BeginAndShowUserAbility
+	call SwitchTurn
+	ld a, [wDamageTaken]
+	and $f
+	ld b, a
+	ld a, [wDamageTaken + 1]
+	ld c, a
+	farcall SubtractHPFromUser_OverrideFaintOrder
+	ld hl, IsHurtText
+	call StdBattleTextbox
+	call EndAbility
+	jmp SwitchTurn
 
 AftermathAbility:
 	; Damp protects against this

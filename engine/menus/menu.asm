@@ -504,7 +504,7 @@ Place2DMenuCursor:
 _PushWindow::
 	ldh a, [rWBK]
 	push af
-	ld a, $7
+	ld a, BANK(wWindowStack)
 	ldh [rWBK], a
 
 	ld hl, wWindowStackPointer
@@ -653,7 +653,7 @@ _ExitMenu::
 
 	ldh a, [rWBK]
 	push af
-	ld a, $7
+	ld a, BANK(wWindowStack)
 	ldh [rWBK], a
 	call GetWindowStackTop
 
