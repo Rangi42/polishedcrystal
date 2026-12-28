@@ -2349,20 +2349,18 @@ BattleCommand_checkpriority:
 	ret z
 	farcall GetMovePriority
 	cp $81
-	jr c, .check_prankster
+	jr c, .check_soundproof
+
 	; Armor Tail blocks moves with priority > 0 (so does not block moves like Prankster Roar)
 	call GetOpponentIgnorableAbility
 	cp ARMOR_TAIL
 	ld b, ATKFAIL_ABILITY
 	jr z, .attack_fails
 	; Dark-type are immune to (most) Prankster-boosted moves that could affect it
-.check_prankster
-	call GetTrueUserIgnorableAbility
-	cp PRANKSTER
-	jr z, .prankster
+.check_soundproof
 	call GetOpponentIgnorableAbility
 	cp SOUNDPROOF
-	ret nz
+	jr nz, .check_prankster
 
 	; Soundproof vs status moves is handled here.
 	ld a, BATTLE_VARS_MOVE_ANIM
@@ -2371,9 +2369,12 @@ BattleCommand_checkpriority:
 	call IsInByteArray
 	ld b, ATKFAIL_ABILITY
 	jr c, .attack_fails
-	ret
 
-.prankster
+.check_prankster
+	call GetTrueUserIgnorableAbility
+	cp PRANKSTER
+	ret nz
+
 	ld a, BATTLE_VARS_MOVE_CATEGORY
 	call GetBattleVar
 	cp STATUS
