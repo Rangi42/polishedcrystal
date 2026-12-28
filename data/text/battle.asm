@@ -161,12 +161,12 @@ BattleText_UserHurtByItem:
 	text "."
 	prompt
 
-BattleText_UserItemLetItMoveFirst::
+BattleText_UserItemLetItMoveFaster::
 	text "<USER>'s"
 	line ""
 	text_ram wStringBuffer1
 	text " let"
-	cont "it move first."
+	cont "it move faster!"
 	prompt
 
 BattleText_UserRecoveredPPUsing:

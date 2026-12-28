@@ -743,7 +743,7 @@ CheckMoveSpeed::
 	jr nc, .quick_draw_done
 
 	farcall BeginAndShowUserAbility
-	ld hl, BattleText_UserItemLetItMoveFirst
+	ld hl, BattleText_UserItemLetItMoveFaster
 	call StdBattleTextbox
 	farcall EndAbility
 	jr .go_first
@@ -781,7 +781,7 @@ CheckMoveSpeed::
 	farcall ItemRecoveryAnim
 	farcall GetUserItemAfterUnnerve
 	call GetCurItemName
-	ld hl, BattleText_UserItemLetItMoveFirst
+	ld hl, BattleText_UserItemLetItMoveFaster
 	call StdBattleTextbox
 .go_first
 	ldh a, [hBattleTurn]
