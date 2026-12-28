@@ -3299,7 +3299,7 @@ BattleCommand_posthiteffects:
 .air_balloon_done
 	call HasOpponentFainted
 	jr z, .rage_done
-	ld a, BATTLE_VARS_SUBSTATUS4_OPP
+	ld a, BATTLE_VARS_SUBSTATUS2_OPP
 	call GetBattleVar
 	bit SUBSTATUS_RAGE, a
 	jr z, .rage_done

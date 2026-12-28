@@ -200,7 +200,7 @@ AI_TryItem:
 
 .used_item
 
-	ld hl, wEnemySubStatus4
+	ld hl, wEnemySubStatus2
 	res SUBSTATUS_RAGE, [hl]
 
 	xor a

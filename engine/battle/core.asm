@@ -499,7 +499,7 @@ ParsePlayerAction:
 	jr nz, .locked_in
 	ld a, [wBattlePlayerAction]
 	cp $2
-	jr z, .reset_rage
+	jr z, .reset_protect
 	and a
 	jr nz, .reset_bide
 	xor a
@@ -530,13 +530,6 @@ ParsePlayerAction:
 	ld [wPlayerCharging], a
 
 	ld a, [wPlayerMoveStruct + MOVE_EFFECT]
-	cp EFFECT_RAGE
-	jr z, .continue_rage
-	ld hl, wPlayerSubStatus4
-	res SUBSTATUS_RAGE, [hl]
-
-.continue_rage
-	ld a, [wPlayerMoveStruct + MOVE_EFFECT]
 	cp EFFECT_PROTECT
 	jr z, .continue_protect
 	cp EFFECT_ENDURE
@@ -551,19 +544,15 @@ ParsePlayerAction:
 .locked_in
 	xor a
 	ld [wPlayerProtectCount], a
-	ld hl, wPlayerSubStatus4
-	res SUBSTATUS_RAGE, [hl]
 
 .continue_protect
 	call ParseEnemyAction
 	xor a
 	ret
 
-.reset_rage
+.reset_protect
 	xor a
 	ld [wPlayerProtectCount], a
-	ld hl, wPlayerSubStatus4
-	res SUBSTATUS_RAGE, [hl]
 .lavender_ghost
 	xor a
 	ret
@@ -698,12 +687,16 @@ PerformMove:
 	ld a, BATTLE_VARS_SUBSTATUS2
 	call GetBattleVarAddr
 	res SUBSTATUS_IN_ABILITY, [hl]
-	ld a, BATTLE_VARS_MOVE
+	ld a, BATTLE_VARS_MOVE_EFFECT
 	call GetBattleVar
-	cp DESTINY_BOND
+	cp EFFECT_DESTINY_BOND
 	jr z, .skip_destinybond_reset
 	res SUBSTATUS_DESTINY_BOND, [hl]
 .skip_destinybond_reset
+	cp EFFECT_RAGE
+	jr z, .skip_rage_reset
+	res SUBSTATUS_RAGE, [hl]
+.skip_rage_reset
 	call HasUserFainted
 	jr z, .end_protect
 	farcall DoTurn
@@ -5814,7 +5807,7 @@ ParseEnemyAction:
 	cp BATTLEACTION_STRUGGLE
 	jr z, .struggle
 	cp BATTLEACTION_SWITCH1
-	jr nc, ResetVarsForSubstatusRage
+	jr nc, ResetProtectCount
 	ld [wCurEnemyMoveNum], a
 	ld c, a
 	ld a, [wEnemySubStatus3]
@@ -5846,24 +5839,17 @@ ParseEnemyAction:
 	ld a, [wCurEnemyMoveNum]
 	ld c, a
 	call CheckLockedIn
-	jr nz, ResetVarsForSubstatusRage
+	jr nz, ResetProtectCount
 
 .skip_load
 	call SetEnemyTurn
 	farcall UpdateMoveData
 	call CheckLockedIn
-	jr nz, .raging
+	jr nz, .check_protection
 	xor a
 	ld [wEnemyCharging], a
 
-.raging
-	ld a, [wEnemyMoveStruct + MOVE_EFFECT]
-	cp EFFECT_RAGE
-	jr z, .no_rage
-	ld hl, wEnemySubStatus4
-	res SUBSTATUS_RAGE, [hl]
-
-.no_rage
+.check_protection
 	ld a, [wEnemyMoveStruct + MOVE_EFFECT]
 	cp EFFECT_PROTECT
 	ret z
@@ -5877,11 +5863,9 @@ ParseEnemyAction:
 	ld a, STRUGGLE
 	jr .finish
 
-ResetVarsForSubstatusRage:
+ResetProtectCount:
 	xor a
 	ld [wEnemyProtectCount], a
-	ld hl, wEnemySubStatus4
-	res SUBSTATUS_RAGE, [hl]
 	ret
 
 LinkBattleError:

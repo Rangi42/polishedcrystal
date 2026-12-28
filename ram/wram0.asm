@@ -329,7 +329,7 @@ wPlayerSubStatus2::
 ; 3 magic bounce
 ; 2 fainted
 ; 1 minimized
-; 0 unused
+; 0 rage
 	db
 wPlayerSubStatus3::
 ; NOTE: these should all stay together!
@@ -346,7 +346,7 @@ wPlayerSubStatus3::
 wPlayerSubStatus4::
 ; bit
 ; 7 leech seed
-; 6 rage
+; 6 unused
 ; 5 flinched
 ; 4 substitute
 ; 3 roost

@@ -252,7 +252,7 @@ DEF ALL_STATUS EQU (1 << PSN) | (1 << BRN) | (1 << FRZ) | (1 << PAR) | (1 << TOX
 
 ; wPlayerSubStatus2 or wEnemySubStatus2 bit flags
 	const_def
-	const_skip
+	const SUBSTATUS_RAGE
 	const SUBSTATUS_MINIMIZED
 	const SUBSTATUS_FAINTED
 	const SUBSTATUS_IN_ABILITY
@@ -280,7 +280,7 @@ DEF ALL_STATUS EQU (1 << PSN) | (1 << BRN) | (1 << FRZ) | (1 << PAR) | (1 << TOX
 	const SUBSTATUS_ROOST
 	const SUBSTATUS_SUBSTITUTE
 	const SUBSTATUS_FLINCHED
-	const SUBSTATUS_RAGE
+	const_skip
 	const SUBSTATUS_LEECH_SEED
 
 DEF SEMI_INVULNERABLE_MASK EQU 1 << SUBSTATUS_FLYING | 1 << SUBSTATUS_UNDERGROUND

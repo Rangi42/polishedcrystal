@@ -1030,7 +1030,7 @@ AI_Smart_HyperBeam:
 	ret
 
 AI_Smart_Rage:
-	ld a, [wEnemySubStatus4]
+	ld a, [wEnemySubStatus2]
 	bit SUBSTATUS_RAGE, a
 	jr z, .notbuilding
 
