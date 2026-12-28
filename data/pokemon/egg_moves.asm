@@ -1233,4 +1233,5 @@ MunchlaxEggSpeciesMoves:
 	db $ff
 
 NoEggSpeciesMoves:
+	dp EGG ; dummy species
 	db $ff
