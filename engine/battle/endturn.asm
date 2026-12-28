@@ -482,6 +482,8 @@ HandleLeftovers:
 	jr z, .leftovers
 
 	; damage instead
+	call PreventEndturnDamage
+	ret z
 	call GetEighthMaxHP
 	farcall SubtractHPFromUser
 	ld hl, BattleText_UserHurtByItem
