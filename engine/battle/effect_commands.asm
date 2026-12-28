@@ -1195,8 +1195,36 @@ BattleConsumePP:
 	ret nz
 	ld a, [hl]
 	ld [de], a
+	call SetChoiceLock
 .end
 	or 1
+	ret
+
+SetChoiceLock:
+; Set choice lock to move choice c (0-3) if user holds a Choice item.
+	push hl
+	push bc
+	call GetUserItemAfterUnnerve
+	ld a, b
+	cp HELD_CHOICE
+	jr nz, .done
+	ldh a, [hBattleTurn]
+	and a
+	ld hl, wPlayerEncoreCount
+	jr z, .got_encore_count
+	ld hl, wEnemyEncoreCount
+.got_encore_count
+	ld a, [hl]
+	and $f
+	ld b, a
+	ld a, c
+	inc a
+	swap a
+	or b
+	ld [hl], a
+.done
+	pop bc
+	pop hl
 	ret
 
 BattleCommand_critical:

@@ -767,11 +767,22 @@ HandleEncore:
 	push bc
 	push hl
 	call .do_encore
+
+	; If the user isn't (also) Choice-locked, let Encore ticking remove the
+	; move ID completely if it ticks down to zero.
+	farcall GetUserItemAfterUnnerve
+	ld a, b
+	cp HELD_CHOICE
 	pop hl
 	pop bc
+	ret nz
+
+	; Is Encore still ongoing?
 	ld a, [hl]
 	and a
-	ret nz ; encore not yet finished
+	ret nz
+
+	; Recover the move ID for Choice-locking purposes.
 	ld a, b
 	and $f0
 	ld [hl], a

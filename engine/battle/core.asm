@@ -5197,7 +5197,6 @@ MoveSelectionScreen:
 
 	; Lock in the used move as last move
 	call SetPlayerTurn
-	call SetChoiceLock
 	call LoadTempTileMapToTileMap
 	ld a, CGB_BATTLE_COLORS
 	call GetCGBLayout
@@ -5326,28 +5325,6 @@ MoveSelectionScreen:
 .no_delay
 	call WaitPressAorB_BlinkCursor
 	jmp .start_over
-
-SetChoiceLock:
-; Set choice lock to move choice c (0-3)
-	push hl
-	push bc
-	ldh a, [hBattleTurn]
-	and a
-	ld hl, wPlayerEncoreCount
-	jr z, .got_encore_count
-	ld hl, wEnemyEncoreCount
-.got_encore_count
-	ld a, [hl]
-	and $f
-	ld b, a
-	ld a, c
-	inc a
-	swap a
-	or b
-	ld [hl], a
-	pop bc
-	pop hl
-	ret
 
 GetDisableEncoreMoves:
 ; Sets d to disabled move ID and e to encored/choiced move ID.
@@ -5851,7 +5828,6 @@ ParseEnemyAction:
 	call SetEnemyTurn
 	ld a, [wCurEnemyMoveNum]
 	ld c, a
-	call SetChoiceLock
 	ld hl, wEnemyMonMoves
 	ld b, 0
 	add hl, bc
@@ -5869,7 +5845,6 @@ ParseEnemyAction:
 	call SetEnemyTurn
 	ld a, [wCurEnemyMoveNum]
 	ld c, a
-	call SetChoiceLock
 	call CheckLockedIn
 	jr nz, ResetVarsForSubstatusRage
 
