@@ -1,4 +1,9 @@
 BattleCommand_clearhazards:
+	; Sheer Force can negate this.
+	ld a, [wEffectFailed]
+	and a
+	ret nz
+
 	ld a, BATTLE_VARS_SUBSTATUS4
 	call GetBattleVarAddr
 	bit SUBSTATUS_LEECH_SEED, [hl]
