@@ -607,7 +607,7 @@ TargetFaintAbilities:
 	dbw -1, -1
 
 InnardsOutAbility:
-	call GetFutureSightUser
+	farcall GetFutureSightUser
 	ret nz
 	call BeginAndShowUserAbility
 	call SwitchTurn
