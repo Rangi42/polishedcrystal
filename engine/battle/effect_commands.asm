@@ -5964,7 +5964,12 @@ BattleCommand_recoil:
 	jmp StdBattleTextbox
 
 .StruggleRecoil
-	call GetQuarterMaxHP
+	; Struggle recoil is a quarter of max HP. It rounds .5 or .75 up.
+	call GetMaxHP
+	inc bc
+	inc bc
+	call HalveBC
+	call HalveBC
 	jr .recoil_floor
 
 .OneThirdRecoil
