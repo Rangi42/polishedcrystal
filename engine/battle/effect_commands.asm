@@ -1973,10 +1973,6 @@ BattleCommand_checkhit:
 	ld a, ATKFAIL_PROTECT
 	jmp nz, .Miss_skipset
 
-	call .Substitute
-	ld a, ATKFAIL_GENERIC
-	jmp nz, .Miss_skipset
-
 	call .PursuitCheck
 	ret z
 
@@ -2186,26 +2182,6 @@ BattleCommand_checkhit:
 	ld a, BATTLE_VARS_SUBSTATUS1_OPP
 	call GetBattleVar
 	bit SUBSTATUS_PROTECT, a
-	ret
-
-.Substitute:
-; Return nz if the opponent is behind a Substitute for certain moves
-	call CheckSubstituteOpp
-	jr z, .not_blocked
-	ld a, BATTLE_VARS_MOVE_ANIM
-	call GetBattleVar
-	cp SWAGGER
-	jr z, .blocked
-	ld a, BATTLE_VARS_MOVE_EFFECT
-	call GetBattleVar
-	cp EFFECT_TRAP
-	jr z, .blocked
-.not_blocked
-	xor a
-	ret
-.blocked
-	ld a, 1
-	and a
 	ret
 
 .LockOn:
