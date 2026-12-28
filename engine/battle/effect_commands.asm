@@ -5766,7 +5766,7 @@ FlinchTarget:
 	ld a, BATTLE_VARS_SUBSTATUS4_OPP
 	call GetBattleVarAddr
 	set SUBSTATUS_FLINCHED, [hl]
-	jmp EndRechargeOpp
+	ret
 
 HasOpponentDamagedUs:
 ; Check if the opponent has damaged us for the given category bits in a
@@ -6122,14 +6122,6 @@ BattleCommand_rechargenextturn:
 	ld a, BATTLE_VARS_SUBSTATUS3
 	call GetBattleVarAddr
 	set SUBSTATUS_RECHARGE, [hl]
-	ret
-
-EndRechargeOpp:
-	push hl
-	ld a, BATTLE_VARS_SUBSTATUS3_OPP
-	call GetBattleVarAddr
-	res SUBSTATUS_RECHARGE, [hl]
-	pop hl
 	ret
 
 BattleCommand_resetstats:
