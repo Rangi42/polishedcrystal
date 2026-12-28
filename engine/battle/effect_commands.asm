@@ -5882,6 +5882,7 @@ BattleCommand_traptarget:
 	and 1
 	add 4
 .got_count
+	inc a ; the last tick doesn't deal damage (similar to how we handle Sleep)
 	ld [hl], a
 
 	; Because the state of Binding Band depends on the item when we attacked,
