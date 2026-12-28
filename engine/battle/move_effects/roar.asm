@@ -1,4 +1,7 @@
 BattleCommand_roar:
+	call CheckHiddenOpponent
+	jr nz, .but_it_failed
+
 	ld a, [wBattleType]
 	cp BATTLETYPE_TRAP ; or BATTLETYPE_FORCEITEM, BATTLETYPE_NEVER_SHINY, BATTLETYPE_LEGENDARY
 	jr nc, .but_it_failed

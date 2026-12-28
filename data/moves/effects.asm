@@ -1195,7 +1195,6 @@ Roar:
 	usedmovetext
 	doturn
 	hastarget
-	checkhit
 	checkpriority
 	bounceback
 	roar
