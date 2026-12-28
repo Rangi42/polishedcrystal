@@ -1669,7 +1669,7 @@ CheckAirborne:
 .typecheck_done
 	ld a, c
 	cp HELD_AIR_BALLOON
-	ld a, ATKFAIL_MISSED
+	ld a, ATKFAIL_HIDDEN
 	jr z, .airborne
 	ld a, b
 	cp LEVITATE
@@ -1967,15 +1967,15 @@ BattleCommand_checkhit:
 
 	call .DreamEater
 	ld a, ATKFAIL_IMMUNE
-	jmp z, .Miss_skipset
+	jmp z, .Miss
 
 	call .Protect
 	ld a, ATKFAIL_PROTECT
-	jmp nz, .Miss_skipset
+	jmp nz, .Miss
 
 	call .Substitute
 	ld a, ATKFAIL_GENERIC
-	jmp nz, .Miss_skipset
+	jmp nz, .Miss
 
 	call .PursuitCheck
 	ret z
@@ -1987,6 +1987,7 @@ BattleCommand_checkhit:
 	ret z
 
 	call .FlyDigMoves
+	ld a, ATKFAIL_HIDDEN
 	jmp nz, .Miss
 
 	call .LockOn
@@ -2020,149 +2021,19 @@ BattleCommand_checkhit:
 	; Affection-based evasion
 	call CheckOpponentAffection
 	cp AFFECTION_LEVEL_3
-	jr c, .no_affection_evasion
+	jmp c, .RegularMissChecks
 
 	ld a, 10
 	call BattleRandomRange
 	and a
 	ld a, ATKFAIL_AFFECTION
-	jmp z, .Miss_skipset
-
-.no_affection_evasion
-	; Now doing usual accuracy check
-	ld a, [wPlayerAccLevel]
-	ld b, a
-	ld a, [wEnemyEvaLevel]
-	ld c, a
-	ldh a, [hBattleTurn]
-	and a
-	jr z, .got_acc_eva
-	ld a, [wEnemyAccLevel]
-	ld b, a
-	ld a, [wPlayerEvaLevel]
-	ld c, a
-
-.got_acc_eva
-	call GetFutureSightUser
-	jr z, .not_external_acc
-	ld b, 7
-
-.not_external_acc
-	; Handle stat modifiers
-	; Unaware ignores enemy stat changes, identification also does if above 0
-	call GetTrueUserIgnorableAbility
-	cp UNAWARE
-	jr z, .reset_evasion
-
-	; check Foresight
-	ld a, BATTLE_VARS_SUBSTATUS1_OPP
-	call GetBattleVar
-	bit SUBSTATUS_IDENTIFIED, a
-	jr nz, .avoid_evasion_boost
-	call GetTrueUserIgnorableAbility
-	cp KEEN_EYE
-	jr z, .avoid_evasion_boost
-	cp ILLUMINATE
-	jr z, .avoid_evasion_boost
-	cp MINDS_EYE
-	jr nz, .check_opponent_unaware
-.avoid_evasion_boost
-	ld a, c
-	cp 7
-	jr c, .check_opponent_unaware
-.reset_evasion
-	ld c, 7
-.check_opponent_unaware
-	call GetOpponentIgnorableAbility
-	cp UNAWARE
-	jr nz, .no_opponent_unaware
-	ld b, 7
-
-.no_opponent_unaware
-	; The way accuracy and evasion is combined
-	; from generation III onwards is a bit unintuitive.
-	; Instead of calcing them seperately, they
-	; are both combined additively. For example,
-	; acc-3 and eva+3 is 3/9, not 3/12. In addition,
-	; the change is capped at -6 or +6
-	ld a, 6
-	add b
-	sub c
-	jr nc, .min_acc_ok
-	xor a
-.min_acc_ok
-	sub 12
-	jr c, .max_acc_ok
-	xor a
-.max_acc_ok
-	add 13
-	ld b, a
-
-	call GetOpponentIgnorableAbility
-	cp WONDER_SKIN
-	jr nz, .not_wonder_skin
-	farcall WonderSkinAbility
-
-.not_wonder_skin
-	xor a
-	ldh [hMultiplicand + 0], a
-	ldh [hMultiplicand + 1], a
-	ld a, BATTLE_VARS_MOVE_ACCURACY
-	call GetBattleVar
-	ldh [hMultiplicand + 2], a
-
-	ld hl, hMultiplier
-
-	; Apply stat changes
-	call DoStatChangeMod
-	add $11
-	call MultiplyAndDivide
-	farcall ApplyAccuracyAbilities
-
-	; Check user items
-	call GetUserItemAfterUnnerve
-	ld a, b
-	cp HELD_ACCURACY_BOOST
-	jr z, .accuracy_boost_item
-	cp HELD_ZOOM_LENS
-	jr nz, .done_user_items
-	call CheckOpponentWentFirst
-	jr z, .done_user_items
-.accuracy_boost_item
-	ld a, c
-	call MultiplyAndDivide
-
-.done_user_items
-	; Check opponent items
-	call GetOpponentItemAfterUnnerve
-	ld a, b
-	cp HELD_BRIGHTPOWDER
-	jr nz, .brightpowder_done
-	ld a, c
-	call MultiplyAndDivide
-.brightpowder_done
-	; Accuracy modifiers done. Grab data
-	; from hMultiplicand
-	ldh a, [hMultiplicand + 0]
-	ld b, a
-	ldh a, [hMultiplicand + 1]
-	or b
-	ret nz ; final acc ended up >=100%
-	ldh a, [hMultiplicand + 2]
-	ld b, a
-	ld a, 100
-	call BattleRandomRange
-	cp b
-	ret c
-	ld a, ATKFAIL_ACCMISS
-	jr .Miss_skipset
-
+	jmp nz, .RegularMissChecks
+	; fallthrough
 .Miss:
-; Keep the damage value intact if we're using (Hi) Jump Kick.
-	ld a, ATKFAIL_MISSED
-.Miss_skipset:
 ; Used to set a special value to wAttackMissed for message customization
 	ld [wAttackMissed], a
+
+	; Keep the damage value intact if we're using (Hi) Jump Kick.
 	ld a, BATTLE_VARS_MOVE_EFFECT
 	call GetBattleVar
 	cp EFFECT_JUMP_KICK
@@ -2342,6 +2213,249 @@ BattleCommand_checkhit:
 .no_minimize
 	or 1
 	ret
+
+.RegularMissChecks:
+; As of Champions, misses are explained a bit further. Specifically, items or
+; Abilities lowering accuracy now make themselves known. The actual chance for
+; each one to show is unclear, so for now, we handle this the simplest and
+; most "correct" way, namely by giving proper probability distributions
+; depending on how much a particular item or ability contributes to a miss.
+; This is done by randomizing the order that we proc the negative modifiers,
+; with positive ones always handled first.
+
+	; Accuracy checks are essentially done with 8.15 fixedpoint. This
+	; is to simplify handling of >=x.5 rounding, while improving precision
+	; by using 32768 (in practice 65536) instead of 100 as a starting point.
+	xor a
+	ldh [hMultiplicand + 1], a
+	ldh [hMultiplicand + 2], a
+	inc a
+	ldh [hMultiplicand], a
+
+	; First, handle positive modifiers.
+	call .ApplyPositiveAccEva
+	call .ApplyPositiveAccuracyItems
+	farcall ApplyPositiveAccuracyAbilities
+
+	; Now, handle negative modifiers.
+	; de = accuracy roll
+	call BattleRandom
+	ld d, a
+	call BattleRandom
+	add a
+	ld e, a
+
+	; Create a set of bitflags to handle miss reasons.
+	ld c, (1 << ATKFAIL_ANY_MISSED) - 1
+
+.reason_loop
+	; Do we still have any reason left to check?
+	ld a, c
+	and a
+	ret z ; We landed the attack successfully.
+
+	; Roll a reason for a miss and check if it applies.
+	; Figure out amount of bits set.
+	ld b, 0
+	ld a, c
+.loop
+	add a
+	jr z, .next
+	jr nc, .loop
+	inc b
+	jr .loop
+.next
+	; b contains amount of bits set. Pick one at random.
+	ld a, b
+	call BattleRandomRange
+	inc a
+	ld b, a
+	push de
+
+	; d = bit to zero out in c, e = pointer table location + atkmiss constant
+	lb de, $80, 0
+.loop2
+	; Is the current bit set?
+	ld a, d
+	rlca
+	ld d, a
+	inc e
+	and c
+	jr z, .loop2
+	dec b
+	jr nz, .loop2
+	xor c
+	ld c, a
+
+	; Store reason in b in case this is the reason why
+	ld b, e
+	ld d, 0
+	ld hl, .AccReasonTable - 2 ; - 2 because pointer location is 1-indexed
+	add hl, de
+	add hl, de
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	push bc
+	call _hl_
+	pop bc
+	pop de
+
+	; Have we hit the accuracy roll threshold?
+	ld hl, hMultiplicand
+	ld a, [hli]
+	and a
+	jr nz, .reason_loop
+
+	ld a, d
+	cp [hl]
+	jr c, .reason_loop
+	jr nz, .found_reason
+
+	assert (HIGH(hMultiplicand) == $ff)
+	inc l
+	ld a, e
+	cp [hl]
+	jr c, .reason_loop
+.found_reason
+	ld a, b
+	jmp .Miss
+
+.ApplyPositiveAccEva:
+	call .ApplyAccEvaPass1
+
+	; Only apply positive acc stat changes (acc > eva).
+	ld a, c
+	cp b
+	call c, .ApplyAccEvaPass2
+	ret
+
+.ApplyPositiveAccuracyItems:
+	call GetUserItemAfterUnnerve
+	ld a, b
+	cp HELD_ACCURACY_BOOST
+	jr z, .accuracy_boost_item
+	cp HELD_ZOOM_LENS
+	ret nz
+	call CheckOpponentWentFirst
+	ret z
+.accuracy_boost_item
+	ld a, c
+	jmp MultiplyAndDivide
+
+.AccReasonTable:
+	dw .PlainMiss ; nothing beyond the miss message
+	dw .UserAbil
+	dw .OppAbil
+	dw .OppItem
+
+.PlainMiss:
+	call .ApplyAccEvaPass1
+
+	; Only apply negative acc stat changes (acc < eva).
+	ld a, b
+	cp c
+	call c, .ApplyAccEvaPass2
+
+	; Handle regular move accuracy.
+	ld a, BATTLE_VARS_MOVE_ACCURACY
+	call GetBattleVar
+	ld b, a
+	ld c, 100
+	jmp MultiplyAndDivideBC
+
+.UserAbil:
+	farjp ApplyNegativeUserAccuracyAbilities
+
+.OppAbil:
+	farjp ApplyNegativeOpponentAccuracyAbilities
+
+.OppItem:
+	call GetOpponentItemAfterUnnerve
+	ld a, b
+	cp HELD_BRIGHTPOWDER
+	ret nz
+	ld a, c
+	jmp MultiplyAndDivide
+
+.ApplyAccEvaPass1:
+; Prepares bc with the accuracy and evasion stat change respectively, after
+; accounting for Unaware and things like Foresight or Keen Eye.
+	ld a, [wPlayerAccLevel]
+	ld b, a
+	ld a, [wEnemyEvaLevel]
+	ld c, a
+	ldh a, [hBattleTurn]
+	and a
+	jr z, .got_acc_eva
+	ld a, [wEnemyAccLevel]
+	ld b, a
+	ld a, [wPlayerEvaLevel]
+	ld c, a
+
+.got_acc_eva
+	call GetFutureSightUser
+	jr z, .not_external_acc
+	ld b, 7
+
+.not_external_acc
+	; Handle stat modifiers
+	; Unaware ignores enemy stat changes, identification also does if above 0
+	call GetTrueUserIgnorableAbility
+	cp UNAWARE
+	jr z, .reset_evasion
+
+	; check Foresight
+	ld a, BATTLE_VARS_SUBSTATUS1_OPP
+	call GetBattleVar
+	bit SUBSTATUS_IDENTIFIED, a
+	jr nz, .avoid_evasion_boost
+	call GetTrueUserIgnorableAbility
+	cp KEEN_EYE
+	jr z, .avoid_evasion_boost
+	cp ILLUMINATE
+	jr z, .avoid_evasion_boost
+	cp MINDS_EYE
+	jr nz, .check_opponent_unaware
+.avoid_evasion_boost
+	ld a, c
+	cp 7
+	jr c, .check_opponent_unaware
+.reset_evasion
+	ld c, 7
+.check_opponent_unaware
+	call GetOpponentIgnorableAbility
+	cp UNAWARE
+	ret nz
+	ld b, 7
+	ret
+
+.ApplyAccEvaPass2:
+; This applies the stat change to current accuracy.
+	; The way accuracy and evasion is combined
+	; from generation III onwards is a bit unintuitive.
+	; Instead of calcing them seperately, they
+	; are both combined additively. For example,
+	; acc-3 and eva+3 is 3/9, not 3/12. In addition,
+	; the change is capped at -6 or +6
+	ld a, 6
+	add b
+	sub c
+	jr nc, .min_acc_ok
+	xor a
+.min_acc_ok
+	sub 12
+	jr c, .max_acc_ok
+	xor a
+.max_acc_ok
+	add 13
+	ld b, a
+
+	; Apply stat changes
+	call DoStatChangeMod
+	add $11
+	jmp MultiplyAndDivide
+
 
 BattleCommand_checkpriority:
 ; Checks for abilities and conditions that would block priority moves from occuring
@@ -2834,44 +2948,72 @@ FailText_CheckOpponentProtect:
 ; Print an appropriate failure message, usually wAttackMissed.
 ; An wAttackMissed value of something other than 1 can override
 ; the message, used for Protect and some abilities.
-; Important: To ensure proper message order, wAttackMissed=3
+; Important: To ensure proper message order, ATKFAIL_ABILITY
 ; has side effects -- it triggers the ability. Also,
 ; cp ATKFAIL_CUSTOM is used first since ATKFAIL_CUSTOM!=1 and
 ; hl is otherwise overwritten.
-; TODO: use this function more extensively
 	ld a, [wAttackMissed]
 	and a
 	ret z
 	cp ATKFAIL_CUSTOM
-	jr z, .printmsg
-	dec a
+	jmp z, .printmsg
 	ld hl, AttackMissedText
-	jr z, .printmsg
+	sub ATKFAIL_ANY_MISSED + 1
+	jr c, .atkmiss
+	jmp z, .printmsg ; hidden or using air balloon
 	dec a
 	ld hl, ProtectingItselfText
-	jr z, .printmsg
+	jmp z, .printmsg
 	dec a
-	jr z, .ability_immune
+	jmp z, .ability_immune
 	dec a
 	ld hl, ButItFailedText
 	jr z, .printmsg
 	dec a
 	ld hl, DoesntAffectText
 	jr z, .printmsg
-	dec a
-	jr nz, .no_affection_evasion
+
 	push de
 	ld hl, PlayerAffectionEvasionText
 	ld de, EnemyAffectionEvasionText
 	call OpponentAffectionText
 	pop de
 
-	; Still counts as a miss in general.
+	; Still counts as a miss for the purpose of Blunder Policy.
 	jr .cont_atkmiss
 
-.no_affection_evasion
-	ld hl, AttackMissedText
+.atkmiss
+	; After the -5 above, reasons 1-4 became 252-255.
+	inc a
+	jr nz, .not_oppitem
+
+	call SwitchTurn
+	farcall ItemRecoveryAnim
+	call SwitchTurn
+	call GetOpponentItem
+	call GetCurItemName
+	ld hl, AvoidedWithText
 	call StdBattleTextbox
+	jr .cont_atkmiss
+
+.not_oppitem
+	; From here on, all reasons use the same underlying message.
+	ld hl, AttackMissedText
+	inc a
+	jr nz, .not_oppabil
+	call BeginAndShowOpponentAbility
+	jr .print_miss
+
+.not_oppabil
+	inc a
+	jr nz, .print_miss
+	farcall BeginAndShowUserAbility
+.print_miss
+	call StdBattleTextbox
+
+	; Harmless if no ability was displayed.
+	call EndAbility
+	; fallthrough
 .cont_atkmiss
 	call GetUserItemAfterUnnerve
 	ld a, b

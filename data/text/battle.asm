@@ -699,6 +699,14 @@ EnduredText:
 	line "endured the hit!"
 	prompt
 
+AvoidedWithText:
+	text "<TARGET>"
+	line "avoided the move"
+	cont "with "
+	text_ram wStringBuffer1
+	text "!"
+	prompt
+
 InLoveWithText:
 	text "<USER>"
 	line "is in love with"

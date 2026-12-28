@@ -34,26 +34,25 @@ MultiplyAndDivide::
 ; a = $xy: multiply multiplicands by x, then divide by y
 ; Used for damage modifiers, catch rate modifiers, etc.
 	push bc
-	ld b, a
-
-	ldh a, [hROMBank]
 	push af
-	ld a, BANK(Multiply)
-	rst Bankswitch
-
-	ld a, b
+	and $f0
 	swap a
-	and $f
-	ld c, LOW(hMultiplier)
-	ldh [c], a
-	call Multiply ; far-ok
-	ld a, b
-	and $f
-	ldh [c], a
-	ld b, 4
-	call Divide ; far-ok
-
+	ld b, a
 	pop af
-	rst Bankswitch
+	and $f
+	ld c, a
+	call MultiplyAndDivideBC
 	pop bc
 	ret
+
+MultiplyAndDivideBC::
+; Multiply by b, then divide by c.
+	ld a, BANK(Multiply)
+	call StackCallInBankA
+.Function:
+	ld hl, hMultiplier
+	ld b, [hl]
+	call Multiply ; far-ok
+	ld c, [hl]
+	ld b, 4
+	jmp Divide ; far-ok
