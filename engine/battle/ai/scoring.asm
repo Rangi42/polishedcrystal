@@ -2372,6 +2372,8 @@ AIDamageCalc:
 	jr z, .doublehit
 	cp EFFECT_GYRO_BALL
 	jr z, .gyro_ball
+	cp EFFECT_SOLAR_BEAM
+	jr z, .solar_beam
 	cp EFFECT_HIDDEN_POWER
 	jr z, .hidden_power
 	cp EFFECT_LOW_KICK
@@ -2419,6 +2421,10 @@ AIDamageCalc:
 .gyro_ball
 	farcall BattleCommand_damagestats
 	farcall BattleCommand_gyroball
+	jr .damagecalc
+.solar_beam
+	farcall BattleCommand_damagestats
+	farcall BattleCommand_solarbeam
 	jr .damagecalc
 .hidden_power
 	farcall SetHiddenPowerType

@@ -1227,6 +1227,25 @@ SetChoiceLock:
 	pop hl
 	ret
 
+BattleCommand_solarbeam:
+; Handles the base power penalty in rain/hail/sandstorm
+	; check for bad weather
+	call GetWeatherAfterUserUmbrella
+	cp WEATHER_SUN
+	ret z
+	and a
+	ret z
+
+	; check for solarization
+	call GetSolarizedWeather
+	ret z
+
+	; Halve base power.
+	ld a, BATTLE_VARS_MOVE_POWER
+	call GetBattleVarAddr
+	srl [hl]
+	ret
+
 BattleCommand_critical:
 ; Determine whether this attack's hit will be critical.
 	call ResetCrit

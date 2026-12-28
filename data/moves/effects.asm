@@ -2010,6 +2010,7 @@ SolarBeam:
 	checkpriority
 	critical
 	damagestats
+	solarbeam
 	damagecalc
 	stab
 	damagevariation
