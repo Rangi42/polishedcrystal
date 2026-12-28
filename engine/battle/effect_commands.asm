@@ -2697,30 +2697,34 @@ BattleCommand_applydamage:
 	ld a, 20
 	call BattleRandomRange
 	cp b
-	ld b, $5
+	ld b, 5
 	jr c, .enduring
 
 .cont
+	; Sturdy and Focus Sash only trigger if the foe has full HP.
+	farcall CheckOpponentFullHP
+	jr nz, .not_full_hp
+
+	call GetOpponentIgnorableAbility
+	cp STURDY
+	ld b, 2
+	jr z, .enduring
+
 	call GetOpponentItem
 	ld a, b
-	ld b, $3
-	cp HELD_FOCUS_BAND
-	jr z, .focus_band
-	ld b, $4
 	cp HELD_FOCUS_SASH
-	jr z, .sturdy
-	call GetOpponentIgnorableAbility
-	ld b, $2
-	cp STURDY
+	ld b, 4
+	jr z, .enduring
+
+.not_full_hp
+	call GetOpponentItem
+	ld a, b
+	cp HELD_FOCUS_BAND
+	ld b, 3
 	jr nz, .no_endure
-.sturdy
-	push bc
-	farcall CheckOpponentFullHP
-	pop bc
-	jr nz, .no_endure
-	jr .enduring
-.focus_band
-	call BattleRandom
+
+	ld a, 100
+	call BattleRandomRange
 	cp c
 	jr nc, .no_endure
 .enduring
