@@ -678,9 +678,6 @@ HandleWrap:
 	call SwitchTurn
 
 .do_it
-	call PreventEndturnDamage
-	ret z
-
 	ld hl, wPlayerWrapCount
 	ld de, wPlayerTrappingMove
 	ldh a, [hBattleTurn]
@@ -707,6 +704,9 @@ HandleWrap:
 	jr z, .print_text
 
 .still_wrapped
+	call PreventEndturnDamage
+	ret z
+
 	push hl
 	ld a, BATTLE_VARS_SUBSTATUS3
 	call GetBattleVar
