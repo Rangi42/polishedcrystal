@@ -145,6 +145,7 @@ AbilityDescriptions:
 	dw SlushRushDescription
 	dw GalvanizeDescription
 	dw CorrosionDescription
+	dw InnardsOutDescription
 	dw FluffyDescription
 	dw TanglingHairDescription
 	dw ScreenCleanerDescription
@@ -874,6 +875,11 @@ GalvanizeDescription:
 CorrosionDescription:
 	text "Foes of any type"
 	next "can be poisoned."
+	done
+
+InnardsOutDescription:
+	text "Hurts foe equally"
+	next "if knocked out."
 	done
 
 FluffyDescription:

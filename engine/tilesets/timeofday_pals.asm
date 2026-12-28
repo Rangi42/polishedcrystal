@@ -45,8 +45,7 @@ _TimeOfDayPals::
 ; save wram bank
 	ldh a, [rWBK]
 	ld b, a
-; wram bank 5
-	ld a, 5
+	ld a, BANK(wBGPals1)
 	ldh [rWBK], a
 
 ; push palette
@@ -74,8 +73,7 @@ _TimeOfDayPals::
 ; save wram bank
 	ldh a, [rWBK]
 	ld d, a
-; wram bank 5
-	ld a, 5
+	ld a, BANK(wBGPals1)
 	ldh [rWBK], a
 
 ; pop palette

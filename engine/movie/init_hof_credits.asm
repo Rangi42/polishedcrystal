@@ -41,7 +41,7 @@ ClearDisplayForEndgame:
 ResetDisplayBetweenHallOfFameMons:
 	ldh a, [rWBK]
 	push af
-	ld a, $6
+	ld a, BANK(wScratchTileMap)
 	ldh [rWBK], a
 	ld hl, wScratchTileMap
 	ld bc, TILEMAP_AREA
