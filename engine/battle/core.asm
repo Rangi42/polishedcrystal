@@ -326,16 +326,20 @@ CheckOpponentForfeit:
 	ret
 
 DetermineMoveOrder:
-	; Switching and using an item are NO_MOVE, which has a priority of +10
+	; We want to run this function first, because it handles Custap Berry,
+	; which should be consumed even if moves have different priority brackets.
+	call CheckMoveSpeed
+	push af
 	call CompareMovePriority
 	jr z, .equal_priority
+	pop bc
 	jr c, .player_first
 .enemy_first
 	and a
 	ret
 
 .equal_priority
-	call CheckMoveSpeed
+	pop af
 	jr nz, .enemy_first
 .player_first
 	scf
@@ -632,6 +636,7 @@ EnemyCanFlee:
 CompareMovePriority:
 ; Compare the priority of the player and enemy's moves.
 ; Return carry if the player goes first, or z if they match.
+; Switching and using an item are NO_MOVE, which has a priority of +10.
 	call SetPlayerTurn
 	call GetMovePriority
 	ld b, a

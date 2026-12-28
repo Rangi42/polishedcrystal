@@ -707,13 +707,19 @@ CheckMoveSpeed::
 	ldh [hBattleTurn], a
 	ld a, d ; +1/+2: player, -1/-2: enemy, 0: both/neither
 	and a
-	jr z, CheckSpeed
+	jmp z, CheckSpeed
 	dec a
 	ret z
 	dec a
 	ret
 
 .do_it
+	; Don't check Quick Claw/etc if user isn't using a move.
+	ld a, BATTLE_VARS_MOVE
+	call GetBattleVar
+	and a ; cp NO_MOVE
+	ret z
+
 	; Increases d if player is given priority, decreases if enemy is given it.
 	; d can be +2 or -2 if one is holding Quick Claw and the other Lagging Tail.
 	push de
