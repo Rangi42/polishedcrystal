@@ -4,5 +4,4 @@
 	dorepeat 1
 	frame 0, 10
 	frame 4, 20
-	dorepeat 1
 	endanim

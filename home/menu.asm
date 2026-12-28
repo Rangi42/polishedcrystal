@@ -650,7 +650,7 @@ ClearWindowData::
 
 	ldh a, [rWBK]
 	push af
-	ld a, $7
+	ld a, BANK(wWindowStack)
 	ldh [rWBK], a
 
 	xor a
