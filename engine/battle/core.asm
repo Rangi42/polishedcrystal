@@ -3387,13 +3387,6 @@ SpikesDamage_GotAbility:
 	pop de
 	jr nz, .end_hazards
 
-	push bc
-	farcall GetUserItemAfterUnnerve
-	ld a, b
-	cp HELD_HEAVY_BOOTS
-	pop bc
-	ret z
-
 	ldh a, [hBattleTurn]
 	and a
 	ld hl, wPlayerHazards
@@ -3401,11 +3394,32 @@ SpikesDamage_GotAbility:
 	ld hl, wEnemyHazards
 .ok
 	push hl
+	push bc
+	farcall GetUserItemAfterUnnerve
+	ld a, b
+	cp HELD_HEAVY_BOOTS
+	pop bc
+	pop hl
+	jr z, .RemoveToxicSpikesIfPoisonType
+
+	push hl
 	call .Spikes
 	pop hl
 	call .ToxicSpikes
 .end_hazards
 	jmp HandleEntryItems
+
+.RemoveToxicSpikesIfPoisonType:
+	push bc
+	push hl
+	call CheckIfUserIsPoisonType
+	pop hl
+	pop bc
+	ret z
+	ld a, ~HAZARDS_TOXIC_SPIKES
+	and [hl]
+	ld [hl], a
+	ret
 
 .Spikes:
 	ld a, b
@@ -3432,26 +3446,11 @@ SpikesDamage_GotAbility:
 	jmp StdBattleTextbox
 
 .ToxicSpikes:
+	call .RemoveToxicSpikesIfPoisonType
 	ld a, [hl]
 	and HAZARDS_TOXIC_SPIKES
 	ret z
 
-	push af
-	push bc
-	push hl
-	call CheckIfUserIsPoisonType
-	pop hl
-	pop bc
-	jr nz, .no_poison_type
-	pop af
-
-	; Grounded Poison types absorb the Toxic Spikes
-	xor [hl]
-	ld [hl], a
-	ret
-
-.no_poison_type
-	pop af
 	push bc
 	push hl
 	call SwitchTurn
