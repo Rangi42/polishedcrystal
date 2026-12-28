@@ -2048,25 +2048,24 @@ BattleCommand_checkhit:
 	ld b, 7
 
 .not_external_acc
-	; Handle stat modifiers
-	; Unaware ignores enemy stat changes, identification also does if above 0
+	; Handle stat modifiers. Several abilities ignore evasion changes,
+	; identification only ignores positive evasion boosts.
 	call GetTrueUserIgnorableAbility
 	cp UNAWARE
+	jr z, .reset_evasion
+	cp KEEN_EYE
+	jr z, .reset_evasion
+	cp ILLUMINATE
+	jr z, .reset_evasion
+	cp MINDS_EYE
 	jr z, .reset_evasion
 
 	; check Foresight
 	ld a, BATTLE_VARS_SUBSTATUS1_OPP
 	call GetBattleVar
 	bit SUBSTATUS_IDENTIFIED, a
-	jr nz, .avoid_evasion_boost
-	call GetTrueUserIgnorableAbility
-	cp KEEN_EYE
-	jr z, .avoid_evasion_boost
-	cp ILLUMINATE
-	jr z, .avoid_evasion_boost
-	cp MINDS_EYE
-	jr nz, .check_opponent_unaware
-.avoid_evasion_boost
+	jr z, .check_opponent_unaware
+
 	ld a, c
 	cp 7
 	jr c, .check_opponent_unaware
