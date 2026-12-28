@@ -81,6 +81,11 @@ FarChangeStat:
 .check_lowering
 	bit STAT_LOWER_F, b
 	jmp z, .perform_change
+
+	; Infiltrator bypassese Mist.
+	call GetTrueUserIgnorableAbility
+	cp INFILTRATOR
+	jr z, .check_ability
 	ldh a, [hBattleTurn]
 	and a
 	ld a, [wEnemyGuards]
