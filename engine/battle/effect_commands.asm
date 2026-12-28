@@ -4984,7 +4984,12 @@ CanFreezeTarget:
 	; Harsh sunlight prevents freeze.
 	call GetWeatherAfterOpponentUmbrella
 	cp WEATHER_SUN
-	ret z
+	jr nz, .not_sunny
+	ld hl, ButItFailedText
+	or 1
+	ret
+
+.not_sunny
 	ld a, b
 	lb bc, ICE, ICE
 	lb de, MAGMA_ARMOR, HELD_PREVENT_FREEZE
