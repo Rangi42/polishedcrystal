@@ -924,13 +924,7 @@ HandleLeppaBerry:
 	ld a, b
 	cp HELD_RESTORE_PP
 	ret nz
-	farcall PreparePPRestore
-	farcall GetZeroPPMove
-	ret z
-	push bc
-	farcall ConsumeUserItem
-	pop bc
-	farjp LeppaRestorePP
+	farjp UseLeppaBerry
 
 HandleReflect:
 	call SetFastestTurn

@@ -13,7 +13,8 @@ BattleCommand_thief:
 	ret nz
 
 .ok
-	; Steal item
+	; Remember whether the stolen item will go to the Bag.
+	ld e, [hl]
 	push bc
 	ld c, d
 	call ReceiveBattleItem
@@ -22,6 +23,7 @@ BattleCommand_thief:
 
 	xor a
 	ld [bc], a
+	push de
 	farcall ShowPendingUserAbility
 	ld a, d
 	ld [wNamedObjectIndex], a
@@ -47,7 +49,12 @@ BattleCommand_thief:
 	call GetPartyLocation
 	ld a, [wEnemyMonItem]
 	ld [hl], a
-	ret
+
+	pop de
+	ld a, e
+	and a
+	ret nz
+	farjp HandleItemAcquisition
 
 ReceiveBattleItem:
 ; This will either give the current battler an item, or put it in our bag.
