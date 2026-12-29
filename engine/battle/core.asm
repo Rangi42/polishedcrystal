@@ -3007,7 +3007,7 @@ _CheckActiveSubPic:
 NewUserMonStatus_BatonPass:
 	ldh a, [hBattleTurn]
 	and a
-	jmp z, NewBattleMonStatus_BatonPass
+	jr z, NewBattleMonStatus_BatonPass
 NewEnemyMonStatus_BatonPass:
 	call ResetMutualVolatiles
 	ld hl, wEnemySubStatus1
