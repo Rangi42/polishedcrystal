@@ -3,7 +3,8 @@ GetSwitchScores:
 ; wEnemyAISwitchScore: Score of optimal switch choice (7 is lowest valid, 0 = can't switch)
 ; wEnemySwitchMonParam: Index of best switch choice
 ; Currently uses type matchups only to figure out score, but is designed to be possible
-; to change
+; to change.
+; Note that this function clobbers existing wCurBaseData.
 	xor a
 	ld [wEnemySwitchMonParam], a
 	ld [wEnemyAISwitchScore], a
@@ -45,10 +46,17 @@ GetSwitchScores:
 	add hl, bc
 	ld a, [hl]
 
-	; This makes GetAbility "restore" to the current species when done
+	; Refresh base data to get types.
 	ld [wCurSpecies], a
-	ld bc, wPartyMon1Personality - wPartyMon1
+	ld bc, wPartyMon1Form - wPartyMon1
+	ld a, [hl]
+	ld [wCurForm], a
+	call GetBaseData
+
+	; Get ability.
+	ld bc, wPartyMon1Personality - wPartyMon1Form
 	add hl, bc
+	ld a, [wCurSpecies]
 	ld c, a
 	call GetAbility
 	ld a, b
