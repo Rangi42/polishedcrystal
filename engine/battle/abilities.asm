@@ -575,6 +575,9 @@ TargetFaintAbilities:
 InnardsOutAbility:
 	farcall GetFutureSightUser
 	ret nz
+	call GetOpponentIgnorableAbility
+	cp MAGIC_GUARD
+	ret z
 	call BeginAndShowUserAbility
 	call SwitchTurn
 	ld a, [wDamageTaken]
