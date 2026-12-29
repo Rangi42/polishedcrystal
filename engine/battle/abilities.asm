@@ -814,20 +814,23 @@ RunEnemySynchronizeAbility:
 SynchronizeAbility:
 	ld a, BATTLE_VARS_STATUS
 	call GetBattleVar
+	ld hl, CanParalyzeTarget
 	cp 1 << PAR
-	jr z, DoParalyzeAbility
+	jr z, .afflict
+	ld hl, CanBurnTarget
 	cp 1 << BRN
-	jr z, DoBurnAbility
+	jr z, .afflict
+	ld hl, CanPoisonTarget
 	cp 1 << PSN
-	jr z, DoPoisonAbility
+	jr z, .afflict
 	cp 1 << PSN | 1 << TOX
 	ret nz
-	ld hl, CanPoisonTarget
+.afflict
 	ld c, a
-	jr AfflictStatusAbility
+	ld b, 1
+	jr AlwaysAfflictStatusAbility
 
 FlameBodyAbility:
-DoBurnAbility:
 	ld hl, CanBurnTarget
 	ld c, 1 << BRN
 	jr AfflictStatusAbility
@@ -844,13 +847,19 @@ DoPoisonAbility:
 	ld c, 1 << PSN
 	jr _AfflictStatusAbility
 StaticAbility:
-DoParalyzeAbility:
 	ld hl, CanParalyzeTarget
 	ld c, 1 << PAR
 	; fallthrough
 AfflictStatusAbility:
 	ld b, 1
 _AfflictStatusAbility:
+	; Only works 30% of the time.
+	ld a, 10
+	call BattleRandomRange
+	cp 3
+	ret nc
+	; fallthrough
+AlwaysAfflictStatusAbility:
 	; Shield Dust+Covert Cloak will protect against attacker's status ability.
 	inc b
 	dec b
@@ -869,12 +878,6 @@ _AfflictStatusAbility:
 	ret z
 
 .enemy_ability
-	; Only works 30% of the time.
-	ld a, 10
-	call BattleRandomRange
-	cp 3
-	ret nc
-
 	push hl
 	push bc
 	ld a, BANK(CanPoisonTarget)
