@@ -70,7 +70,7 @@ _Init::
 	ldh [hROMBank], a
 
 	call ClearWRAM
-	ld a, 1
+	ld a, BANK("WRAM 1")
 	ldh [rWBK], a
 	call ClearVRAM
 	call ClearSprites

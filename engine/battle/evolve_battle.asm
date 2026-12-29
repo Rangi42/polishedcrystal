@@ -25,7 +25,7 @@ EvolveDuringBattle::
 	ld bc, wChannelsEnd - wMusic
 	rst CopyBytes
 	ei
-	ld a, $1
+	ld a, BANK("WRAM 1")
 	ldh [rWBK], a
 
 	farcall TryToEvolve
@@ -113,7 +113,7 @@ EvolveDuringBattle::
 	ld de, wSoundEngineBackup
 	ld bc, wChannelsEnd - wMusic + 1
 	rst CopyBytes
-	ld a, $1
+	ld a, BANK("WRAM 1")
 	ldh [rWBK], a
 	call UpdatePlayerHPPal
 	call _LoadBattleFontsHPBar
