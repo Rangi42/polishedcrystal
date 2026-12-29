@@ -699,8 +699,13 @@ CheckMoveSpeed::
 	ldh a, [hBattleTurn]
 	ld e, a
 	ld d, 0
+
+	; CompareMovePriority will leave the turn on the enemy.
+	; Change to the player if faster, or check Speed if equal.
 	push de
-	call SetFastestTurn
+	farcall CompareMovePriority
+	call c, SetPlayerTurn
+	call z, SetFastestTurn
 	pop de
 	call .do_it
 	call SwitchTurn

@@ -631,6 +631,7 @@ CompareMovePriority:
 ; Compare the priority of the player and enemy's moves.
 ; Return carry if the player goes first, or z if they match.
 ; Switching and using an item are NO_MOVE, which has a priority of +10.
+; Note that CheckMoveSpeed relies on this leaving turn as the enemy.
 	call SetPlayerTurn
 	call GetMovePriority
 	ld b, a
