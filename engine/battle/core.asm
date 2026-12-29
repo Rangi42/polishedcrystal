@@ -3027,8 +3027,6 @@ ResetBatonPassSubstatuses:
 	ld a, 1 << SUBSTATUS_CURSE
 	and [hl]
 	ld [hli], a
-	xor a
-	ld [hli], a
 	; substatus2
 	xor a
 	ld [hli], a
