@@ -773,9 +773,13 @@ HandleEncore:
 
 	; If the user isn't (also) Choice-locked, let Encore ticking remove the
 	; move ID completely if it ticks down to zero.
+	call GetTrueUserIgnorableAbility
+	cp GORILLA_TACTICS
+	jr z, .lock_in
 	farcall GetUserItemAfterUnnerve
 	ld a, b
 	cp HELD_CHOICE
+.lock_in
 	pop hl
 	pop bc
 	ret nz

@@ -1189,25 +1189,37 @@ BattleConsumePP:
 	and $3f
 	ret z
 	dec [hl]
+
+	; Choice locking applies after PP decrement.
+	call SetChoiceLock
+
 	ld a, BATTLE_VARS_SUBSTATUS2
 	call GetBattleVar
 	bit SUBSTATUS_TRANSFORMED, a
 	ret nz
 	ld a, [hl]
 	ld [de], a
-	call SetChoiceLock
 .end
 	or 1
 	ret
 
 SetChoiceLock:
-; Set choice lock to move choice c (0-3) if user holds a Choice item.
+; Set choice lock to move choice c (0-3) if user holds a Choice item or has.
+; Gorilla Tactics.
+	call GetTrueUserIgnorableAbility
+	cp GORILLA_TACTICS
+	jr z, .lock_in
 	push hl
 	push bc
 	call GetUserItemAfterUnnerve
 	ld a, b
+	pop bc
+	pop hl
 	cp HELD_CHOICE
-	jr nz, .done
+	ret nz
+.lock_in
+	push hl
+	push bc
 	ldh a, [hBattleTurn]
 	and a
 	ld hl, wPlayerEncoreCount
@@ -1222,7 +1234,6 @@ SetChoiceLock:
 	swap a
 	or b
 	ld [hl], a
-.done
 	pop bc
 	pop hl
 	ret
