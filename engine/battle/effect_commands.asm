@@ -5272,6 +5272,9 @@ BattleCommand_freezetarget:
 	ld b, 1 << FRZ
 	; fallthrough
 StatusTarget:
+	ld c, 0
+_StatusTarget:
+; c=1: don't proc Synchronize
 	ld a, [wTypeModifier]
 	and a
 	ret z
@@ -5282,12 +5285,16 @@ StatusTarget:
 DisplayAndSetStatusProblem:
 	xor a
 	ld [wBattleAnimParam], a
+	push bc
 	ld a, BATTLE_VARS_STATUS_OPP
 	call GetBattleVarAddr
 	ld [hl], b
 	call UpdateOpponentInParty
 	call DisplayStatusProblem
 	call RefreshBattleHuds
+	pop bc
+	dec c
+	jmp z, PostStatus
 	jmp PostStatusWithSynchronize
 
 DefrostOpponent:
