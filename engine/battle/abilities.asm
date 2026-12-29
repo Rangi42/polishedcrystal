@@ -592,10 +592,13 @@ InnardsOutAbility:
 	jmp SwitchTurn
 
 AftermathAbility:
-	; Damp protects against this
+	; Damp or Magic Guard protects against this
 	call GetOpponentIgnorableAbility
 	cp DAMP
 	ret z
+	cp MAGIC_GUARD
+	ret z
+
 	; Only contact moves proc Aftermath
 	call CheckOpponentContactMove
 	ret c
