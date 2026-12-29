@@ -22,6 +22,12 @@ BattleCommand_happinesspower:
 	farcall Divide
 	ldh a, [hQuotient + 2]
 
+	; Mincap is 1BP.
+	and a
+	jr nz, .mincap_done
+	inc a
+
+.mincap_done
 	; Clamp to max power to ensure it doesn't go beyond canon BP
 	cp MAX_RETURN_POWER
 	jr c, .got_bp
