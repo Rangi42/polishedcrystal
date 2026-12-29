@@ -6607,9 +6607,13 @@ GetUserItemAfterUnnerve::
 NoItem:
 	db NO_ITEM
 
+GetCurItemHeldEffect:
+	ld a, [wCurItem]
+	jr _GetItemHeldEffect
 GetItemHeldEffect:
 ; Return the effect of item b in b and the param in c.
 	ld a, b
+_GetItemHeldEffect:
 	and a
 	ret z
 

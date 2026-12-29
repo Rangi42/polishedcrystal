@@ -1593,7 +1593,8 @@ GetNonfullPPMove:
 	ret
 
 ReconsumeLeppaBerry:
-	farcall CheckItemHeldEffect
+	farcall GetCurItemHeldEffect
+	ld a, b
 	cp HELD_RESTORE_PP
 	ret nz
 	call PreparePPRestore
@@ -3532,10 +3533,8 @@ PursuitSwitch:
 
 ReconsumeDefendHitBerry:
 ; treat it as a stat boost berry
-	farcall CheckItemParam
-	ld c, a
-	farcall CheckItemHeldEffect
-	ld b, a
+	farcall GetCurItemHeldEffect
+	ld a, b
 	cp HELD_DEFEND_HIT
 	ret nz
 	call ConvertDefendHitBerryToStatBoost
@@ -3590,10 +3589,7 @@ HandleStatBoostBerry:
 	farjp ConsumeUserItem
 
 ReconsumeStatBoostBerry:
-	farcall CheckItemParam
-	ld c, a
-	farcall CheckItemHeldEffect
-	ld b, a
+	farcall GetCurItemHeldEffect
 _HeldStatBoostBerry:
 	ld a, b
 	ld b, c
@@ -3652,9 +3648,8 @@ ReconsumeHPHealingItem:
 ; treat Enigma Berry as a HP-recovery berry
 	call CheckFullHP
 	ret z
-	ld hl, wCurItem
-	farcall CheckItemHeldEffect
-	ld b, a
+	farcall GetCurItemHeldEffect
+	ld a, b
 	cp HELD_ENIGMA_BERRY
 	jr nz, .continue
 	ld b, HELD_BERRY
@@ -3797,10 +3792,7 @@ _ItemRecoveryAnim::
 	jmp PopBCDEHL
 
 ReconsumeHeldStatusHealingItem:
-	farcall CheckItemParam
-	ld c, a
-	farcall CheckItemHeldEffect
-	ld b, a
+	farcall GetCurItemHeldEffect
 	call _HeldStatusHealingItem
 	ret z
 	jmp ReconsumeBattleItem
@@ -3862,10 +3854,7 @@ _HeldStatusHealingItem:
 	ret
 
 ReconsumeConfusionHealingItem:
-	farcall CheckItemParam
-	ld c, a
-	farcall CheckItemHeldEffect
-	ld b, a
+	farcall GetCurItemHeldEffect
 	call _HeldConfusionHealingItem
 	ret z
 	jmp ReconsumeBattleItem
