@@ -11,6 +11,10 @@ BattleCommand_bugbite:
 	pop bc
 	ret nz
 
+	; we can't eat a berry behind a substitute
+	call CheckSubHit
+	ret nz
+
 	; these held item effects prevent us from eating it
 	push bc
 	call GetOpponentItem
