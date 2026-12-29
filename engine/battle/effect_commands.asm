@@ -1191,6 +1191,10 @@ BattleConsumePP:
 	and $3f
 	ret z
 	dec [hl]
+
+	; Choice locking applies after PP decrement.
+	call SetChoiceLock
+
 	ld a, BATTLE_VARS_SUBSTATUS2
 	call GetBattleVar
 	bit SUBSTATUS_TRANSFORMED, a
@@ -1199,6 +1203,60 @@ BattleConsumePP:
 	ld [de], a
 .end
 	or 1
+	ret
+
+SetChoiceLock:
+; Set choice lock to move choice c (0-3) if user holds a Choice item or has.
+; Gorilla Tactics.
+	call GetTrueUserIgnorableAbility
+	cp GORILLA_TACTICS
+	jr z, .lock_in
+	push hl
+	push bc
+	call GetUserItemAfterUnnerve
+	ld a, b
+	pop bc
+	pop hl
+	cp HELD_CHOICE
+	ret nz
+.lock_in
+	push hl
+	push bc
+	ldh a, [hBattleTurn]
+	and a
+	ld hl, wPlayerEncoreCount
+	jr z, .got_encore_count
+	ld hl, wEnemyEncoreCount
+.got_encore_count
+	ld a, [hl]
+	and $f
+	ld b, a
+	ld a, c
+	inc a
+	swap a
+	or b
+	ld [hl], a
+	pop bc
+	pop hl
+	ret
+
+BattleCommand_solarbeam:
+; Handles the base power penalty in rain/hail/sandstorm
+	; check for bad weather
+	call GetWeatherAfterUserUmbrella
+	cp WEATHER_SUN
+	ret z
+	and a
+	ret z
+
+	; check for solarization
+	call GetSolarizedWeather
+	ret z
+
+	; Halve base power.
+	ld a, BATTLE_VARS_MOVE_POWER
+	call GetBattleVarAddr
+	srl [hl]
 	ret
 
 BattleCommand_critical:
@@ -1975,17 +2033,13 @@ BattleCommand_checkhit:
 	ld a, ATKFAIL_PROTECT
 	jmp nz, .Miss_skipset
 
-	call .Substitute
-	ld a, ATKFAIL_GENERIC
-	jmp nz, .Miss_skipset
-
 	call .PursuitCheck
 	ret z
 
 	call .PoisonTypeUsingToxic
 	ret z
 
-	call .NoGuardCheck
+	call NoGuardCheck
 	ret z
 
 	call .FlyDigMoves
@@ -2050,25 +2104,24 @@ BattleCommand_checkhit:
 	ld b, 7
 
 .not_external_acc
-	; Handle stat modifiers
-	; Unaware ignores enemy stat changes, identification also does if above 0
+	; Handle stat modifiers. Several abilities ignore evasion changes,
+	; identification only ignores positive evasion boosts.
 	call GetTrueUserIgnorableAbility
 	cp UNAWARE
+	jr z, .reset_evasion
+	cp KEEN_EYE
+	jr z, .reset_evasion
+	cp ILLUMINATE
+	jr z, .reset_evasion
+	cp MINDS_EYE
 	jr z, .reset_evasion
 
 	; check Foresight
 	ld a, BATTLE_VARS_SUBSTATUS1_OPP
 	call GetBattleVar
 	bit SUBSTATUS_IDENTIFIED, a
-	jr nz, .avoid_evasion_boost
-	call GetTrueUserIgnorableAbility
-	cp KEEN_EYE
-	jr z, .avoid_evasion_boost
-	cp ILLUMINATE
-	jr z, .avoid_evasion_boost
-	cp MINDS_EYE
-	jr nz, .check_opponent_unaware
-.avoid_evasion_boost
+	jr z, .check_opponent_unaware
+
 	ld a, c
 	cp 7
 	jr c, .check_opponent_unaware
@@ -2191,26 +2244,6 @@ BattleCommand_checkhit:
 	bit SUBSTATUS_PROTECT, a
 	ret
 
-.Substitute:
-; Return nz if the opponent is behind a Substitute for certain moves
-	call CheckSubstituteOpp
-	jr z, .not_blocked
-	ld a, BATTLE_VARS_MOVE_ANIM
-	call GetBattleVar
-	cp SWAGGER
-	jr z, .blocked
-	ld a, BATTLE_VARS_MOVE_EFFECT
-	call GetBattleVar
-	cp EFFECT_TRAP
-	jr z, .blocked
-.not_blocked
-	xor a
-	ret
-.blocked
-	ld a, 1
-	and a
-	ret
-
 .LockOn:
 ; Return nz if we are locked-on and aren't trying to use Earthquake
 ; or Magnitude on a monster that is flying.
@@ -2320,15 +2353,6 @@ BattleCommand_checkhit:
 	cp BLIZZARD
 	ret
 
-.NoGuardCheck:
-; Returns z if either the user or opponent has the No Guard ability
-	call GetTrueUserIgnorableAbility
-	cp NO_GUARD
-	ret z
-	call GetOpponentIgnorableAbility
-	cp NO_GUARD
-	ret
-
 .AntiMinimize:
 ; Returns z if Stomp or Body Slam is used against a minimized target
 	ld a, BATTLE_VARS_SUBSTATUS2_OPP
@@ -2351,20 +2375,18 @@ BattleCommand_checkpriority:
 	ret z
 	farcall GetMovePriority
 	cp $81
-	jr c, .check_prankster
+	jr c, .check_soundproof
+
 	; Armor Tail blocks moves with priority > 0 (so does not block moves like Prankster Roar)
 	call GetOpponentIgnorableAbility
 	cp ARMOR_TAIL
 	ld b, ATKFAIL_ABILITY
 	jr z, .attack_fails
 	; Dark-type are immune to (most) Prankster-boosted moves that could affect it
-.check_prankster
-	call GetTrueUserIgnorableAbility
-	cp PRANKSTER
-	jr z, .prankster
+.check_soundproof
 	call GetOpponentIgnorableAbility
 	cp SOUNDPROOF
-	ret nz
+	jr nz, .check_prankster
 
 	; Soundproof vs status moves is handled here.
 	ld a, BATTLE_VARS_MOVE_ANIM
@@ -2373,9 +2395,12 @@ BattleCommand_checkpriority:
 	call IsInByteArray
 	ld b, ATKFAIL_ABILITY
 	jr c, .attack_fails
-	ret
 
-.prankster
+.check_prankster
+	call GetTrueUserIgnorableAbility
+	cp PRANKSTER
+	ret nz
+
 	ld a, BATTLE_VARS_MOVE_CATEGORY
 	call GetBattleVar
 	cp STATUS
@@ -2392,6 +2417,15 @@ BattleCommand_checkpriority:
 	jmp nz, BattleCommand_failuretext
 	ld [hl], b
 	jmp BattleCommand_failuretext
+
+NoGuardCheck:
+; Returns z if either the user or opponent has the No Guard ability
+	call GetTrueUserIgnorableAbility
+	cp NO_GUARD
+	ret z
+	call GetOpponentIgnorableAbility
+	cp NO_GUARD
+	ret
 
 BattleCommand_effectchance:
 ; Doesn't work against Substitute or Shield Dust or fainted foes.
@@ -2698,30 +2732,34 @@ BattleCommand_applydamage:
 	ld a, 20
 	call BattleRandomRange
 	cp b
-	ld b, $5
+	ld b, 5
 	jr c, .enduring
 
 .cont
+	; Sturdy and Focus Sash only trigger if the foe has full HP.
+	farcall CheckOpponentFullHP
+	jr nz, .not_full_hp
+
+	call GetOpponentIgnorableAbility
+	cp STURDY
+	ld b, 2
+	jr z, .enduring
+
 	call GetOpponentItem
 	ld a, b
-	ld b, $3
-	cp HELD_FOCUS_BAND
-	jr z, .focus_band
-	ld b, $4
 	cp HELD_FOCUS_SASH
-	jr z, .sturdy
-	call GetOpponentIgnorableAbility
-	ld b, $2
-	cp STURDY
+	ld b, 4
+	jr z, .enduring
+
+.not_full_hp
+	call GetOpponentItem
+	ld a, b
+	cp HELD_FOCUS_BAND
+	ld b, 3
 	jr nz, .no_endure
-.sturdy
-	push bc
-	farcall CheckOpponentFullHP
-	pop bc
-	jr nz, .no_endure
-	jr .enduring
-.focus_band
-	call BattleRandom
+
+	ld a, 100
+	call BattleRandomRange
 	cp c
 	jr nc, .no_endure
 .enduring
@@ -3293,7 +3331,7 @@ BattleCommand_posthiteffects:
 .air_balloon_done
 	call HasOpponentFainted
 	jr z, .rage_done
-	ld a, BATTLE_VARS_SUBSTATUS4_OPP
+	ld a, BATTLE_VARS_SUBSTATUS2_OPP
 	call GetBattleVar
 	bit SUBSTATUS_RAGE, a
 	jr z, .rage_done
@@ -3437,6 +3475,11 @@ BattleCommand_posthiteffects:
 	call GetOpponentIgnorableAbility
 	cp SHIELD_DUST
 	ret z
+	call GetOpponentItemAfterUnnerve
+	cp HELD_COVERT_CLOAK
+	ret z
+	call CheckSubHit
+	ret nz
 
 	; Ensure that the move doesn't already have a flinch rate.
 	ld b, flinchtarget_command
@@ -3765,6 +3808,8 @@ EndMoveDamageChecks:
 	ret nz
 	call GetFutureSightUser
 	ret nc
+	call CheckSubHit
+	ret nz
 	ld a, c
 	jmp SetDeferredSwitch
 
@@ -4957,7 +5002,12 @@ CanFreezeTarget:
 	; Harsh sunlight prevents freeze.
 	call GetWeatherAfterOpponentUmbrella
 	cp WEATHER_SUN
-	ret z
+	jr nz, .not_sunny
+	ld hl, ButItFailedText
+	or 1
+	ret
+
+.not_sunny
 	ld a, b
 	lb bc, ICE, ICE
 	lb de, MAGMA_ARMOR, HELD_PREVENT_FREEZE
@@ -5158,6 +5208,12 @@ SapHealth:
 
 .damage
 	pop hl
+
+	; Magic Guard prevents this damage.
+	call GetTrueUserIgnorableAbility
+	cp MAGIC_GUARD
+	ret z
+
 	farcall BeginAndShowOpponentAbility
 	farcall SubtractHPFromUser_OverrideFaintOrder
 	ld hl, SuckedUpOozeText
@@ -5235,6 +5291,9 @@ BattleCommand_freezetarget:
 	ld b, 1 << FRZ
 	; fallthrough
 StatusTarget:
+	ld c, 0
+_StatusTarget:
+; c=1: don't proc Synchronize
 	ld a, [wTypeModifier]
 	and a
 	ret z
@@ -5245,12 +5304,16 @@ StatusTarget:
 DisplayAndSetStatusProblem:
 	xor a
 	ld [wBattleAnimParam], a
+	push bc
 	ld a, BATTLE_VARS_STATUS_OPP
 	call GetBattleVarAddr
 	ld [hl], b
 	call UpdateOpponentInParty
 	call DisplayStatusProblem
 	call RefreshBattleHuds
+	pop bc
+	dec c
+	jmp z, PostStatus
 	jmp PostStatusWithSynchronize
 
 DefrostOpponent:
@@ -5734,7 +5797,7 @@ FlinchTarget:
 	ld a, BATTLE_VARS_SUBSTATUS4_OPP
 	call GetBattleVarAddr
 	set SUBSTATUS_FLINCHED, [hl]
-	jmp EndRechargeOpp
+	ret
 
 HasOpponentDamagedUs:
 ; Check if the opponent has damaged us for the given category bits in a
@@ -5884,6 +5947,7 @@ BattleCommand_traptarget:
 	and 1
 	add 4
 .got_count
+	inc a ; the last tick doesn't deal damage (similar to how we handle Sleep)
 	ld [hl], a
 
 	; Because the state of Binding Band depends on the item when we attacked,
@@ -5934,10 +5998,11 @@ BattleCommand_recoil:
 	cp MAGIC_GUARD
 	ret z
 
-	ld a, b
-	cp DOUBLE_EDGE
+	ld a, BATTLE_VARS_MOVE_EFFECT
+	call GetBattleVar
+	cp EFFECT_THIRD_RECOIL
 	jr z, .OneThirdRecoil
-	cp FLARE_BLITZ
+	cp EFFECT_FLARE_BLITZ
 	jr z, .OneThirdRecoil
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVar
@@ -5957,7 +6022,12 @@ BattleCommand_recoil:
 	jmp StdBattleTextbox
 
 .StruggleRecoil
-	call GetQuarterMaxHP
+	; Struggle recoil is a quarter of max HP. It rounds .5 or .75 up.
+	call GetMaxHP
+	inc bc
+	inc bc
+	call HalveBC
+	call HalveBC
 	jr .recoil_floor
 
 .OneThirdRecoil
@@ -6084,14 +6154,6 @@ BattleCommand_rechargenextturn:
 	ld a, BATTLE_VARS_SUBSTATUS3
 	call GetBattleVarAddr
 	set SUBSTATUS_RECHARGE, [hl]
-	ret
-
-EndRechargeOpp:
-	push hl
-	ld a, BATTLE_VARS_SUBSTATUS3_OPP
-	call GetBattleVarAddr
-	res SUBSTATUS_RECHARGE, [hl]
-	pop hl
 	ret
 
 BattleCommand_resetstats:
@@ -6483,6 +6545,9 @@ BattleCommand_doubleminimizedamage:
 	ret
 
 CheckHiddenOpponent:
+; No Guard bypasses this.
+	call NoGuardCheck
+	ret z
 	ld a, BATTLE_VARS_SUBSTATUS3_OPP
 	call GetBattleVar
 	and 1 << SUBSTATUS_FLYING | 1 << SUBSTATUS_UNDERGROUND
@@ -6544,9 +6609,13 @@ GetUserItemAfterUnnerve::
 NoItem:
 	db NO_ITEM
 
+GetCurItemHeldEffect:
+	ld a, [wCurItem]
+	jr _GetItemHeldEffect
 GetItemHeldEffect:
 ; Return the effect of item b in b and the param in c.
 	ld a, b
+_GetItemHeldEffect:
 	and a
 	ret z
 

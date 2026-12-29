@@ -200,7 +200,7 @@ AI_TryItem:
 
 .used_item
 
-	ld hl, wEnemySubStatus4
+	ld hl, wEnemySubStatus2
 	res SUBSTATUS_RAGE, [hl]
 
 	xor a
@@ -524,12 +524,12 @@ EnemyUsedPotion:
 
 EnemyUsedSuperPotion:
 	ld a, SUPER_POTION
-	ld b, 50
+	ld b, 60
 	jr EnemyPotionContinue
 
 EnemyUsedHyperPotion:
 	ld a, HYPER_POTION
-	ld b, 200
+	ld b, 120
 
 EnemyPotionContinue:
 	ld [wCurEnemyItem], a

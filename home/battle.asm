@@ -357,6 +357,8 @@ BattleJumptable::
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
+	pop bc
+	push bc
 	call _hl_
 	or 1
 .end
@@ -697,8 +699,13 @@ CheckMoveSpeed::
 	ldh a, [hBattleTurn]
 	ld e, a
 	ld d, 0
+
+	; CompareMovePriority will leave the turn on the enemy.
+	; Change to the player if faster, or check Speed if equal.
 	push de
-	call SetFastestTurn
+	farcall CompareMovePriority
+	call c, SetPlayerTurn
+	call z, SetFastestTurn
 	pop de
 	call .do_it
 	call SwitchTurn
@@ -707,13 +714,19 @@ CheckMoveSpeed::
 	ldh [hBattleTurn], a
 	ld a, d ; +1/+2: player, -1/-2: enemy, 0: both/neither
 	and a
-	jr z, CheckSpeed
+	jmp z, CheckSpeed
 	dec a
 	ret z
 	dec a
 	ret
 
 .do_it
+	; Don't check Quick Claw/etc if user isn't using a move.
+	ld a, BATTLE_VARS_MOVE
+	call GetBattleVar
+	and a ; cp NO_MOVE
+	ret z
+
 	; Increases d if player is given priority, decreases if enemy is given it.
 	; d can be +2 or -2 if one is holding Quick Claw and the other Lagging Tail.
 	push de
@@ -737,7 +750,7 @@ CheckMoveSpeed::
 	jr nc, .quick_draw_done
 
 	farcall BeginAndShowUserAbility
-	ld hl, BattleText_UserItemLetItMoveFirst
+	ld hl, BattleText_UserItemLetItMoveFaster
 	call StdBattleTextbox
 	farcall EndAbility
 	jr .go_first
@@ -775,7 +788,7 @@ CheckMoveSpeed::
 	farcall ItemRecoveryAnim
 	farcall GetUserItemAfterUnnerve
 	call GetCurItemName
-	ld hl, BattleText_UserItemLetItMoveFirst
+	ld hl, BattleText_UserItemLetItMoveFaster
 	call StdBattleTextbox
 .go_first
 	ldh a, [hBattleTurn]

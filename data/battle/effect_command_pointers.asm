@@ -140,6 +140,7 @@ BattleCommandPointers:
 	command trick
 	command toxic
 	command gyroball
+	command solarbeam
 	command checkpowder
 	command lowkick
 	command brickbreak

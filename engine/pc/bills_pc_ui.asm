@@ -2768,7 +2768,7 @@ RemoveStorageBoxMon_MaybeRespawn:
 	assert HIGH(SUICUNE) == 0
 	ld a, [wTempMonForm]
 	and EXTSPECIES_MASK
-	jr z, .done
+	jr nz, .done
 	ld a, [wTempMonSpecies]
 	cp RAIKOU
 	jr nz, .not_raikou

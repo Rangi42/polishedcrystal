@@ -127,7 +127,7 @@ GetModifiedCaptureRate:
 CheckCriticalCapture:
 ; Returns c on critical capture
 	xor a
-	ld hl, hMultiplier
+	ld hl, hMultiplicand
 	ld [hli], a
 	ld [hli], a
 	ld a, [wFinalCatchRate]
@@ -294,12 +294,16 @@ HeavyBallMultiplier:
 	db HIGH($ffff),    40
 
 LureBallMultiplier:
-; multiply catch rate by 5 if this is a fishing rod battle
+; multiply catch rate by 5 if this is a fishing rod battle (4 in Faithful)
 	ld a, [wBattleType]
 	cp BATTLETYPE_FISH
 	ret nz
 
+if DEF(FAITHFUL)
+	ln a, 4, 1 ; x4
+else
 	ln a, 5, 1 ; x5
+endc
 	jmp MultiplyAndDivide
 
 MoonBallMultiplier:
@@ -363,7 +367,6 @@ LoveBallMultiplier:
 	add hl, bc
 	ld c, a
 	ld a, [hl]
-	and EXTSPECIES_MASK
 	ld b, a
 
 	ld a, MON_SPECIES
@@ -374,8 +377,8 @@ LoveBallMultiplier:
 	add hl, bc
 	pop bc
 	ret nz
+	xor [hl]
 	and EXTSPECIES_MASK
-	cp [hl]
 	ret nz
 
 	farcall CheckOppositeGender
@@ -403,23 +406,25 @@ FastBallMultiplier:
 	jmp MultiplyAndDivide
 
 LevelBallMultiplier:
-; multiply catch rate by 8 if player mon level / 4 > enemy mon level
-; multiply catch rate by 4 if player mon level / 2 > enemy mon level
+; multiply catch rate by 8 if player mon level / 4 >= enemy mon level
+; multiply catch rate by 4 if player mon level / 2 >= enemy mon level
 ; multiply catch rate by 2 if player mon level > enemy mon level
 	ld a, [wBattleMonLevel]
 	ld c, a
 	ld a, [wEnemyMonLevel]
 	call DoLevelBallMultiplier
+
+	; This ensures that x4 and x8 cases allow >= instead of just >.
+	inc c
 	call DoLevelBallMultiplier
+	ret c ; in case foe was level 64+
 DoLevelBallMultiplier:
 	cp c
-	ret nc ; if player is lower level, we're done here
-
 	push af
 	ln a, 2, 1 ; x2
-	call MultiplyAndDivide
+	call c, MultiplyAndDivide
 	pop af
-	srl c
+	add a
 	ret
 
 RepeatBallMultiplier:
@@ -439,6 +444,8 @@ RepeatBallMultiplier:
 TimerBallMultiplier:
 ; multiply catch rate by 1 + (turns passed * 3) / 10, capped at 4
 	ld a, [wTotalBattleTurns]
+	cp 11
+	jr nc, .cap
 	dec a
 	ld b, a
 	add a
@@ -446,6 +453,7 @@ TimerBallMultiplier:
 	add 10
 	cp 40
 	jr c, .nocap
+.cap
 	ld a, 40
 .nocap
 	ldh [hMultiplier], a
@@ -514,9 +522,9 @@ DuskBallMultiplier:
 	jr z, .dusk
 
 	ld a, [wTimeOfDay]
-	cp 1 << EVE
+	cp EVE
 	jr z, .dusk
-	cp 1 << NITE
+	cp NITE
 	ret nz
 
 .dusk

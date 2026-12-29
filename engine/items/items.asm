@@ -368,13 +368,6 @@ CheckItemParam:
 	ld [wItemAttributeParamBuffer], a
 	ret
 
-CheckItemHeldEffect:
-; Return the pocket for wCurItem in wItemAttributeParamBuffer.
-	ld a, ITEMATTR_EFFECT
-	call GetItemAttr
-	ld [wItemAttributeParamBuffer], a
-	ret
-
 GetItemAttr:
 ; Get attribute a of wCurItem.
 

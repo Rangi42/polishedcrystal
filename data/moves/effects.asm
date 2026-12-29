@@ -1195,7 +1195,6 @@ Roar:
 	usedmovetext
 	doturn
 	hastarget
-	checkhit
 	checkpriority
 	bounceback
 	roar
@@ -2011,6 +2010,7 @@ SolarBeam:
 	checkpriority
 	critical
 	damagestats
+	solarbeam
 	damagecalc
 	stab
 	damagevariation

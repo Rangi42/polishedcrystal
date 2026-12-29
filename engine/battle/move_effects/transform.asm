@@ -182,6 +182,56 @@ BattleCommand_transform:
 	dec a
 	ld [hl], a
 	cp IMPOSTER
-	ret z ; avoid infinite loop
+	jr z, .update_choice_lock ; avoid infinite loop
+	farcall RunEntryAbilitiesInner
 
-	farjp RunEntryAbilitiesInner
+.update_choice_lock
+	; If we Transformed using a move, update Choice locks if applicable.
+	; Is this Imposter?
+	ld a, [wInAbility]
+	and a
+	ret nz
+
+	; Are we choice-locked in the first place?
+	ldh a, [hBattleTurn]
+	and a
+	ld hl, wBattleMonMoves
+	ld de, wPlayerEncoreCount
+	jr z, .got_moves_and_encore
+	ld hl, wEnemyMonMoves
+	ld de, wEnemyEncoreCount
+.got_moves_and_encore
+	ld a, [de]
+	and a
+	ret z
+
+	; We might actually want to kill an existing Choice lock instead, if we
+	; used Transform while having Gorilla Tactics.
+	call GetTrueUserIgnorableAbility
+	cp GORILLA_TACTICS
+	jr z, .lock_ok
+	push hl
+	call GetUserItemAfterUnnerve
+	pop hl
+	ld a, b
+	cp HELD_CHOICE
+	; fallthrough
+.lock_ok
+	; Check if the mon we transformed into has Transform if Choice-locked.
+	ld a, TRANSFORM
+	call z, UserKnowsMove
+	jr z, .knows_move
+
+	; User isn't choice-locked anymore, or doesn't know Transform.
+	xor a
+	ld [de], a
+	ret
+
+.knows_move
+	ld a, [de]
+	and $f
+	inc c
+	swap c
+	or c
+	ld [de], a
+	ret

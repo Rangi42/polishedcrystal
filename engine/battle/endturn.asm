@@ -482,6 +482,8 @@ HandleLeftovers:
 	jr z, .leftovers
 
 	; damage instead
+	call PreventEndturnDamage
+	ret z
 	call GetEighthMaxHP
 	farcall SubtractHPFromUser
 	ld hl, BattleText_UserHurtByItem
@@ -597,7 +599,7 @@ DoPoisonBurnDamage:
 	call PreventEndturnDamage
 	pop de
 	pop hl
-	ret z
+	jr z, IncrementToxic
 
 	call DoPoisonBurnDamageAnim
 	ld a, BATTLE_VARS_STATUS
@@ -676,9 +678,6 @@ HandleWrap:
 	call SwitchTurn
 
 .do_it
-	call PreventEndturnDamage
-	ret z
-
 	ld hl, wPlayerWrapCount
 	ld de, wPlayerTrappingMove
 	ldh a, [hBattleTurn]
@@ -705,6 +704,12 @@ HandleWrap:
 	jr z, .print_text
 
 .still_wrapped
+	push hl
+	call PreventEndturnDamage
+	pop hl
+	pop de
+	ret z
+	push de
 	push hl
 	ld a, BATTLE_VARS_SUBSTATUS3
 	call GetBattleVar
@@ -765,11 +770,26 @@ HandleEncore:
 	push bc
 	push hl
 	call .do_encore
+
+	; If the user isn't (also) Choice-locked, let Encore ticking remove the
+	; move ID completely if it ticks down to zero.
+	call GetTrueUserIgnorableAbility
+	cp GORILLA_TACTICS
+	jr z, .lock_in
+	farcall GetUserItemAfterUnnerve
+	ld a, b
+	cp HELD_CHOICE
+.lock_in
 	pop hl
 	pop bc
+	ret nz
+
+	; Is Encore still ongoing?
 	ld a, [hl]
 	and a
-	ret nz ; encore not yet finished
+	ret nz
+
+	; Recover the move ID for Choice-locking purposes.
 	ld a, b
 	and $f0
 	ld [hl], a
@@ -1050,8 +1070,8 @@ HandleStatusOrbs:
 .do_status
 	pop bc
 	ret nz
-	; fallthrough
-	farjp StatusTarget
+	ld c, 1
+	farjp _StatusTarget
 
 HandleRoost:
 	call SetFastestTurn

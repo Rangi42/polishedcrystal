@@ -1,5 +1,9 @@
 _CheckContactMove::
-; Check if user's move made contact. Returns nc if it is
+; Check if user's move made contact. Returns nc if it is.
+	; If we hit a substitute, we didn't make contact.
+	farcall CheckSubHit
+	ccf
+	ret nz
 	farcall GetUserItemAfterUnnerve
 	ld a, b
 	cp HELD_PROTECTIVE_PADS

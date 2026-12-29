@@ -150,6 +150,7 @@ DEF NUM_KEY_ITEM_EFFECTS EQU const_value
 	const HELD_EV_SPE_UP
 	const HELD_EV_SAT_UP
 	const HELD_EV_SDF_UP
+DEF NUM_HELD_EV EQU NUM_STATS + 1 ; Macho Brace and all Power items
 
 	const HELD_CHOICE
 

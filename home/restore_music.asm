@@ -52,7 +52,7 @@ RestoreMusic::
 	ld a, [hl]
 	and a
 	jr nz, .copy
-	ld a, $1
+	ld a, BANK("WRAM 1")
 	ldh [rWBK], a
 	call PlayMapMusic
 	jr .done

@@ -518,40 +518,6 @@ ScreenCleanerAbility:
 	ld hl, BattleText_LightScreenFell
 	jmp StdBattleTextbox
 
-RunEnemySynchronizeAbility:
-	call SwitchTurn
-	call GetTrueUserIgnorableAbility
-	cp SYNCHRONIZE
-	call z, SynchronizeAbility
-	jmp SwitchTurn
-
-SynchronizeAbility:
-	ld a, BATTLE_VARS_STATUS
-	call GetBattleVar
-	and 1 << PAR | 1 << BRN | 1 << PSN
-	ret z ; not statused or frozen/asleep (which doesn't proc Synchronize)
-	call BeginAndShowUserAbility
-	farcall ResetMiss
-	ld a, BATTLE_VARS_STATUS
-	call GetBattleVar
-	cp 1 << PAR
-	jr z, .is_par
-	cp 1 << BRN
-	jr z, .is_brn
-	cp 1 << PSN
-	jr z, .is_psn
-	farcall BattleCommand_toxic
-	jmp EndAbility
-.is_psn
-	farcall BattleCommand_poison
-	jmp EndAbility
-.is_par
-	farcall BattleCommand_paralyze
-	jmp EndAbility
-.is_brn
-	farcall BattleCommand_burn
-	jmp EndAbility
-
 ResolveOpponentBerserk_CheckMultihit:
 ; Does nothing if we're currently in an ongoing multihit move.
 	; Regular multihit
@@ -607,8 +573,11 @@ TargetFaintAbilities:
 	dbw -1, -1
 
 InnardsOutAbility:
-	call GetFutureSightUser
+	farcall GetFutureSightUser
 	ret nz
+	call GetOpponentIgnorableAbility
+	cp MAGIC_GUARD
+	ret z
 	call BeginAndShowUserAbility
 	call SwitchTurn
 	ld a, [wDamageTaken]
@@ -623,10 +592,13 @@ InnardsOutAbility:
 	jmp SwitchTurn
 
 AftermathAbility:
-	; Damp protects against this
+	; Damp or Magic Guard protects against this
 	call GetOpponentIgnorableAbility
 	cp DAMP
 	ret z
+	cp MAGIC_GUARD
+	ret z
+
 	; Only contact moves proc Aftermath
 	call CheckOpponentContactMove
 	ret c
@@ -835,16 +807,41 @@ EffectSporeAbility:
 	ld [hl], 1
 	ret
 
+RunEnemySynchronizeAbility:
+	call SwitchTurn
+	call GetTrueUserIgnorableAbility
+	cp SYNCHRONIZE
+	call z, SynchronizeAbility
+	jmp SwitchTurn
+
+SynchronizeAbility:
+	ld a, BATTLE_VARS_STATUS
+	call GetBattleVar
+	ld hl, CanParalyzeTarget
+	cp 1 << PAR
+	jr z, .afflict
+	ld hl, CanBurnTarget
+	cp 1 << BRN
+	jr z, .afflict
+	ld hl, CanPoisonTarget
+	cp 1 << PSN
+	jr z, .afflict
+	cp 1 << PSN | 1 << TOX
+	ret nz
+.afflict
+	ld c, a
+	ld b, 1
+	jr AlwaysAfflictStatusAbility
+
 FlameBodyAbility:
 	ld hl, CanBurnTarget
 	ld c, 1 << BRN
 	jr AfflictStatusAbility
 PoisonTouchAbility:
-	; Poison Touch is the same as an opposing Poison Point, and since
-	; abilities always run from the ability user's POV...
-	; Doesn't apply when opponent has a Substitute up...
-	farcall CheckSubHit
-	ret nz
+	; Poison Touch is similar to opposing Poison Point, but with some added
+	; protections reminescent of attacks like Sludge Bomb.
+	ld b, 0
+	jr DoPoisonAbility
 PoisonPointAbility:
 	ld b, 1
 	; fallthrough
@@ -859,6 +856,13 @@ StaticAbility:
 AfflictStatusAbility:
 	ld b, 1
 _AfflictStatusAbility:
+	; Only works 30% of the time.
+	ld a, 10
+	call BattleRandomRange
+	cp 3
+	ret nc
+	; fallthrough
+AlwaysAfflictStatusAbility:
 	; Shield Dust+Covert Cloak will protect against attacker's status ability.
 	inc b
 	dec b
@@ -877,12 +881,6 @@ _AfflictStatusAbility:
 	ret z
 
 .enemy_ability
-	; Only works 30% of the time.
-	ld a, 10
-	call BattleRandomRange
-	cp 3
-	ret nc
-
 	push hl
 	push bc
 	ld a, BANK(CanPoisonTarget)
@@ -1897,9 +1895,10 @@ RecklessAbility:
 	ret z
 	ld a, BATTLE_VARS_MOVE_EFFECT
 	call GetBattleVar
-	cp EFFECT_RECOIL_HIT
-	jr z, .ok
 	cp EFFECT_JUMP_KICK
+	jr z, .ok
+	ld b, recoil_command
+	farcall HasBattleCommand
 	ret nz
 .ok
 	ln a, 6, 5 ; x1.2
