@@ -3629,6 +3629,9 @@ ReconsumeHPHealingItem:
 	jr nz, .continue
 	ld b, HELD_BERRY
 .continue
+	; This is needed because _HeldHPHealingItem checks item ID for restoring
+	; 1/4 or 1/3 HP. Maybe we should instead use sentinels in HP amounts?
+	ld hl, wCurItem
 	call _HeldHPHealingItem
 	ret nz
 ReconsumeBattleItem:
