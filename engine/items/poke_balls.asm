@@ -127,7 +127,7 @@ GetModifiedCaptureRate:
 CheckCriticalCapture:
 ; Returns c on critical capture
 	xor a
-	ld hl, hMultiplier
+	ld hl, hMultiplicand
 	ld [hli], a
 	ld [hli], a
 	ld a, [wFinalCatchRate]
