@@ -704,9 +704,12 @@ HandleWrap:
 	jr z, .print_text
 
 .still_wrapped
+	push hl
 	call PreventEndturnDamage
+	pop hl
+	pop de
 	ret z
-
+	push de
 	push hl
 	ld a, BATTLE_VARS_SUBSTATUS3
 	call GetBattleVar
