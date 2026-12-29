@@ -3404,7 +3404,7 @@ SpikesDamage_GotAbility:
 	call CheckIfUserIsPoisonType
 	pop hl
 	pop bc
-	ret z
+	ret nz
 	ld a, ~HAZARDS_TOXIC_SPIKES
 	and [hl]
 	ld [hl], a
