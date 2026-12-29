@@ -5195,6 +5195,12 @@ SapHealth:
 
 .damage
 	pop hl
+
+	; Magic Guard prevents this damage.
+	call GetTrueUserIgnorableAbility
+	cp MAGIC_GUARD
+	ret z
+
 	farcall BeginAndShowOpponentAbility
 	farcall SubtractHPFromUser_OverrideFaintOrder
 	ld hl, SuckedUpOozeText
