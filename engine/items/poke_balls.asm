@@ -417,6 +417,7 @@ LevelBallMultiplier:
 	; This ensures that x4 and x8 cases allow >= instead of just >.
 	inc c
 	call DoLevelBallMultiplier
+	ret c ; in case foe was level 64+
 DoLevelBallMultiplier:
 	cp c
 	push af
