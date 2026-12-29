@@ -1193,6 +1193,15 @@ BattleConsumePP:
 	; Choice locking applies after PP decrement.
 	call SetChoiceLock
 
+	; Restore PP if we reached zero.
+	push hl
+	push de
+	push bc
+	farcall TryPPRestore
+	pop bc
+	pop de
+	pop hl
+
 	ld a, BATTLE_VARS_SUBSTATUS2
 	call GetBattleVar
 	bit SUBSTATUS_TRANSFORMED, a

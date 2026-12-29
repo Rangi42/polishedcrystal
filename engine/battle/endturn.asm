@@ -914,10 +914,10 @@ HandleTrickRoom:
 
 HandleLeppaBerry:
 	call SetFastestTurn
-	call .do_it
+	call TryPPRestore
 	call SwitchTurn
-
-.do_it
+	; fallthrough
+TryPPRestore:
 	call HasUserFainted
 	ret z
 	farcall GetUserItemAfterUnnerve
