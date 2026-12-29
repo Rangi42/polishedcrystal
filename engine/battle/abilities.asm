@@ -518,40 +518,6 @@ ScreenCleanerAbility:
 	ld hl, BattleText_LightScreenFell
 	jmp StdBattleTextbox
 
-RunEnemySynchronizeAbility:
-	call SwitchTurn
-	call GetTrueUserIgnorableAbility
-	cp SYNCHRONIZE
-	call z, SynchronizeAbility
-	jmp SwitchTurn
-
-SynchronizeAbility:
-	ld a, BATTLE_VARS_STATUS
-	call GetBattleVar
-	and 1 << PAR | 1 << BRN | 1 << PSN
-	ret z ; not statused or frozen/asleep (which doesn't proc Synchronize)
-	call BeginAndShowUserAbility
-	farcall ResetMiss
-	ld a, BATTLE_VARS_STATUS
-	call GetBattleVar
-	cp 1 << PAR
-	jr z, .is_par
-	cp 1 << BRN
-	jr z, .is_brn
-	cp 1 << PSN
-	jr z, .is_psn
-	farcall BattleCommand_toxic
-	jmp EndAbility
-.is_psn
-	farcall BattleCommand_poison
-	jmp EndAbility
-.is_par
-	farcall BattleCommand_paralyze
-	jmp EndAbility
-.is_brn
-	farcall BattleCommand_burn
-	jmp EndAbility
-
 ResolveOpponentBerserk_CheckMultihit:
 ; Does nothing if we're currently in an ongoing multihit move.
 	; Regular multihit
@@ -835,16 +801,38 @@ EffectSporeAbility:
 	ld [hl], 1
 	ret
 
+RunEnemySynchronizeAbility:
+	call SwitchTurn
+	call GetTrueUserIgnorableAbility
+	cp SYNCHRONIZE
+	call z, SynchronizeAbility
+	jmp SwitchTurn
+
+SynchronizeAbility:
+	ld a, BATTLE_VARS_STATUS
+	call GetBattleVar
+	cp 1 << PAR
+	jr z, DoParalyzeAbility
+	cp 1 << BRN
+	jr z, DoBurnAbility
+	cp 1 << PSN
+	jr z, DoPoisonAbility
+	cp 1 << PSN | 1 << TOX
+	ret nz
+	ld hl, CanPoisonTarget
+	ld c, a
+	jr AfflictStatusAbility
+
 FlameBodyAbility:
+DoBurnAbility:
 	ld hl, CanBurnTarget
 	ld c, 1 << BRN
 	jr AfflictStatusAbility
 PoisonTouchAbility:
-	; Poison Touch is the same as an opposing Poison Point, and since
-	; abilities always run from the ability user's POV...
-	; Doesn't apply when opponent has a Substitute up...
-	farcall CheckSubHit
-	ret nz
+	; Poison Touch is similar to opposing Poison Point, but with some added
+	; protections reminescent of attacks like Sludge Bomb.
+	ld b, 0
+	jr DoPoisonAbility
 PoisonPointAbility:
 	ld b, 1
 	; fallthrough
@@ -853,6 +841,7 @@ DoPoisonAbility:
 	ld c, 1 << PSN
 	jr _AfflictStatusAbility
 StaticAbility:
+DoParalyzeAbility:
 	ld hl, CanParalyzeTarget
 	ld c, 1 << PAR
 	; fallthrough
