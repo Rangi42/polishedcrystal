@@ -142,6 +142,7 @@ _AIChooseMove:
 	; Aggressive overrides type matchups
 	ld hl, wAIFlags
 	lb bc, CHECK_FLAG, AI_AGGRESSIVE_F
+	ld d, 0
 	farcall SmallFlagAction
 	jr z, .not_aggressive
 	lb bc, RESET_FLAG, AI_TYPES_F
@@ -165,6 +166,7 @@ endc
 	jr z, .DecrementScores
 
 	push bc
+	ld d, 0
 	farcall SmallFlagAction
 	ld d, c
 	pop bc
