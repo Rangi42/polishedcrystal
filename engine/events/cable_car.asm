@@ -217,8 +217,7 @@ def MAP_SIZE_IN_TILES equ SCREEN_HEIGHT * TILEMAP_WIDTH / TILE_SIZE
 	xor a
 	ldh [rVBK], a
 
-; Most of the engine assumes that bank 1 is loaded.
-	ld a, 1
+	ld a, BANK("WRAM 1")
 	ldh [rWBK], a
 
 ; Init the cutscene's variables.

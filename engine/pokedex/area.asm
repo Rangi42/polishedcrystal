@@ -22,7 +22,7 @@ endc
 Pokedex_Area:
 	ldh a, [rWBK]
 	push af
-	ld a, $1
+	ld a, BANK("WRAM 1")
 	ldh [rWBK], a
 	; default to current region and time of day
 	call RegionCheck

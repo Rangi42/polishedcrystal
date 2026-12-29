@@ -88,7 +88,7 @@ LoadMonAnimation:
 GetFrontpicDims:
 	ldh a, [rWBK]
 	push af
-	ld a, $1
+	ld a, BANK("WRAM 1")
 	ldh [rWBK], a
 
 	; This is no longer needed for the pic size, but do it just
