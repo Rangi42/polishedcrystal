@@ -412,6 +412,13 @@ GetSpeed::
 	; Double speed, but only for Ditto
 	farcall UserValidBattleItem
 	jr nz, .done
+
+	; Does not work when Transformed at all.
+	ld a, BATTLE_VARS_SUBSTATUS2
+	call GetBattleVar
+	bit SUBSTATUS_TRANSFORMED, a
+	jr nz, .done
+
 	ln a, 2, 1 ; x2
 .apply_item_mod
 	call MultiplyAndDivide
