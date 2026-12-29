@@ -294,12 +294,16 @@ HeavyBallMultiplier:
 	db HIGH($ffff),    40
 
 LureBallMultiplier:
-; multiply catch rate by 5 if this is a fishing rod battle
+; multiply catch rate by 5 if this is a fishing rod battle (4 in Faithful)
 	ld a, [wBattleType]
 	cp BATTLETYPE_FISH
 	ret nz
 
+if DEF(FAITHFUL)
+	ln a, 4, 1 ; x4
+else
 	ln a, 5, 1 ; x5
+endc
 	jmp MultiplyAndDivide
 
 MoonBallMultiplier:
