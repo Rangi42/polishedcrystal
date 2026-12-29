@@ -3391,11 +3391,13 @@ SpikesDamage_GotAbility:
 	jr z, .RemoveToxicSpikesIfPoisonType
 
 	push hl
+	push bc
 	call .Spikes
+	pop bc
 	pop hl
 	call .ToxicSpikes
 .end_hazards
-	jmp HandleEntryItems
+	jr HandleEntryItems
 
 .RemoveToxicSpikesIfPoisonType:
 	push bc
@@ -3439,50 +3441,23 @@ SpikesDamage_GotAbility:
 	and HAZARDS_TOXIC_SPIKES
 	ret z
 
-	push bc
 	push hl
 	call SwitchTurn
-	ld b, c
+	ld b, 1
 	farcall CanPoisonTarget
-	push af
-	call SwitchTurn
-	pop af
 	pop hl
-	pop bc
-	ret nz
+	jr z, .switchturn
 
 	ld a, [hl]
 	and HAZARDS_TOXIC_SPIKES
 	cp (HAZARDS_TOXIC_SPIKES / 3) * 2
-	ld a, 1 << PSN
-	ld hl, WasPoisonedText
+	ld b, 1 << PSN
 	jr nz, .no_toxic
-	or 1 << TOX
-	ld hl, BadlyPoisonedText
+	ld b, 1 << TOX | 1 << PSN
 .no_toxic
-	push bc
-	push hl
-	push af
-	ld a, BATTLE_VARS_STATUS
-	call GetBattleVarAddr
-	pop af
-	ld [hl], a
-	ld de, ANIM_PSN
-	call PlayBattleAnimDE
-	call RefreshBattleHuds
-	pop hl
-
-	call SwitchTurn
-	call StdBattleTextbox
-	pop bc
-	ld a, c
-	and a
-	jr z, .no_synchronize
-	farcall PostStatusWithSynchronize
-	jr .poststatus_done
-.no_synchronize
-	farcall PostStatus
-.poststatus_done
+	ld c, 1
+	farcall _StatusTarget
+.switchturn
 	jmp SwitchTurn
 
 HandleEntryItems:
