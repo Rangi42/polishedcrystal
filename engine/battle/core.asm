@@ -1825,6 +1825,10 @@ _SubtractHPFromEnemy:
 CheckEnigmaBerry:
 ; Check if user's Enigma Berry applies. Needs a separate handler from other
 ; berries due to Berserk quirks (Enigma > Berserk > other healing berries).
+	; Don't heal if we fainted...
+	call HasUserFainted
+	ret z
+
 	; Were we hit with a super-effective attack?
 	ld a, [wTypeModifier]
 	cp EFFECTIVE + 1
