@@ -8,6 +8,7 @@ MoveEffectsPointers:
 	dw MultiHit
 	dw MultiHit
 	dw RecoilHit
+	dw RecoilHit
 	dw FlinchHit
 	dw PoisonHit
 	dw BurnHit

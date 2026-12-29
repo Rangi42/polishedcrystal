@@ -5985,10 +5985,11 @@ BattleCommand_recoil:
 	cp MAGIC_GUARD
 	ret z
 
-	ld a, b
-	cp DOUBLE_EDGE
+	ld a, BATTLE_VARS_MOVE_EFFECT
+	call GetBattleVar
+	cp EFFECT_THIRD_RECOIL
 	jr z, .OneThirdRecoil
-	cp FLARE_BLITZ
+	cp EFFECT_FLARE_BLITZ
 	jr z, .OneThirdRecoil
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVar
