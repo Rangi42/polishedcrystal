@@ -357,6 +357,8 @@ BattleJumptable::
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
+	pop bc
+	push bc
 	call _hl_
 	or 1
 .end
