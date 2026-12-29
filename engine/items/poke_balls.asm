@@ -402,23 +402,24 @@ FastBallMultiplier:
 	jmp MultiplyAndDivide
 
 LevelBallMultiplier:
-; multiply catch rate by 8 if player mon level / 4 > enemy mon level
-; multiply catch rate by 4 if player mon level / 2 > enemy mon level
+; multiply catch rate by 8 if player mon level / 4 >= enemy mon level
+; multiply catch rate by 4 if player mon level / 2 >= enemy mon level
 ; multiply catch rate by 2 if player mon level > enemy mon level
 	ld a, [wBattleMonLevel]
 	ld c, a
 	ld a, [wEnemyMonLevel]
 	call DoLevelBallMultiplier
+
+	; This ensures that x4 and x8 cases allow >= instead of just >.
+	inc c
 	call DoLevelBallMultiplier
 DoLevelBallMultiplier:
 	cp c
-	ret nc ; if player is lower level, we're done here
-
 	push af
 	ln a, 2, 1 ; x2
-	call MultiplyAndDivide
+	call c, MultiplyAndDivide
 	pop af
-	srl c
+	add a
 	ret
 
 RepeatBallMultiplier:
