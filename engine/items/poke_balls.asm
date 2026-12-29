@@ -363,7 +363,6 @@ LoveBallMultiplier:
 	add hl, bc
 	ld c, a
 	ld a, [hl]
-	and EXTSPECIES_MASK
 	ld b, a
 
 	ld a, MON_SPECIES
@@ -374,8 +373,8 @@ LoveBallMultiplier:
 	add hl, bc
 	pop bc
 	ret nz
+	xor [hl]
 	and EXTSPECIES_MASK
-	cp [hl]
 	ret nz
 
 	farcall CheckOppositeGender
