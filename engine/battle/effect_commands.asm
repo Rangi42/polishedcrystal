@@ -2955,7 +2955,7 @@ BattleCommand_criticaltext:
 
 ; If there is no message to be printed, wait 20 frames.
 	call CheckCrit
-	jr z, .wait
+	jmp z, .wait
 
 	; At level 3 affection, critical hit chance is doubled.
 	; Thus, if this applies, show the relevant msg 50% of the
@@ -2975,28 +2975,65 @@ BattleCommand_criticaltext:
 	call StdBattleTextbox
 
 .crit_text_done
-	; Add 1 to the critical hit count if it's the player's turn
+	; Add 1 to the critical hit count if it's the player's turn.
+	; For now, this is only used to track evolution.
+	; Are we in a link battle?
 	ld a, [wLinkMode]
 	and a
 	jr nz, .cont
+
+	; Are we inside the Battle Tower?
 	ld a, [wInBattleTowerBattle]
 	and a
 	jr nz, .cont
+
+	; Is the player even the attacker?
 	ldh a, [hBattleTurn]
 	and a
 	jr nz, .cont
+
+	; Increment the counter.
 	ld hl, wCriticalCount
-	ld a, [wCurBattleMon]
+	call GetFutureSightUser
 	ld c, a
 	ld b, 0
 	add hl, bc
 	inc [hl]
-	ld a, [hl]
-	cp 3
-	jr c, .cont
+	jr nz, .no_overflow
+	dec [hl]
+
+.no_overflow
+	; Check if we can evolve this way.
+	ld b, [hl]
+
+	push bc
+	ld a, MON_SPECIES
+	call TrueUserPartyAttr
+	ld c, a
+	ld a, MON_FORM
+	call TrueUserPartyAttr
+	ld b, a
+	farcall GetEvolution
+.loop
+	pop bc
+	jr z, .cont
+	cp EVOLVE_CRIT
+	jr nz, .next
+
+	; Check if we hit the proper crit amount.
+	ld a, b
+	cp e
+	jr nc, .found_crit_evo
+
+.next
+	push bc
+	farcall GetNextEvolution
+	jr .loop
+
+.found_crit_evo
 	ld b, SET_FLAG
 	ld hl, wEvolvableFlags
-	farcall SmallFlagAction ; c still contains wCurBatlteMon
+	farcall SmallFlagAction
 
 .cont
 	call ResetCrit

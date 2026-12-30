@@ -70,41 +70,96 @@ EvolveAfterBattle_ReturnToMap:
 	call nz, RestartMapMusic
 	ret
 
+GetEvolution:
+; Get evolution for the current species + form in bc.
+; Note that form is the one written in the evolution metadata, not the true
+; target form in case it's inherited from our current species+form.
+; Returns zero if there are no evolutions.
+; Otherwise, return target species+form in bc, and metadata in de.
+; The first evolution parameter is in e, the second (if applicable) in d.
+	call GetEvosAttacksPointer
+	; fallthrough
+GetNextEvolution:
+; see above for return data
+	ld a, [hli]
+	inc a
+	ret z
+	dec a
+
+	ld e, [hl]
+	inc hl
+	cp EVOLVE_PARTY
+	jr z, .extra_param
+	cp EVOLVE_STAT
+	jr z, .extra_param
+	cp EVOLVE_HOLDING
+	jr nz, .no_extra_param
+.extra_param
+	ld d, [hl]
+	inc hl
+.no_extra_param
+	ld c, [hl]
+	inc hl
+	ld b, [hl]
+	inc hl ; allows us to iterate evolutions by re-running GetNextEvolution
+	and a
+	ret
+
+CompareEvolutionTime:
+; Compares evolution param in a with current time of day.
+; Returns carry if if applies.
+	cp TR_MORNDAY
+	ret c ; a = TR_ANYTIME
+	ld a, [wTimeOfDay]
+	jr z, .daytime
+
+	; nighttime
+	cp NITE
+	ccf
+	ret
+
+.daytime
+	cp NITE
+	ret
+
 CheckHowToEvolve:
+	xor a
+	ld [wMonType], a
+	farcall CopyPkmnToTempMon
+
 	ld a, [wEvolutionOldSpecies]
 	ld c, a
 	ld a, [wEvolutionOldForm]
 	ld b, a
-	call GetEvosAttacksPointer
-
-	push hl
-	xor a
-	ld [wMonType], a
-	farcall CopyPkmnToTempMon
-	pop hl
+	call GetEvolution
 
 .loop
-	ld a, [hli]
-	inc a
-	ret z ; cannot evolve
-	dec a
+	; If GetEvolution/GetNextEvolution returns z, we're out of evolutions.
+	ret z
+	push hl
+	push de
+	push bc
 	ld b, a
 
+	; Trade evolution works even during link, for obvious reasons.
 	cp EVOLVE_TRADE
 	jr z, .trade
 
 	ld a, [wLinkMode]
 	and a
-	jmp nz, .dont_evolve_2
+	jmp nz, .next
 
 	ld a, b
 	cp EVOLVE_ITEM
 	jmp z, .item
 
+	call IsMonHoldingEverstone
+	jmp z, .next
+
 	ld a, [wForceEvolution]
 	assert EVOLVE_LEVEL == 1
 	cp EVOLVE_LEVEL + 1
-	jmp nc, .dont_evolve_2
+	jmp nc, .next
 
 	ld a, b
 	cp EVOLVE_CRIT
@@ -123,14 +178,12 @@ CheckHowToEvolve:
 	jr z, .happiness
 
 ; EVOLVE_STAT
-	ld a, [wTempMonLevel]
-	cp [hl]
-	jmp c, .dont_evolve_1
-
 	call IsMonHoldingEverstone
-	jmp z, .dont_evolve_1
+	jmp z, .next
 
-	push hl
+	ld a, [wTempMonLevel]
+	cp e
+	jmp c, .next
 
 	; If EVs affecting stats is disabled, compare based on IVs, not actual
 	; stats. This way, if the player also has IVs and Natures disabled
@@ -150,27 +203,13 @@ CheckHowToEvolve:
 	cp c ; set carry if atk > def
 	jr .stat_cmp_done
 
-.trade
-	call IsMonHoldingEverstone
-	jmp z, .dont_evolve_2
-
-	; Linking Cord isn't held, it's used like an evolution stone.
-	; It's stored in the "trade held item" data slot to avoid having two `evo_data` entries.
-	ld a, [hli]
-	ld b, a
-	cp LINKING_CORD
-	jmp nz, .check_held_item
-
-	ld a, [wForceEvolution]
-	cp EVOLVE_TRADE
-	jmp nz, .dont_evolve_3
-	jmp .proceed
-
 .evs_enabled
 	ld hl, wTempMonAttack
+	push de
 	ld de, wTempMonDefense
 	ld c, 2
 	call StringCmp ; set carry if atk > def
+	pop de
 
 .stat_cmp_done
 	ld a, ATK_EQ_DEF
@@ -180,22 +219,34 @@ CheckHowToEvolve:
 	sbc a
 	add ATK_LT_DEF
 .got_tyrogue_evo
-	pop hl
+	cp d
+	jmp nz, .next
+	jmp .proceed
 
-	inc hl
-	cp [hl]
-	jmp nz, .dont_evolve_2
+.trade
+	ld a, [wForceEvolution]
+	cp EVOLVE_TRADE
+	jr nz, .dont_check_everstone
 
-	inc hl
+	call IsMonHoldingEverstone
+	jmp z, .next
+
+.dont_check_everstone
+	; Linking Cord isn't held, it's used like an evolution stone.
+	; It's stored in the "trade held item" data slot to avoid having two `evo_data` entries.
+	ld a, e
+	cp LINKING_CORD
+	jmp nz, .check_held_item
+
+	ld a, [wForceEvolution]
+	cp EVOLVE_TRADE
+	jmp nz, .next
 	jmp .proceed
 
 .happiness
 	ld a, [wTempMonHappiness]
 	cp HAPPINESS_TO_EVOLVE
-	jmp c, .dont_evolve_2
-
-	call IsMonHoldingEverstone
-	jmp z, .dont_evolve_2
+	jmp c, .next
 
 	; Spiky-eared Pichu cannot evolve
 	ld a, [wTempMonSpecies]
@@ -205,98 +256,61 @@ CheckHowToEvolve:
 	assert !HIGH(PICHU)
 	and SPECIESFORM_MASK
 	cp PICHU_SPIKY_EARED_FORM
-	jmp z, .dont_evolve_2
+	jmp z, .next
 
 .not_spiky_eared_pichu
-	ld a, [hli]
-	cp TR_ANYTIME
-	jmp z, .proceed
-	cp TR_MORNDAY
-	jr z, .happiness_daylight
-
-.happiness_nighttime
-	ld a, [wTimeOfDay]
-	cp NITE
-	jmp c, .dont_evolve_3
-	jmp .proceed
-
-.happiness_daylight
-	ld a, [wTimeOfDay]
-	cp NITE
-	jmp nc, .dont_evolve_3
+	ld a, e
+	call CompareEvolutionTime
+	jmp c, .next
 	jmp .proceed
 
 .item
-	ld a, [hli]
-	ld b, a
 	ld a, [wCurItem]
-	cp b
-	jmp nz, .dont_evolve_3
+	cp e
+	jmp nz, .next
 
 	ld a, [wForceEvolution]
 	and a
-	jmp z, .dont_evolve_3
+	jmp z, .next
 	ld a, [wLinkMode]
 	and a
-	jmp nz, .dont_evolve_3
+	jmp nz, .next
 	jmp .proceed
 
 .party
-	ld a, [hli]
-	ld d, a ; species
-	ld a, [hli]
-	ld e, a ; ext species + form
-	push hl
 	ld hl, wPartyMon1Species
 	ld a, [wPartyCount]
 	ld b, a
 .party_loop
 	ld a, [hl]
-	cp d
-	jr nz, .party_next
-	push hl
-	push de
-	ld de, MON_FORM - MON_SPECIES
-	add hl, de
-	ld a, [hl]
-	pop de
-	pop hl
-	and SPECIESFORM_MASK
+	push bc
+	ld bc, MON_FORM - MON_SPECIES
+	add hl, bc
+	pop bc
 	cp e
-	jr z, .party_ok
+	jr nz, .party_next
+	ld a, [hl]
+	and SPECIESFORM_MASK
+	cp d
+	jr z, .proceed
 .party_next
-	push de
-	ld de, PARTYMON_STRUCT_LENGTH
-	add hl, de
-	pop de
+	push bc
+	ld bc, PARTYMON_STRUCT_LENGTH - MON_FORM
+	add hl, bc
+	pop bc
 	dec b
 	jr nz, .party_loop
-	pop hl
-	jmp .dont_evolve_3
-
-.party_ok
-	pop hl
-	jr .proceed
+	jr .next
 
 .holding
-	ld a, [hli]
-	ld b, a
-	ld a, [hli]
-	cp TR_ANYTIME
-	jr z, .check_held_item
-	cp TR_MORNDAY
-	ld a, [wTimeOfDay]
-	jr z, .holding_daylight
-	cp NITE
-	jmp c, .dont_evolve_3
-	jr .check_held_item
-.holding_daylight
-	cp NITE
-	jmp nc, .dont_evolve_3
+	ld a, d
+	call CompareEvolutionTime
+	jr nc, .next
+
 .check_held_item
 	ld a, [wTempMonItem]
-	cp b
-	jmp nz, .dont_evolve_3
+	cp e
+	jmp nz, .next
 	xor a
 	ld [wTempMonItem], a
 	jr .proceed
@@ -306,74 +320,61 @@ CheckHowToEvolve:
 	ld b, a
 	ld a, [wMapNumber]
 	ld c, a
-	push hl
 	call GetWorldMapLocation
-	pop hl
-	ld b, a
-	ld a, [hli]
-	cp b
-	jr nz, .dont_evolve_3
+	cp e
+	jr nz, .next
 	jr .proceed
 
 .move
-	ld a, [hli]
-	push hl
-	push bc
-	ld b, a
 	ld hl, wTempMonMoves
 rept NUM_MOVES - 1
 	ld a, [hli]
-	cp b
+	cp e
 	jr z, .move_proceed
 endr
 	ld a, [hl]
-	cp b
+	cp e
 .move_proceed
-	pop bc
-	pop hl
-	jr nz, .dont_evolve_3
+	jr nz, .next
 	jr .proceed
 
 .crit
-	inc hl
-	push hl
-	push bc
 	ld hl, wCriticalCount
 	ld a, [wCurPartyMon]
 	ld c, a
 	ld b, 0
 	add hl, bc
 	ld a, [hl]
-	cp 3
-	pop bc
-	pop hl
-	jr c, .dont_evolve_3
+	cp e
+	jr c, .next
 	jr .proceed
 
 .level
-	ld a, [hli]
-	ld b, a
 	ld a, [wTempMonLevel]
-	cp b
-	jr c, .dont_evolve_3
-	call IsMonHoldingEverstone
-	jr z, .dont_evolve_3
+	cp e
+	jr c, .next
 
 .proceed
+	pop bc
+	pop de
+	pop hl
+
 	ld a, [wTempMonLevel]
 	ld [wCurPartyLevel], a
 
-	ld a, [hli]
+	ld a, c
 	ld [wEvolutionNewSpecies], a
-	ld a, [hl]
-	ld c, a
+
+	; Check if we should inherit current form.
+	ld a, b
 	and FORM_MASK
+	jr nz, .got_target_form
 	ld a, [wTempMonForm]
-	jr z, .keep_old_form
-	and ~SPECIESFORM_MASK
-.keep_old_form
-	and ~EXTSPECIES_MASK
-	or c
+	and FORM_MASK
+	or b
+	ld b, a
+.got_target_form
+	ld a, b
 	ld [wEvolutionNewForm], a
 	ld a, [wCurPartyMon]
 	ld hl, wPartyMonNicknames
@@ -384,13 +385,11 @@ endr
 	and a
 	ret
 
-.dont_evolve_1
-	inc hl
-.dont_evolve_2
-	inc hl
-.dont_evolve_3
-	inc hl
-	inc hl
+.next
+	pop bc
+	pop de
+	pop hl
+	call GetNextEvolution
 	jmp .loop
 
 TryToEvolve:
@@ -462,6 +461,15 @@ TryToEvolve:
 	rst AddNTimes
 	ld e, l
 	ld d, h
+
+	; Don't increase HP if zero.
+	push hl
+	ld hl, wTempMonHP
+	ld a, [hli]
+	or [hl]
+	pop hl
+	jr z, .hp_increment_done
+
 	ld bc, MON_MAXHP
 	add hl, bc
 	ld a, [hli]
@@ -482,6 +490,7 @@ TryToEvolve:
 	adc b
 	ld [hl], a
 
+.hp_increment_done
 	ld hl, wTempMonSpecies
 	ld bc, PARTYMON_STRUCT_LENGTH
 	rst CopyBytes
@@ -542,14 +551,8 @@ CancelEvolution:
 	jmp ClearTileMap
 
 IsMonHoldingEverstone:
-	push hl
-	ld a, [wCurPartyMon]
-	ld hl, wPartyMon1Item
-	ld bc, PARTYMON_STRUCT_LENGTH
-	rst AddNTimes
-	ld a, [hl]
+	ld a, [wTempMonItem]
 	cp EVERSTONE
-	pop hl
 	ret
 
 Text_CongratulationsYourPokemon:

@@ -1808,7 +1808,7 @@ endc
 	learnset 55, BRAVE_BIRD
 
 	evos_attacks FarfetchDGalarian
-	evo_data EVOLVE_CRIT, TR_ANYTIME, SIRFETCH_D, PLAIN_FORM
+	evo_data EVOLVE_CRIT, 3, SIRFETCH_D, PLAIN_FORM
 	learnset 1, PECK
 	learnset 1, MUD_SLAP ; Sand Attack → similar move
 	learnset 5, LEER
