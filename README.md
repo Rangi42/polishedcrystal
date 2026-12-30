@@ -49,12 +49,12 @@ A full list of features is in [FEATURES.md](FEATURES.md). Some highlights:
 If you have questions or comments, please check or post on any of these sites. (Read the [FAQ](FAQ.md) first if you have general questions!)
 
 - [Discord](https://discord.gg/ZK5pqK8)
-- [Skeetendo](https://hax.iimarckus.org/topic/6874/)
-- [PokéCommunity](http://www.pokecommunity.com/showthread.php?t=373172)
-- [Romhack.me](http://www.romhack.me/polishedcrystal/wall/)
+- [Skeetendo](https://web.archive.org/web/20220627062005/https://hax.iimarckus.org/topic/6874/) (archived)
+- [PokéCommunity](https://www.pokecommunity.com/threads/pok%C3%A9mon-polished-crystal-update-3-1-1.373172/)
+- [Romhack.me](http://web.archive.org/web/20170707132857/http://www.romhack.me/polishedcrystal/wall) (archived)
 - [/r/PokemonROMHacks](https://www.reddit.com/r/PokemonROMhacks/comments/51kbcn/pok%C3%A9mon_polished_crystal_200/)
-- [Nuzlocke Forums](http://s7.zetaboards.com/Nuzlocke_Forum/topic/11003710/)
-- [Pokémon Hackers Online](http://www.pokemonhackersonline.com/showthread.php?t=15811)
+- [Nuzlocke Forums](https://www.tapatalk.com/groups/nuzlocke_forum/pokemon-polished-crystal-t10306.html)
+- [Pokémon Hackers Online](https://web.archive.org/web/20190918182554/https://www.pokemonhackersonline.com/showthread.php?t=15811) (archived)
 
 Additional resource:
 
