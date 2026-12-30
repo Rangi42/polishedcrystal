@@ -1,3 +1,5 @@
+DEF CHARGING_MAGIC_BOUNCE EQU 3
+
 BattleCommand_bounceback:
 ; Possibly bounce back an attack with Magic Bounce
 	call GetOpponentIgnorableAbility
@@ -24,11 +26,14 @@ BattleCommand_bounceback:
 	ret nz
 
 .sub_ok
-	; No infinite bouncing
-	ld a, BATTLE_VARS_SUBSTATUS2
-	call GetBattleVar
-	bit SUBSTATUS_IN_ABILITY, a
-	ret nz
+	; A reflected move can't bounce again.
+	call CheckUserIsCharging
+	cp CHARGING_MAGIC_BOUNCE
+	ret z
+
+	; EndMoveEffect needs the original script after the reflection.
+	call GetMoveScriptCursor
+	push hl
 
 	ld a, BATTLE_VARS_MOVE
 	call GetBattleVar
@@ -54,7 +59,7 @@ BattleCommand_bounceback:
 	call StdBattleTextbox
 	farcall EndAbility
 
-	; Flag the bouncing
+	; Skip the second accuracy check and used-move text.
 	ld a, BATTLE_VARS_SUBSTATUS2
 	call GetBattleVarAddr
 	set SUBSTATUS_IN_ABILITY, [hl]
@@ -67,10 +72,9 @@ BattleCommand_bounceback:
 	call BattleCommand_lowersub
 	call CheckUserIsCharging
 	push af
-	call ResetTurn
+	ld a, CHARGING_MAGIC_BOUNCE
+	call _ResetTurn
 	call RunMoveEffects
-	; Let the original command loop read the same terminator.
-	call SetMoveScript
 
 	; The reflector may still have its own move to use this turn.
 	call GetUserChargingAddr
@@ -89,7 +93,11 @@ BattleCommand_bounceback:
 	pop af
 	ld [hl], a
 	call UpdateMoveData
-	jmp SwitchTurn
+	call SwitchTurn
+
+	pop hl
+	call SetMoveScriptCursor
+	jmp EndMoveEffect
 
 InvertMoveUser:
 	ld a, [wEnemyGoesFirst]

@@ -132,7 +132,7 @@ DoMove:
 	jmp CheckPowerHerb
 
 RunMoveEffects:
-; Return hl pointing at the endturn or endmove that stopped the script.
+; Magic Bounce runs only the reflected script here. DoMove handles end-of-move effects once.
 	call ReadMoveScriptByte
 	cp endturn_command
 	ret nc
@@ -154,17 +154,17 @@ RunMoveEffects:
 
 	jr RunMoveEffects
 
-ReadMoveScriptByte:
+GetMoveScriptCursor:
 	ld hl, wBattleScriptBufferLoc
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
+	ret
 
+ReadMoveScriptByte:
+	call GetMoveScriptCursor
 	inc hl
-	ld a, l
-	ld [wBattleScriptBufferLoc], a
-	ld a, h
-	ld [wBattleScriptBufferLoc + 1], a
+	call SetMoveScriptCursor
 	dec hl
 
 	ld a, BANK(MoveEffectsPointers)
@@ -196,7 +196,7 @@ InitializeMove:
 	call IncreaseMetronomeCount
 	call GetMoveScript
 	; fallthrough
-SetMoveScript:
+SetMoveScriptCursor:
 	ld a, l
 	ld [wBattleScriptBufferLoc], a
 	ld a, h
@@ -6707,10 +6707,7 @@ SkipToBattleCommandBackwards:
 	ld c, 0
 BattleCommandJump:
 ; Skip over commands until reaching command b.
-	ld hl, wBattleScriptBufferLoc
-	ld a, [hli]
-	ld h, [hl]
-	ld l, a
+	call GetMoveScriptCursor
 .loop
 	ld a, BANK(MoveEffects)
 	call GetFarByte
@@ -6743,7 +6740,7 @@ BattleCommandJump:
 	; c = 2: skip to command after
 	inc hl
 .jump_done
-	jmp SetMoveScript
+	jmp SetMoveScriptCursor
 
 GetMoveScript:
 	ld a, BATTLE_VARS_MOVE_EFFECT
