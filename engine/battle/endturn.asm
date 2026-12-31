@@ -530,13 +530,13 @@ HandleLeechSeed:
 	call SwitchTurn
 
 	call GetEighthMaxHP
-	push bc
 	farcall SubtractHPFromUser
 	ld hl, LeechSeedSapsText
+	push bc
 	call StdBattleTextbox
 	pop bc
 	call SwitchTurn
-	farcall GetHPAbsorption
+	farcall HandleBigRoot
 	ld a, TRANSFER_TILEMAP
 	ldh [hBGMapMode], a
 	call GetOpponentIgnorableAbility
@@ -545,6 +545,9 @@ HandleLeechSeed:
 	farcall RestoreHP
 	jr .done
 .hurt
+	call GetTrueUserIgnorableAbility
+	cp MAGIC_GUARD
+	jr z, .done
 	farcall BeginAndShowOpponentAbility
 	farcall SubtractHPFromUser
 	ld hl, SuckedUpOozeText
