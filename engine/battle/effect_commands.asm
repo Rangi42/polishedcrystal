@@ -1538,7 +1538,8 @@ UserCanLoseItem:
 	jmp CompareSpeciesForm
 
 .EssentialItemTable:
-	species_battle_item ARMOR_SUIT, MEWTWO, MEWTWO_ARMORED_FORM
+	; A plain Mewtwo shouldn't acquire Armor Suit, so disallw any form.
+	species_battle_item ARMOR_SUIT, MEWTWO
 	db 0
 
 CheckAirBalloon:
