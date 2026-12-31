@@ -2725,22 +2725,8 @@ BattleCommand_applydamage:
 	ld a, BATTLE_VARS_SUBSTATUS1_OPP
 	call GetBattleVar
 	bit SUBSTATUS_ENDURE, a
-	jr z, .not_enduring
-	ld b, $1
-	jr .enduring
-
-.not_enduring
-	call CheckOpponentAffection
-	jr z, .cont
-
-	; chance to endure: AffLevel * 5 + 5
-	inc a
-	ld b, a
-	ld a, 20
-	call BattleRandomRange
-	cp b
-	ld b, 5
-	jr c, .enduring
+	ld b, 1
+	jr nz, .enduring
 
 .cont
 	; Sturdy and Focus Sash only trigger if the foe has full HP.
@@ -2763,12 +2749,26 @@ BattleCommand_applydamage:
 	ld a, b
 	cp HELD_FOCUS_BAND
 	ld b, 3
-	jr nz, .no_endure
+	jr nz, .check_affection
 
 	ld a, 100
 	call BattleRandomRange
 	cp c
+	jr c, .enduring
+
+.check_affection
+	call CheckOpponentAffection
+	jr z, .no_endure
+
+	; chance to endure: AffLevel * 5 + 5
+	inc a
+	ld b, a
+	ld a, 20
+	call BattleRandomRange
+	cp b
+	ld b, 5
 	jr nc, .no_endure
+
 .enduring
 	push bc
 	call BattleCommand_falseswipe
