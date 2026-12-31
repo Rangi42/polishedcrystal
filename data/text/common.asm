@@ -3237,8 +3237,8 @@ if !DEF(DEBUG)
 	para "Please use a more"
 	line "accurate emulator,"
 
-	para "such as BGB, mGBA,"
-	line "or Gambatte."
+	para "such as SameBoy,"
+	line "BGB, or vibeEmu."
 	prompt
 else
 	text "Emulator test"

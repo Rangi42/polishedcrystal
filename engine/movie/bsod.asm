@@ -108,8 +108,8 @@ VBABSODMessage:
 	next1 "------------------"
 	next  "Please use a more"
 	next1 "accurate emulator,"
-	next1 "such as BGB, mGBA,"
-	next1 "or Gambatte."
+	next1 "such as SameBoy,"
+	next1 "BGB, or vibeEmu."
 	next  "Error:"
 	done
 
