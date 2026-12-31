@@ -2363,7 +2363,7 @@ RunPostBattleAbilities::
 	; If level + 9 / random(1-20) is 10+, we passed the check.
 	call SimpleDivide
 	ld a, b
-	cp 11
+	cp 10
 	ret c
 
 	; We got honey.
