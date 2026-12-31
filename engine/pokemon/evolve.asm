@@ -313,31 +313,6 @@ CheckHowToEvolve:
 	jmp nz, .next
 	xor a
 	ld [wTempMonItem], a
-
-	; If we're currently in a battle, wipe in-battle held item records.
-	ld a, [wBattleMode]
-	and a
-	jr z, .proceed
-
-	; Delete current battler's item if applicable
-	ld a, [wCurPartyMon]
-	ld c, a
-	ld a, [wCurBattleMon]
-	cp c
-	jr nz, .battler_item_done
-	xor a
-	ld [wBattleMonItem], a
-
-.battler_item_done
-	; Delete backup item if it matches the evolution item.
-	ld hl, wPartyBackupItems
-	ld b, 0
-	add hl, bc
-	ld a, [hl]
-	cp e
-	jr nz, .proceed
-	xor a
-	ld [hl], a
 	jr .proceed
 
 .location
@@ -487,8 +462,41 @@ TryToEvolve:
 	ld e, l
 	ld d, h
 
-	; Don't increase HP if zero.
+	; If the evolution changed our held item, do so in battle too.
 	push hl
+	ld bc, MON_ITEM
+	add hl, bc
+	ld a, [wTempMonItem]
+	cp [hl]
+	jr z, .item_done
+
+	; Are we currently in a battle?
+	ld a, [wBattleMode]
+	and a
+	jr z, .item_done
+
+	; Delete current battler's item if applicable
+	ld a, [wCurPartyMon]
+	ld c, a
+	ld a, [wCurBattleMon]
+	cp c
+	jr nz, .battler_item_done
+	ld a, [wTempMonItem]
+	ld [wBattleMonItem], a
+
+.battler_item_done
+	; Delete backup item if it matches the previously held item.
+	ld a, [hl] ; hl is still pointing to the relevant party mon item
+	ld hl, wPartyBackupItems
+	ld b, 0
+	add hl, bc
+	cp [hl]
+	jr nz, .item_done
+	ld a, [wTempMonItem]
+	ld [hl], a
+
+.item_done
+	; Don't increase HP if zero.
 	ld hl, wTempMonHP
 	ld a, [hli]
 	or [hl]

@@ -87,6 +87,11 @@ EvolveDuringBattle::
 
 .canceled
 	farcall CancelEvolution
+	ld a, [wCurPartyMon]
+	ld c, a
+	ld b, RESET_FLAG
+	ld hl, wEvolvableFlags
+	farcall SmallFlagAction
 	scf
 
 .done
