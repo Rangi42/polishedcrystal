@@ -6424,6 +6424,8 @@ CheckSubstituteOpp:
 	call GetTrueUserIgnorableAbility
 	cp INFILTRATOR
 	ret z
+CheckSubstituteOpp_IgnoreInfiltrator:
+; Infiltrator doesn't work against Substitute for Transform.
 	call GetFutureSightUser
 	jr c, .not_future_sight
 	xor a

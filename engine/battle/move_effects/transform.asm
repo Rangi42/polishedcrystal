@@ -20,16 +20,11 @@ BattleCommand_transform:
 	ld a, [de]
 	cp ARMOR_SUIT
 	jmp z, BattleEffect_ButItFailed
-.not_armored_mewtwo
 
-	call GetTrueUserIgnorableAbility
-	cp INFILTRATOR
-	jr z, .bypass_sub
-	ld a, BATTLE_VARS_SUBSTATUS4_OPP
-	call GetBattleVarAddr
-	bit SUBSTATUS_SUBSTITUTE, [hl]
+.not_armored_mewtwo
+	call CheckSubstituteOpp_IgnoreInfiltrator
 	jmp nz, BattleEffect_ButItFailed
-.bypass_sub
+
 	call CheckHiddenOpponent
 	jmp nz, BattleEffect_ButItFailed
 
