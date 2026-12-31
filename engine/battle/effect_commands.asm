@@ -62,7 +62,6 @@ INCLUDE "engine/battle/move_effects/substitute.asm"
 INCLUDE "engine/battle/move_effects/sucker_punch.asm"
 INCLUDE "engine/battle/move_effects/teleport.asm"
 INCLUDE "engine/battle/move_effects/thief.asm"
-INCLUDE "engine/battle/move_effects/thunder.asm"
 INCLUDE "engine/battle/move_effects/transform.asm"
 INCLUDE "engine/battle/move_effects/tri_attack.asm"
 INCLUDE "engine/battle/move_effects/trick.asm"
@@ -1538,7 +1537,7 @@ UserCanLoseItem:
 	jmp CompareSpeciesForm
 
 .EssentialItemTable:
-	; A plain Mewtwo shouldn't acquire Armor Suit, so disallw any form.
+	; A plain Mewtwo shouldn't acquire Armor Suit, so disallow any form.
 	species_battle_item ARMOR_SUIT, MEWTWO
 	db 0
 
@@ -2339,10 +2338,30 @@ BattleCommand_checkhit:
 ; Returns z if the move used always hits in the current weather
 	call GetSolarizedWeather
 	call nz, GetWeatherAfterOpponentUmbrella
+	cp WEATHER_SUN
+	jr z, .SunAccCheck
 	cp WEATHER_RAIN
 	jr z, .RainAccCheck
 	cp WEATHER_HAIL
 	jr z, .HailAccCheck
+	ret
+
+.SunAccCheck:
+; always returns nz (we merely want to lower accuracy for some moves)
+	ld a, BATTLE_VARS_MOVE_ANIM
+	call GetBattleVar
+
+	cp THUNDER
+	jr z, .reduce_accuracy
+	cp HURRICANE
+	ret nz
+
+.reduce_accuracy
+	ld a, BATTLE_VARS_MOVE_ACCURACY
+	call GetBattleVarAddr
+	ld a, 50
+	ld [hl], a
+	and a ; return nz
 	ret
 
 .RainAccCheck:

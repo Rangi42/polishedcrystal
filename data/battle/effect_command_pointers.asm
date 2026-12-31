@@ -118,7 +118,6 @@ BattleCommandPointers:
 	command checkfuturesight
 	command futuresight
 	command doubleminimizedamage
-	command thunderaccuracy
 	command teleport
 	command switchout
 	command resettypematchup

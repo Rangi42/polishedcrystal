@@ -207,6 +207,7 @@ BurnHit:
 	posthiteffects
 	endmove
 
+Thunder:
 ParalyzeHit:
 	checkobedience
 	usedmovetext
@@ -2020,30 +2021,6 @@ SolarBeam:
 	criticaltext
 	supereffectivetext
 	postfainteffects
-	posthiteffects
-	endmove
-
-Thunder:
-	checkobedience
-	usedmovetext
-	doturn
-	hastarget
-	checkhit
-	checkpriority
-	critical
-	damagestats
-	damagecalc
-	stab
-	damagevariation
-	thunderaccuracy
-	moveanim
-	failuretext
-	applydamage
-	criticaltext
-	supereffectivetext
-	postfainteffects
-	effectchance
-	paralyzetarget
 	posthiteffects
 	endmove
 
