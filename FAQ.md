@@ -55,7 +55,7 @@ Not every emulator is compatible with Polished Crystal. With the exception of th
 #### PC (Windows, macOS, Linux):
 * [**SameBoy**](https://sameboy.github.io/) - One of the most accurate emulators. Also has an iOS release.
 * [**BGB**](https://bgb.bircd.org/) - A very accurate emulator, used by Polished Crystal developers for its powerful GUI debugger. Built for Windows only, but runs in [Wine](https://www.winehq.org/).
-* [**vibeEmu**](https://vulcandth.github.io/vibeEmu/) - One of the most accurate emulators, with linking, debugging, and RetroAchievements support, "vibe coded" by one of the Polished Crystal developers. Built for Windows, macOS, Linux, and Android.
+* [**vibeEmu**](https://vulcandth.github.io/vibeEmu/) - One of the most accurate emulators, with linking, debugging, and RetroAchievements support, "vibe coded" by one of the Polished Crystal developers. Also has an Android release.
 * [**mGBA**](https://mgba.io/) - A popular emulator with [only one](https://github.com/mgba-emu/mgba/issues/3915) known visual incompatiblity with Polished Crystal. Can also conveniently play GBA games.
 
 #### Android:
