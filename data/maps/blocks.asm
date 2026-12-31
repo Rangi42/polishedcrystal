@@ -828,8 +828,7 @@ MountMortarB1F_BlockData:
 
 SECTION "MahoganyMart1F_BlockData", ROMX
 MahoganyMart1F_BlockData:
-MountMoonGiftShop_BlockData:
-	INCBIN "maps/GiftShop.ablk.lzp"
+	INCBIN "maps/MahoganyMart1F.ablk.lzp"
 
 SECTION "MahoganyGym_BlockData", ROMX
 MahoganyGym_BlockData:
@@ -1055,6 +1054,10 @@ MountMoonB2F_BlockData:
 SECTION "MountMoonSquare_BlockData", ROMX
 MountMoonSquare_BlockData:
 	INCBIN "maps/MountMoonSquare.ablk.lzp"
+
+SECTION "MountMoonGiftShop_BlockData", ROMX
+MountMoonGiftShop_BlockData:
+	INCBIN "maps/MountMoonGiftShop.ablk.lzp"
 
 SECTION "CeruleanGym_BlockData", ROMX
 CeruleanGym_BlockData:

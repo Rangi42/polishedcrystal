@@ -88,3 +88,5 @@
 	tilecoll FLOOR, FLOOR, FLOOR, FLOOR ; 57
 	tilecoll FLOOR, FLOOR, WALL, WALL ; 58
 	tilecoll FLOOR, FLOOR, FLOOR, FLOOR ; 59
+	tilecoll WALL, WALL, FLOOR, COUNTER ; 5a
+	tilecoll WALL, WALL, TV, FLOOR ; 5b
