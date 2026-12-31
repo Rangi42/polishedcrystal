@@ -2642,7 +2642,10 @@ LostBattle:
 
 .LostLinkBattle:
 	call UpdateEnemyMonInParty
-	call CheckEnemyTrainerDefeated
+
+	; Check if both sides forfeited.
+	ld a, [wBattleAction]
+	cp BATTLEACTION_FORFEIT
 	jr nz, .not_tied
 	ld hl, TiedAgainstText
 	ld a, [wBattleResult]
