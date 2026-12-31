@@ -1415,14 +1415,14 @@ UserValidBattleItem:
 	; Get item, species and form data.
 	ld hl, wBattleMonItem
 	call GetUserMonAttr
-	ld a, [hl]
-	ld de, wBattleMonSpecies - wBattleMonItem
-	add hl, de
-	ld c, [hl]
-	ld de, wBattleMonForm - wBattleMonSpecies
-	add hl, de
-	ld b, [hl]
-	ld d, a
+	ld d, [hl]
+
+	ld a, MON_SPECIES
+	call TrueUserPartyAttr
+	ld c, a
+	ld a, MON_FORM
+	call TrueUserPartyAttr
+	ld b, a
 	ld hl, .ValidBattleItemTable
 
 .loop
