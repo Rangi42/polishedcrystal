@@ -2,8 +2,9 @@ BattleCommand_falseswipe:
 	; We can't use CheckSubHit because we haven't set it yet,
 	; if we're using False Swipe.
 	call CheckSubstituteOpp
-	jr nz, .done
-
+	jr nz, FalseSwipeDone
+	; fallthrough
+FalseSwipeNoSub:
 	ld hl, wEnemyMonHP
 	ldh a, [hBattleTurn]
 	and a
@@ -17,7 +18,7 @@ BattleCommand_falseswipe:
 	call StringCmp
 	pop de
 	pop hl
-	jr c, .done
+	jr c, FalseSwipeDone
 	ld a, [hli]
 	ld [de], a
 	inc de
@@ -34,6 +35,6 @@ BattleCommand_falseswipe:
 	scf
 	ret
 
-.done
+FalseSwipeDone:
 	and a
 	ret

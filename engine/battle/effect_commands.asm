@@ -2711,6 +2711,68 @@ BattleCommand_failuretext:
 	jmp EndMoveEffect
 
 BattleCommand_applydamage:
+	; Check if the damage hit a substitute.
+	call ResetSubHit
+	call CheckSubstituteOpp
+	call nz, SetSubHit
+
+	; Deal the damage.
+	call CheckEndurance
+	push bc
+	call TakeDamage
+	pop bc
+	call ResolveEndurance
+
+	ld hl, wCurDamage + 1
+	ld de, wDamageTaken + 1
+	ld a, [de]
+	add [hl]
+	ld [de], a
+	dec de
+	dec hl
+	ld a, [de]
+	push af
+	and $f0
+	ld b, a
+	pop af
+	ld a, [de]
+	adc [hl]
+	ld c, a
+	sub b
+	and $f0
+	ld a, $f
+	jr nz, .got_hi_damage
+	ld a, c
+.got_hi_damage
+	and $f
+	or b
+	ld [de], a
+	ret
+
+CheckSelfEndurance:
+; For hitting self in confusion.
+	call SwitchTurn
+	ld hl, FalseSwipeNoSub
+	call DoCheckEndurance
+	jmp SwitchTurn
+
+CheckEndurance:
+; Check and apply self-KO-prevention (Endure, Sturdy, etc.).
+; Returns carry if endurance applies.
+	ld hl, BattleCommand_falseswipe
+	; fallthrough
+DoCheckEndurance:
+	push hl
+	call .do_it
+	pop hl
+	ld a, b
+	and a
+	call nz, _hl_
+	ret c
+	ld b, 0
+	ret
+
+.do_it
 ; b is set to an endure flag as follows:
 ; 0 - Nothing
 ; 1 - Endure (the move)
@@ -2718,15 +2780,11 @@ BattleCommand_applydamage:
 ; 3 - Nonconsumable item (i.e. Focus Band)
 ; 4 - Item consumed after use (i.e. Focus Sash)
 ; 5 - High Affection
-	call ResetSubHit
-	call CheckSubstituteOpp
-	call nz, SetSubHit
-
 	ld a, BATTLE_VARS_SUBSTATUS1_OPP
 	call GetBattleVar
 	bit SUBSTATUS_ENDURE, a
 	ld b, 1
-	jr nz, .enduring
+	ret nz
 
 .cont
 	; Sturdy and Focus Sash only trigger if the foe has full HP.
@@ -2736,13 +2794,13 @@ BattleCommand_applydamage:
 	call GetOpponentIgnorableAbility
 	cp STURDY
 	ld b, 2
-	jr z, .enduring
+	ret z
 
 	call GetOpponentItem
 	ld a, b
 	cp HELD_FOCUS_SASH
 	ld b, 4
-	jr z, .enduring
+	ret z
 
 .not_full_hp
 	call GetOpponentItem
@@ -2754,33 +2812,27 @@ BattleCommand_applydamage:
 	ld a, 100
 	call BattleRandomRange
 	cp c
-	jr c, .enduring
+	ret c
 
 .check_affection
 	call CheckOpponentAffection
-	jr z, .no_endure
+	ld b, 0
+	ret z
 
 	; chance to endure: AffLevel * 5 + 5
 	inc a
-	ld b, a
+	ld c, a
 	ld a, 20
 	call BattleRandomRange
-	cp b
+	cp c
+	ret nc
 	ld b, 5
-	jr nc, .no_endure
+	ret
 
-.enduring
-	push bc
-	call BattleCommand_falseswipe
-	pop bc
-	jr c, .okay
-.no_endure
-	ld b, $0
-.okay
-	push bc
-	call TakeDamage
-	call .damage_taken
-	pop bc
+ResolveSelfEndurance:
+	call StackCallOpponentTurn
+ResolveEndurance:
+; Used after the damage to print endurance messages, consume items, etc.
 	ld a, b
 	and a
 	ret z
@@ -2815,33 +2867,6 @@ BattleCommand_applydamage:
 	pop af
 	dec a
 	jmp nz, ConsumeOpponentItem
-	ret
-
-.damage_taken
-	ld hl, wCurDamage + 1
-	ld de, wDamageTaken + 1
-	ld a, [de]
-	add [hl]
-	ld [de], a
-	dec de
-	dec hl
-	ld a, [de]
-	push af
-	and $f0
-	ld b, a
-	pop af
-	ld a, [de]
-	adc [hl]
-	ld c, a
-	sub b
-	and $f0
-	ld a, $f
-	jr nz, .got_hi_damage
-	ld a, c
-.got_hi_damage
-	and $f
-	or b
-	ld [de], a
 	ret
 
 GetFailureResultText:
@@ -3519,7 +3544,10 @@ BattleCommand_posthiteffects:
 	call GetOpponentIgnorableAbility
 	cp SHIELD_DUST
 	ret z
+	push bc
 	call GetOpponentItemAfterUnnerve
+	ld a, b
+	pop bc
 	cp HELD_COVERT_CLOAK
 	ret z
 	call CheckSubHit
@@ -4809,10 +4837,16 @@ TakeOpponentDamage:
 	or b
 	jr z, .did_no_damage
 
+	push bc
+	push hl
+	call CheckSelfEndurance
+	pop hl
 	ld a, [hld]
 	ld c, a
 	ld b, [hl]
 	farcall SubtractHPFromUser_SkipItems
+	pop bc
+	call ResolveSelfEndurance
 .did_no_damage
 	jmp RefreshBattleHuds
 
