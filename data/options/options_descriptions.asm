@@ -8,6 +8,7 @@ OptionsDescriptions:
 	dw .Sound
 	dw .BattleEffects
 	dw .BattleStyle
+	dw .Effectiveness
 	dw .Nicknames
 	dw .RunningShoes
 	dw .TurningSpeed
@@ -69,6 +70,12 @@ OptionsDescriptions:
 	para "Predict: lets you"
 	line "switch without"
 	cont "naming the foe."
+	prompt
+
+.Effectiveness:
+	text "Show how effective"
+	line "your moves are"
+	cont "against the foe."
 	prompt
 
 .Nicknames:
