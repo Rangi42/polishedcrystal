@@ -261,7 +261,7 @@ CheckHowToEvolve:
 .not_spiky_eared_pichu
 	ld a, e
 	call CompareEvolutionTime
-	jmp c, .next
+	jmp nc, .next
 	jmp .proceed
 
 .item
@@ -300,12 +300,12 @@ CheckHowToEvolve:
 	pop bc
 	dec b
 	jr nz, .party_loop
-	jr .next
+	jmp .next
 
 .holding
 	ld a, d
 	call CompareEvolutionTime
-	jr nc, .next
+	jmp nc, .next
 
 .check_held_item
 	ld a, [wTempMonItem]
@@ -313,6 +313,31 @@ CheckHowToEvolve:
 	jmp nz, .next
 	xor a
 	ld [wTempMonItem], a
+
+	; If we're currently in a battle, wipe in-battle held item records.
+	ld a, [wBattleMode]
+	and a
+	jr z, .proceed
+
+	; Delete current battler's item if applicable
+	ld a, [wCurPartyMon]
+	ld c, a
+	ld a, [wCurBattleMon]
+	cp c
+	jr nz, .battler_item_done
+	xor a
+	ld [wBattleMonItem], a
+
+.battler_item_done
+	; Delete backup item if it matches the evolution item.
+	ld hl, wPartyBackupItems
+	ld b, 0
+	add hl, bc
+	ld a, [hl]
+	cp e
+	jr nz, .proceed
+	xor a
+	ld [hl], a
 	jr .proceed
 
 .location
