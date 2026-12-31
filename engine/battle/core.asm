@@ -3387,7 +3387,7 @@ SpikesDamage_GotAbility:
 	farcall CheckAirborne
 	pop bc
 	pop de
-	jr nz, .end_hazards
+	jmp nz, HandleEntryItems ; skip hazards below if airborne
 
 	ldh a, [hBattleTurn]
 	and a
@@ -3410,7 +3410,7 @@ SpikesDamage_GotAbility:
 	pop bc
 	pop hl
 	call .ToxicSpikes
-.end_hazards
+
 	jr HandleEntryItems
 
 .RemoveToxicSpikesIfPoisonType:
