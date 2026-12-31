@@ -3457,7 +3457,7 @@ SpikesDamage_GotAbility:
 	ld b, 1
 	farcall CanPoisonTarget
 	pop hl
-	jr z, .switchturn
+	jr nz, .switchturn
 
 	ld a, [hl]
 	and HAZARDS_TOXIC_SPIKES
