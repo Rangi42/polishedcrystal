@@ -78,6 +78,11 @@ DoWonderTrade:
 
 	ld a, [wCurPartySpecies]
 	ld [wPlayerTrademonSpecies], a
+	; The form byte holds the extended species bit, which .random_trademon
+	; needs to avoid giving back the same species
+	ld a, MON_FORM
+	call GetPartyParamLocationAndValue
+	ld [wPlayerTrademonForm], a
 
 	; If you've beaten the Elite Four...
 	eventflagcheck EVENT_BEAT_ELITE_FOUR
