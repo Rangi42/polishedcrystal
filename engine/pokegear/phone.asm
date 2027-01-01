@@ -283,7 +283,7 @@ PokegearPhone_DeletePhoneNumber:
 	ld a, [wPokegearPhoneMaxContact]
 	ld hl, wPokegearPhoneCursorPosition
 	cp [hl]
-	ret nc
+	ret nc ; cursor is still on a contact
 	ld [hl], a
 	ret
 
