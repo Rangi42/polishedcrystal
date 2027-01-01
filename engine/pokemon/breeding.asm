@@ -41,9 +41,16 @@ CheckBreedmonCompatibility:
 	ld b, a
 	ld a, [wBreedMon1Species]
 	cp b
-	ld c, HIGHLY_COMPATIBLE
-	jr z, .compare_ids
 	ld c, MODERATELY_COMPATIBLE
+	jr nz, .compare_ids
+	ld a, [wBreedMon2ExtSpecies]
+	ld b, a
+	ld a, [wBreedMon1ExtSpecies]
+	xor b
+	and EXTSPECIES_MASK
+	jr nz, .compare_ids
+	assert MODERATELY_COMPATIBLE + 1 == HIGHLY_COMPATIBLE
+	inc c
 .compare_ids
 	; Speed up
 	ld a, [wBreedMon1ID]
