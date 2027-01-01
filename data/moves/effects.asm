@@ -1062,6 +1062,7 @@ ResetStats:
 	checkobedience
 	usedmovetext
 	doturn
+	pressure
 	resetstats
 	endmove
 
@@ -1083,6 +1084,7 @@ TrickRoom:
 	checkobedience
 	usedmovetext
 	doturn
+	pressure
 	trickroom
 	endmove
 
@@ -1574,7 +1576,7 @@ Spikes:
 	checkobedience
 	usedmovetext
 	doturn
-	hastarget
+	pressure
 	bounceback
 	spikes
 	endmove
@@ -1583,7 +1585,7 @@ ToxicSpikes:
 	checkobedience
 	usedmovetext
 	doturn
-	hastarget
+	pressure
 	bounceback
 	toxicspikes
 	endmove
@@ -1603,6 +1605,7 @@ PerishSong:
 	checkobedience
 	usedmovetext
 	doturn
+	pressure
 	perishsong
 	endmove
 
@@ -1610,6 +1613,7 @@ Sandstorm:
 	checkobedience
 	usedmovetext
 	doturn
+	pressure
 	startsandstorm
 	endmove
 
@@ -1617,6 +1621,7 @@ Hail:
 	checkobedience
 	usedmovetext
 	doturn
+	pressure
 	starthail
 	endmove
 
@@ -1893,6 +1898,7 @@ RainDance:
 	checkobedience
 	usedmovetext
 	doturn
+	pressure
 	startrain
 	endmove
 
@@ -1900,6 +1906,7 @@ SunnyDay:
 	checkobedience
 	usedmovetext
 	doturn
+	pressure
 	startsun
 	endmove
 

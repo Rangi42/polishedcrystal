@@ -81,6 +81,7 @@ BattleCommandPointers:
 	command falseswipe
 	command healbell
 	command hastarget
+	command pressure
 	command triplekick
 	command kickcounter
 	command thief

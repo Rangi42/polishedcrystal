@@ -1111,10 +1111,6 @@ BattleCommand_doturn:
 BattleCommand_hastarget:
 	ld a, BATTLE_VARS_MOVE_EFFECT
 	call GetBattleVar
-	cp EFFECT_SPIKES
-	jr z, .allow_fainted
-	cp EFFECT_TOXIC_SPIKES
-	jr z, .allow_fainted
 	cp EFFECT_FLY
 	jr z, .chargeup_move
 	cp EFFECT_SOLAR_BEAM
@@ -1124,12 +1120,12 @@ BattleCommand_hastarget:
 	ld a, BATTLE_VARS_SUBSTATUS3
 	call GetBattleVar
 	and 1 << SUBSTATUS_CHARGED
-	jr z, .allow_fainted
+	jr z, BattleCommand_pressure
 
 .regular
 	; If the target is fainted, abort the move
 	call HasOpponentFainted
-	jr nz, .not_fainted
+	jr nz, BattleCommand_pressure
 
 	call BattleCommand_movedelay
 	ld hl, ButItFailedText
@@ -1137,14 +1133,8 @@ BattleCommand_hastarget:
 	call CantMove
 	jmp EndMoveEffect
 
-.allow_fainted
-	; We still need to check if the target is fainted, because if they are, we
-	; should not proc Pressure.
-	call HasOpponentFainted
-	ret z
-
-.not_fainted
-	; Handle Pressure
+BattleCommand_pressure:
+; Used for moves that target the field, yet should allow Pressure to proc.
 	call GetOpponentIgnorableAbility
 	cp PRESSURE
 	ret nz
