@@ -270,12 +270,21 @@ PokegearPhone_DeletePhoneNumber:
 	dec [hl]
 	ld a, [wPokegearPhoneScrollPosition]
 	and a
-	ret z
+	jr z, .not_scrolled
 	add 3 ; assume cursor position is at the bottom for this calculation
 	cp [hl]
 	ret c
 	sub 4
 	ld [wPokegearPhoneScrollPosition], a
+	ret
+
+.not_scrolled
+; If the last contact was deleted, move the cursor up to the new last one
+	ld a, [wPokegearPhoneMaxContact]
+	ld hl, wPokegearPhoneCursorPosition
+	cp [hl]
+	ret nc ; cursor is still on a contact
+	ld [hl], a
 	ret
 
 PokegearPhone_GetCellNumber:
