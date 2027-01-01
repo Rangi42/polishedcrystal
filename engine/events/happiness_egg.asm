@@ -108,9 +108,11 @@ ChangeHappiness:
 	ld a, [wBattleMode]
 	and a
 	ret z
+
+	; If this is the battling Pokémon, update its battle happiness too
 	ld a, [wCurPartyMon]
 	ld b, a
-	ld a, [wPartyMenuCursor]
+	ld a, [wCurBattleMon]
 	cp b
 	ret nz
 	ld a, [de]
