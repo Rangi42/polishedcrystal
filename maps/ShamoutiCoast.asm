@@ -132,31 +132,45 @@ GenericTrainerSightseerfPilar:
 GenericTrainerSightseersCyandvi1:
 	generictrainer SIGHTSEERS, CYANDVI1, EVENT_BEAT_SIGHTSEERS_CY_AND_VI, .SeenText, .BeatenText
 
-; text > text
-	text "Cy: TODO"
+	text "Cy: I wanted sun."
+	line "Vi wanted snow."
+
+	para "We settled on a"
+	line "beach with an icy"
+	cont "island nearby."
 	done
 
-.SeenText: ; text > text
-	text "Cy: TODO"
+.SeenText:
+	text "Cy: Vi picked our"
+	line "last vacation, so"
+	cont "this one's mine!"
 	done
 
-.BeatenText: ; text > text
-	text "Cy: TODO"
+.BeatenText:
+	text "Cy: Next time, Vi"
+	line "can pick again…"
 	done
 
 GenericTrainerSightseersCyandvi2:
 	generictrainer SIGHTSEERS, CYANDVI2, EVENT_BEAT_SIGHTSEERS_CY_AND_VI, .SeenText, .BeatenText
 
-; text > text
-	text "Vi: TODO"
+	text "Vi: It's not snow,"
+	line "but I do like it"
+	cont "here."
+
+	para "Just don't tell Cy"
+	line "I said so."
 	done
 
-.SeenText: ; text > text
-	text "Vi: TODO"
+.SeenText:
+	text "Vi: I wanted to go"
+	line "skiing, but Cy"
+	cont "dragged me here!"
 	done
 
-.BeatenText: ; text > text
-	text "Vi: TODO"
+.BeatenText:
+	text "Vi: That left me"
+	line "out in the cold…"
 	done
 
 TrainerSwimmermAshe:

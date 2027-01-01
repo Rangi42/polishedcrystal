@@ -16,9 +16,24 @@ IvysHouse_MapScriptHeader:
 	object_event  6,  4, SPRITE_BATTLE_GIRL, SPRITEMOVEDATA_WALK_UP_DOWN, 1, 0, -1, PAL_NPC_PURPLE, OBJECTTYPE_COMMAND, jumptextfaceplayer, IvysHouseCharityText, -1
 
 IvysHouseFaithText:
-	text "Faith: TODO"
+	text "Faith: My sisters"
+	line "and I help out in"
+	cont "Prof.Ivy's lab."
+
+	para "We look after lots"
+	line "of #mon, but we"
+	cont "can't cook at all!"
 	done
 
 IvysHouseCharityText:
-	text "Charity: TODO"
+	text "Charity: Pardon"
+	line "the mess!"
+
+	para "Brock used to do"
+	line "all our cooking"
+	cont "and cleaning."
+
+	para "We triplets are"
+	line "hopeless without"
+	cont "him…"
 	done

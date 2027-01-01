@@ -17,11 +17,25 @@ WarmBeachHouse_MapScriptHeader:
 	object_event  3,  3, SPRITE_BOOK_PAPER_POKEDEX, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, 0, OBJECTTYPE_SCRIPT, 0, WarmBeachHouseBookScript, -1
 
 WarmBeachHouseGrampsText:
-	text "TODO"
+	text "Visitors come for"
+	line "the festival."
+
+	para "It's a good excuse"
+	line "for a party, but"
+
+	para "this old book is"
+	line "where it began."
 	done
 
 WarmBeachHouseGrannyText:
-	text "TODO"
+	text "Every year, our"
+	line "festival maiden"
+	cont "plays the melody"
+	cont "from the prophecy."
+
+	para "When it's quiet, I"
+	line "can almost hear"
+	cont "the sea sing too…"
 	done
 
 WarmBeachHouseBookScript:
