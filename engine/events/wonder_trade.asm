@@ -78,6 +78,9 @@ DoWonderTrade:
 
 	ld a, [wCurPartySpecies]
 	ld [wPlayerTrademonSpecies], a
+	ld a, MON_FORM
+	call GetPartyParamLocationAndValue
+	ld [wPlayerTrademonForm], a
 
 	; If you've beaten the Elite Four...
 	eventflagcheck EVENT_BEAT_ELITE_FOUR
