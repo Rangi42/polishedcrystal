@@ -37,12 +37,14 @@ CheckBreedmonCompatibility:
 	jr nz, .done ; Any mon being genderless is incompatible with non-Ditto
 
 .breed_ok
+	; Two of the same species are more compatible
 	ld a, [wBreedMon2Species]
 	ld b, a
 	ld a, [wBreedMon1Species]
 	cp b
 	ld c, MODERATELY_COMPATIBLE
 	jr nz, .compare_ids
+	; The low bytes match, so compare the extended species bit as well
 	ld a, [wBreedMon2ExtSpecies]
 	ld b, a
 	ld a, [wBreedMon1ExtSpecies]
@@ -50,7 +52,7 @@ CheckBreedmonCompatibility:
 	and EXTSPECIES_MASK
 	jr nz, .compare_ids
 	assert MODERATELY_COMPATIBLE + 1 == HIGHLY_COMPATIBLE
-	inc c
+	inc c ; HIGHLY_COMPATIBLE
 .compare_ids
 	; Speed up
 	ld a, [wBreedMon1ID]
