@@ -156,16 +156,16 @@ TakeItemFromMemWithQuantity:
 ; The quantity may span multiple stacks, but TossItem only takes from one,
 ; so toss one at a time. This empties the selected stack before any others.
 	ld hl, wItemQuantityChangeBuffer
-	ld b, [hl]
-	ld [hl], 1
-	ld c, b
-.loop
+	ld b, [hl] ; b = total quantity, restored at the end
+	ld [hl], 1 ; toss one item per call
+	ld c, b ; c = items left to toss
+.toss_loop
 	push hl
 	ld hl, wNumItems
 	call TossItem
 	pop hl
 	dec c
-	jr nz, .loop
+	jr nz, .toss_loop
 	ld [hl], b
 	ret
 
