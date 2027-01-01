@@ -666,6 +666,7 @@ DayCare_GenerateEgg:
 	and SPECIESFORM_MASK
 	ld d, a
 	push bc
+	ld b, a ; bc = parent's species and form
 	farcall CheckInvalidVariants ; conveniently, forms we don't want to pass on are here
 	pop bc
 	ld a, d
@@ -675,6 +676,7 @@ DayCare_GenerateEgg:
 	inc a ; or PLAIN_FORM
 .parent_form_ok
 	ld b, a
+	ld d, a ; the Egg inherits this form if its species doesn't specify one
 	push bc
 	call GetSpeciesAndFormIndex
 	ld hl, EggSpeciesMovesPointers
