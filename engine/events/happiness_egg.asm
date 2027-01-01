@@ -110,7 +110,7 @@ ChangeHappiness:
 	ret z
 	ld a, [wCurPartyMon]
 	ld b, a
-	ld a, [wPartyMenuCursor]
+	ld a, [wCurBattleMon]
 	cp b
 	ret nz
 	ld a, [de]
