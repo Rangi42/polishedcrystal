@@ -152,13 +152,22 @@ Give_hMoneyTemp:
 	farjp GiveMoney
 
 TakeItemFromMemWithQuantity:
-; Takes wCurItem with quantity in wItemQuantityChangeBuffer
-	ld a, [wCurItem]
-	ld [wNamedObjectIndex], a
-	ld a, [wItemQuantityChangeBuffer]
-	ld [wItemQuantityBuffer], a
+; Takes wCurItem with quantity in wItemQuantityChangeBuffer.
+; The quantity may span multiple stacks, but TossItem only takes from one,
+; so toss one at a time. This empties the selected stack before any others.
+	ld hl, wItemQuantityChangeBuffer
+	ld b, [hl] ; b = total quantity, restored at the end
+	ld [hl], 1 ; toss one item per call
+	ld c, b ; c = items left to toss
+.toss_loop
+	push hl
 	ld hl, wNumItems
-	jmp TossItem
+	call TossItem
+	pop hl
+	dec c
+	jr nz, .toss_loop
+	ld [hl], b
+	ret
 
 MultiplyMoneyByQuantity:
 ; Multiply hMoneyTemp by wItemQuantityChangeBuffer
