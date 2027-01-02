@@ -332,11 +332,11 @@ StackDexGraphics:
 	cp DEXDISP_NEWDESC
 	ret nz
 
-	; Only restore the frontpic if a nickname or storage message will follow.
+	; Restore the frontpic for contest, nickname, or storage messages.
 	; Otherwise it briefly flashes before the battle ends.
 	ld a, [wBattleType]
 	cp BATTLETYPE_CONTEST
-	ret z
+	jr z, .restore_frontpic
 	ld a, [wOptions3]
 	bit NICKNAMES_NEVER, a
 	jr z, .restore_frontpic
