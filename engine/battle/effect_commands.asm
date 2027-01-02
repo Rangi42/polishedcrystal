@@ -125,12 +125,16 @@ DoMove:
 	; such as with items like Power Herb, or moves like Metronome.
 	; Otherwise, they would nest move execution, which caused problems.
 	call InitializeMove
-.ReadMoveEffectCommand:
-	call ReadMoveScriptByte
+	call RunMoveEffects
+	call CheckEndMoveEffects
+	call CheckThroatSpray
+	jmp CheckPowerHerb
 
-	; endturn_command (-2) is used to terminate branches without ending the read cycle
+RunMoveEffects:
+; Magic Bounce runs only the reflected script here. DoMove handles end-of-move effects once.
+	call ReadMoveScriptByte
 	cp endturn_command
-	jr nc, .endturn_herb
+	ret nc
 
 	; The rest of the commands (fd and below) are read from BattleCommandPointers
 	push bc
@@ -147,24 +151,19 @@ DoMove:
 
 	call _hl_
 
-	jr .ReadMoveEffectCommand
+	jr RunMoveEffects
 
-.endturn_herb
-	call CheckEndMoveEffects
-	call CheckThroatSpray
-	jmp CheckPowerHerb
-
-ReadMoveScriptByte:
+GetMoveScriptCursor:
 	ld hl, wBattleScriptBufferLoc
 	ld a, [hli]
 	ld h, [hl]
 	ld l, a
+	ret
 
+ReadMoveScriptByte:
+	call GetMoveScriptCursor
 	inc hl
-	ld a, l
-	ld [wBattleScriptBufferLoc], a
-	ld a, h
-	ld [wBattleScriptBufferLoc + 1], a
+	call SetMoveScriptCursor
 	dec hl
 
 	ld a, BANK(MoveEffectsPointers)
@@ -195,7 +194,8 @@ InitializeMove:
 	; Increase move usage counter if applicable
 	call IncreaseMetronomeCount
 	call GetMoveScript
-
+	; fallthrough
+SetMoveScriptCursor:
 	ld a, l
 	ld [wBattleScriptBufferLoc], a
 	ld a, h
@@ -628,18 +628,20 @@ ResetTurn:
 	ld a, 1
 _ResetTurn:
 	push af
-	ldh a, [hBattleTurn]
-	and a
-	ld hl, wPlayerCharging
-	jr z, .player
-	ld hl, wEnemyCharging
-
-.player
+	call GetUserChargingAddr
 	pop af
 	ld [hl], a
 	xor a
 	ld [wAlreadyDisobeyed], a
 	jmp InitializeMove
+
+GetUserChargingAddr:
+	ldh a, [hBattleTurn]
+	and a
+	ld hl, wPlayerCharging
+	ret z
+	ld hl, wEnemyCharging
+	ret
 
 MoveDisabled:
 	; Make sure any charged moves fail
@@ -6799,10 +6801,7 @@ SkipToBattleCommandBackwards:
 	ld c, 0
 BattleCommandJump:
 ; Skip over commands until reaching command b.
-	ld hl, wBattleScriptBufferLoc
-	ld a, [hli]
-	ld h, [hl]
-	ld l, a
+	call GetMoveScriptCursor
 .loop
 	ld a, BANK(MoveEffects)
 	call GetFarByte
@@ -6835,11 +6834,7 @@ BattleCommandJump:
 	; c = 2: skip to command after
 	inc hl
 .jump_done
-	ld a, l
-	ld [wBattleScriptBufferLoc], a
-	ld a, h
-	ld [wBattleScriptBufferLoc + 1], a
-	ret
+	jmp SetMoveScriptCursor
 
 GetMoveScript:
 	ld a, BATTLE_VARS_MOVE_EFFECT
