@@ -395,41 +395,32 @@ OptionsShared_PlaceDescriptionText:
 	call PrintTextNoBox
 
 .placed
+	; Only a pause leaves hl on <PARA> or <CONT>. At the end of the
+	; description, hl points past the terminator into old text.
+	ldh a, [hStopPrintingString]
+	cp TEXTSTOP_PAUSE
+	ld b, OPTDESCSTATE_DONE
+	jr nz, .setState
 	ld a, [hli]
-	ld b, a ; b = stop char
-	ld d, h ; de = resume position
-	ld e, l
+	ld b, OPTDESCSTATE_SCROLL
+	cp '<CONT>'
+	jr z, .setState
+	assert OPTDESCSTATE_PAGE + 1 == OPTDESCSTATE_SCROLL
+	dec b ; OPTDESCSTATE_PAGE
 
+.setState
 	pop af
 	ldh [rWBK], a
 
 	ld a, b
-	cp '<PARA>'
-	jr z, .morePara
-	cp '<CONT>'
-	jr z, .moreCont
-
-	ld a, OPTDESCSTATE_DONE
 	ld [wOptionsMenuDescriptionState], a
-	jr .restore
+	cp OPTDESCSTATE_DONE
+	jr z, .restore
 
-.morePara
-	ld a, e
+	ld a, l
 	ld [wOptionsMenuDescriptionAddr], a
-	ld a, d
+	ld a, h
 	ld [wOptionsMenuDescriptionAddr + 1], a
-	xor a ; OPTDESCSTATE_PAGE
-	ld [wOptionsMenuDescriptionState], a
-	jr .showCursor
-
-.moreCont
-	ld a, e
-	ld [wOptionsMenuDescriptionAddr], a
-	ld a, d
-	ld [wOptionsMenuDescriptionAddr + 1], a
-	ld a, OPTDESCSTATE_SCROLL
-	ld [wOptionsMenuDescriptionState], a
-.showCursor
 	call LoadBlinkingCursor
 .restore
 	pop af
