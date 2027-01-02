@@ -1312,8 +1312,8 @@ GetStorageBoxMon:
 	ret
 
 .read_party
-	and a
 	ld a, [wPartyCount]
+	bit 7, b ; use the same party as CopyBetweenPartyAndTemp
 	jr z, .got_partycount
 	ld a, [wOTPartyCount]
 .got_partycount
